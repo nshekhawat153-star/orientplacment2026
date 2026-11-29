@@ -2,67 +2,44 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import "./home-faq-tools.css";
-import { people, trust } from "@/data";
+import { people, trust, terms } from "@/data";
 import { Icon } from "./icons";
 
 /* ------------------------------------------------------------------
    Homepage: FAQ + free hiring tools in one section.
-   Answers follow the client questionnaire (Q10, Q11, Q14, Q19–Q21).
-   Questions already covered in "How it works" are folded into one answer
-   (cost + exclusivity) instead of being repeated.
+   Nine questions law firms search for, answered in plain words (no fee percentage).
    ------------------------------------------------------------------ */
 
-const FAQS: Array<{ q: string; a: React.ReactNode }> = [
+/* Single source for the visible FAQ and the FAQPage JSON-LD on the homepage (src/app/page.tsx).
+   Plain strings only, so the schema text is identical to what visitors read. */
+export const HOME_FAQS: Array<{ q: string; a: string }> = [
   {
-    q: "What does it cost?",
-    a: (
-      <>
-        One contingency fee, only if you hire someone we introduced. Nothing upfront, and the agreement is
-        non-exclusive, so you can keep posting and keep your other recruiters. The fee is invoiced on the hire&rsquo;s
-        first day and due 15 days later.
-      </>
-    ),
+    q: "How much does a legal recruiter cost?",
+    a: "We work on a contingency basis, with no upfront fees. You only pay if you hire our candidate and they start working for you. The fee is based on the hire's first-year base salary and set out in our fee agreement (some firms call it a search agreement), invoiced on the first day of employment and due in 15 days. The fee agreement is non-exclusive.",
   },
   {
-    q: "How fast will we see candidates?",
-    a: (
-      <>
-        The first qualified candidate usually arrives within a week. Easier seats tend to start in about a month;
-        harder ones in six weeks or more, depending on the market and how flexible the role is.
-      </>
-    ),
+    q: "What does a legal recruiter do?",
+    a: `A legal recruiter (sometimes called an attorney recruiter or law firm recruiter) finds and screens attorneys and paralegals for your open positions. We reach active and passive candidates from a ${trust.activePool} legal pool and send a redacted resume for each one. You choose who to interview and who to hire.`,
   },
   {
-    q: "What if the hire leaves early?",
-    a: (
-      <>
-        If they leave or are let go within 90 days of starting, we search again and send replacements at no extra
-        fee.
-      </>
-    ),
+    q: "How do I choose a legal recruiter?",
+    a: `Ask how the recruiter is paid, what the fee agreement says and whether there's a replacement guarantee. Look for plain terms, no upfront fees and a non-exclusive fee agreement. Then read what real clients say. Ours are public on Google, rated ${trust.rating} from ${trust.reviews} reviews.`,
   },
   {
-    q: "Which seats and firms do you recruit for?",
-    a: (
-      <>
-        Attorneys, paralegals and legal support, from support staff to senior attorneys and lateral partners. Our sweet spot
-        is firms of about 50 to 500 people, plaintiff and defense, and we also work with boutiques and national firms
-        across the US.
-      </>
-    ),
+    q: "Do you place attorneys nationwide?",
+    a: "Yes. We're based in Fort Lauderdale, Florida, and we place associate attorneys, of counsel, partners, in-house counsel, paralegals and legal assistants across the US. Most of our clients are small and mid-size firms, and we also work with boutiques and national firms.",
   },
   {
-    q: "Do you place contract or temp staff?",
-    a: <>No. Every placement is a permanent, direct hire.</>,
+    q: "Do you do direct hire or temp placements?",
+    a: "We do direct hire, also called permanent placement. Every hire joins your firm as a permanent member of the team. We don't place temporary or contract staff.",
   },
   {
-    q: "How do you keep candidates anonymous?",
-    a: (
-      <>
-        Profiles show experience, firm type and size, never names. The full redacted resume goes to you on request,
-        and names follow when both sides agree to meet.
-      </>
-    ),
+    q: "What is a redacted resume (also called a blind resume)?",
+    a: "It's a candidate's resume with identifying details, such as their name and current firm, removed so their search stays confidential. We send one first, with no commitment from you. Justin sends the fee agreement before we release the candidate's details, and the details follow with the candidate's approval.",
+  },
+  {
+    q: "What happens if a hire doesn't work out?",
+    a: `Our ${terms.guaranteeDays}-day replacement guarantee covers you. If the hire leaves or is let go within ${terms.guaranteeDays} days of starting, we search again and send replacements at no additional fee. It's part of our fee agreement. The guarantee applies when the original invoice is paid within 15 days, and it doesn't cover a hire leaving because of firm redundancy or a practice group closing.`,
   },
 ];
 
@@ -111,15 +88,15 @@ export function HomeFaqTools() {
             Questions
           </p>
           <h2 id="hft-h" className="hft-h2">
-            What firms ask <em>first.</em>
+            What firms ask us <em>first.</em>
           </h2>
-          <p className="hft-lede">Straight answers, and free tools if you would rather run the hire yourself.</p>
+          <p className="hft-lede">Straight answers about legal recruiting, and free tools if you would rather run the hire yourself.</p>
         </header>
 
         <div className="hft-body">
           {/* FAQ */}
           <div className="hft-faq">
-            {FAQS.map((f, i) => (
+            {HOME_FAQS.map((f, i) => (
               <details key={f.q} className="hft-item" open={i === 0}>
                 <summary>
                   <span className="hft-n" aria-hidden="true">
@@ -171,10 +148,10 @@ export function HomeFaqTools() {
               />
               <div className="hft-call-text">
                 <p className="hft-call-q">Still have a question?</p>
-                <p className="hft-call-sub">Justin replies within an hour during business hours.</p>
+                <p className="hft-call-sub">We reply quickly, and we&apos;re happy to chat anytime.</p>
               </div>
               <a className="hft-call-btn" href={justin.calendly || trust.calendly} target="_blank" rel="noopener noreferrer">
-                Book 15 min <ArrowIcon />
+                Book a call with Justin <ArrowIcon />
               </a>
             </div>
           </aside>

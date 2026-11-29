@@ -41,7 +41,7 @@ export function WhereToPostClient({ cityParam }: { cityParam: string }) {
         eyebrow={`Job board guide · ${city.name}, ${city.state}`}
         title="Where to post a legal job"
         accent={`in ${city.name}.`}
-        lead={`${places.length} places ${city.name} firms post legal jobs, compared on cost, reach and how fast the first applicant arrives. Or skip posting and meet screened candidates now.`}
+        lead={`${places.length} places to post a legal job in ${city.name}, compared on cost, reach and time to first applicant. Or meet screened attorneys and paralegals who are open to a move, with no listing fees.`}
         primary={{ label: "Compare the boards", href: "#boards" }}
         secondary={{ label: `See ${city.name} candidates (${candidates.length})`, href: `/find-candidates?q=${q}` }}
       />
@@ -52,7 +52,7 @@ export function WhereToPostClient({ cityParam }: { cityParam: string }) {
         kicker="Side by side"
         title={`${places.length} places to post,`}
         accent="compared."
-        lead="Pick the role you are hiring for to highlight the boards that fit it."
+        lead="Pick a role to see which boards work best."
       >
         <div className="wh-bar">
           <div className="wh-tabs" role="tablist" aria-label="Role">
@@ -89,10 +89,10 @@ export function WhereToPostClient({ cityParam }: { cityParam: string }) {
           })}
           <div className="wh-tr is-orion">
             <span className="wh-name">Orion Placement</span>
-            <span data-l="Cost">$0 upfront, fee only if you hire</span>
-            <span data-l="Reach">{candidates.length} screened {city.name} candidates</span>
+            <span data-l="Cost">No upfront fees, you only pay if you hire</span>
+            <span data-l="Reach">{candidates.length} screened {city.name} {candidates.length === 1 ? "candidate" : "candidates"}</span>
             <span data-l="First applicant" className="wh-speed">
-              Profiles the same day
+              We reply quickly
             </span>
             <span>
               <Link href={`/find-candidates?q=${q}`}>See candidates →</Link>
@@ -107,7 +107,7 @@ export function WhereToPostClient({ cityParam }: { cityParam: string }) {
         kicker="Write a better post"
         title="Six things every strong"
         accent="legal job post includes."
-        lead="Posts with clear pay and practice detail get far more qualified lateral applicants."
+        lead="Clear pay and practice detail help the right lateral attorneys say yes."
       >
         <div className="wh-els">
           <PkCards items={ELEMENTS} cols={3} />
@@ -123,7 +123,7 @@ export function WhereToPostClient({ cityParam }: { cityParam: string }) {
         kicker="Before you pay to post"
         title={`${city.name} candidates`}
         accent="looking now."
-        lead="Screened, anonymous profiles open to a move. Available to interview without a job ad."
+        lead="Redacted resumes (also called blind resumes) for candidates open to a move. No job ad and no listing fees."
       >
         <div className="wh-cands">
           {candidates.slice(0, 3).map(({ candidate, notes, warn }) => (
@@ -132,20 +132,20 @@ export function WhereToPostClient({ cityParam }: { cityParam: string }) {
               c={candidate}
               notes={notes}
               warn={warn}
-              actionLabel="See profile"
+              actionLabel="See redacted resume"
               action={{ href: `/find-candidates?q=${q}&c=${candidate.id}` }}
             />
           ))}
         </div>
         <Link href={`/find-candidates?q=${q}`} className="wh-all">
-          See all {candidates.length} {city.name} candidates <PkArrow size={14} />
+          See all {candidates.length} {city.name} {candidates.length === 1 ? "candidate" : "candidates"} <PkArrow size={14} />
         </Link>
         <div className="wh-call">
           <PkCallCard
             title={`See ${city.name} talent`}
             accentWords="before you pay to post."
-            text="No retainer, non-exclusive, and the fee is due only if you hire."
-            secondary={{ label: "Submit a job", href: "/submit-job" }}
+            text="No upfront fees, a non-exclusive fee agreement, and you only pay if you hire our candidate and they start working for you."
+            secondary={{ label: "Submit an open position", href: "/submit-job" }}
           />
         </div>
       </PkSection>

@@ -6,9 +6,9 @@ import Image from "next/image";
 import "./job-apply-modal.css";
 import { Job, findCity, fmt, people } from "@/data";
 
-/* Confidential application popup for a job seat.
+/* Confidential application popup for an open position.
    Same flow as before (resume → contact → pay & bar → privacy → review → done),
-   redesigned: dark seat summary + stepper on the left, form on the right,
+   redesigned: dark open-position summary + stepper on the left, form on the right,
    sticky footer with Back / Continue. Full screen on phones. */
 
 interface JobApplyModalProps {
@@ -156,7 +156,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
       }}
     >
       <div className="jam-card">
-        {/* LEFT: seat summary + stepper */}
+        {/* LEFT: open-position summary + stepper */}
         <aside className="jam-side">
           <span className="jam-side-k">Applying for</span>
           <p className="jam-side-title">{job.title}</p>
@@ -189,9 +189,9 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
           </ol>
 
           <div className="jam-side-justin">
-            <Image src={justin.photo} alt={justin.name} width={40} height={40} />
+            <Image src={justin.photo} alt="Orion Placement" width={40} height={40} />
             <p>
-              <b>{justin.name}</b> reads every application himself. Nothing goes to the firm without your yes.
+              <b>Our team</b> reads every application. Nothing goes to the firm without your yes.
             </p>
           </div>
         </aside>
@@ -207,7 +207,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
               ) : (
                 <span className="jam-stepno is-done">Sent</span>
               )}
-              {/* compact seat line for phones (sidebar is hidden there) */}
+              {/* compact open-position line for phones (sidebar is hidden there) */}
               <span className="jam-head-seat">
                 <b>{job.title}</b>
                 <small>{fmt.range(job.band)}</small>
@@ -231,7 +231,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                 <h2 id="apply-modal-title" className="jam-h2">
                   Add your <em>resume</em>
                 </h2>
-                <p className="jam-sub">Justin reads it before your call so he can talk specifics about this seat.</p>
+                <p className="jam-sub">Our team reads it before we get in touch, so we can talk specifics about this open position.</p>
 
                 {!resumeFile ? (
                   <div className="jam-drop">
@@ -294,9 +294,9 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
             {step === "contact" && (
               <section className="jam-step">
                 <h2 id="apply-modal-title" className="jam-h2">
-                  How can Justin <em>reach you?</em>
+                  How can our team <em>reach you?</em>
                 </h2>
-                <p className="jam-sub">Use personal details. Justin contacts you privately, never at your current firm.</p>
+                <p className="jam-sub">Use personal details. Our team contacts you privately, never at your current firm.</p>
 
                 <div className="jam-grid">
                   <label className="jam-field">
@@ -340,10 +340,10 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                 <h2 id="apply-modal-title" className="jam-h2">
                   Pay, bar status and <em>notice</em>
                 </h2>
-                <p className="jam-sub">So Justin knows whether this seat is a real fit before he calls you.</p>
+                <p className="jam-sub">So our team knows whether this open position is a real fit before we reach out.</p>
 
                 <div className="jam-band">
-                  <span>This seat pays</span>
+                  <span>This open position pays</span>
                   <b>{fmt.range(job.band)}</b>
                   <small>base a year · Full-time · {job.mode === "hybrid" ? "Hybrid" : "On-site"}</small>
                 </div>
@@ -429,7 +429,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                   </span>
                   <span>
                     I agree that Orion Placement can keep my details to represent me confidentially for this and similar
-                    seats. <i>*</i>
+                    open positions. <i>*</i>
                   </span>
                 </button>
               </section>
@@ -441,7 +441,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                 <h2 id="apply-modal-title" className="jam-h2">
                   Check it, then <em>send</em>
                 </h2>
-                <p className="jam-sub">This goes to Justin only, not to the firm.</p>
+                <p className="jam-sub">This goes to our team only, not to the firm.</p>
 
                 <div className="jam-review">
                   <div className="jam-rv">
@@ -507,7 +507,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                     </dl>
                   </div>
                   <p className="jam-note is-ok">
-                    <Check /> <span>Privacy terms agreed. No contact with your current firm.</span>
+                    <Check /> <span>Privacy agreed. No contact with your current firm.</span>
                   </p>
                 </div>
               </section>
@@ -530,16 +530,16 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                   <li>
                     <span>1</span>
                     <div>
-                      <b>Justin reviews it</b>
-                      <p>He checks your background against what this firm needs.</p>
+                      <b>Our team reviews it</b>
+                      <p>We check your background against what this firm needs.</p>
                     </div>
                   </li>
                   <li>
                     <span>2</span>
                     <div>
-                      <b>A private call</b>
+                      <b>A private chat</b>
                       <p>
-                        He reaches you at <b>{email || "your email"}</b> within 24 hours to talk pay, the team and the firm.
+                        We&apos;ll reach out to you at <b>{email || "your email"}</b> to talk through pay, the team and the firm.
                       </p>
                     </div>
                   </li>

@@ -3,10 +3,10 @@ import React from "react";
 // Quiet, professional terms strip: small serif figures, spaced mono labels, thin dividers,
 // edges faded out. Lives inside the hero (transparent), so it shares the hero background exactly.
 const ITEMS = [
-  { num: "Net 15", label: "Fee · pay only if you hire" },
+  { num: "Net 15", label: "Due 15 days after start" },
   { num: "90 days", label: "Replacement guarantee" },
-  { num: "$0", label: "Upfront retainer" },
-  { num: "48–72h", label: "Candidate turnaround" },
+  { num: "$0", label: "No upfront fees" },
+  { num: "Quick", label: "We reply quickly" },
 ];
 
 // Each half of the track holds the items several times so it is always wider than the screen,
@@ -15,7 +15,7 @@ const HALF = [...ITEMS, ...ITEMS, ...ITEMS];
 
 export function TermsTicker() {
   return (
-    <div className="ha-tk" aria-label="Our terms">
+    <div className="ha-tk" aria-label="Our fee at a glance">
       <style>{`
         .ha-tk {
           position: absolute;

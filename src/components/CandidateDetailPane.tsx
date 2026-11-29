@@ -25,7 +25,7 @@ export function CandidateDetailPane({
       <div className="indeed-empty-pane">
         <div className="indeed-empty-pane-content">
           <Icon name="user" className="empty-pane-ico" />
-          <h3>Select a candidate to view dossier</h3>
+          <h3>Select a candidate to view their details</h3>
           <p className="muted">
             Click on any candidate card on the left to inspect their practice mix,
             bar admissions, career timeline, and compensation expectations.
@@ -100,7 +100,7 @@ export function CandidateDetailPane({
               href={`/candidate/${c.id.toLowerCase()}`}
               className="btn btn-primary clean-apply-btn"
             >
-              View Full Profile
+              View Redacted Resume
             </Link>
           )}
 
@@ -109,12 +109,12 @@ export function CandidateDetailPane({
             target="_blank"
             rel="noopener noreferrer"
             className="clean-icon-btn"
-            title="Book Call with Justin"
-            aria-label="Book Call with Justin"
+            title="Book a call with Justin"
+            aria-label="Book a call with Justin"
             style={{ width: "auto", padding: "0 14px", gap: 6, fontSize: 13.5, fontWeight: 500 }}
           >
             <Icon name="calendar" className="ico-clean" />
-            <span>Book Call</span>
+            <span>Book a call</span>
           </a>
         </div>
       </div>
@@ -251,7 +251,7 @@ export function CandidateDetailPane({
                 &ldquo;<Mark>{c.why}</Mark>&rdquo;
               </p>
               <span className="dossier-why-note">
-                Verified during screening call with Justin Sofman.
+                Verified during our screening call.
               </span>
             </div>
           </section>
@@ -350,14 +350,14 @@ export function CandidateDetailPane({
               <span>JS</span>
             </div>
             <div>
-              <h4>Orion One-Fee Contingency Guarantee</h4>
+              <h4>Contingency basis, no upfront fees</h4>
               <p>
-                No retainer. You owe <b>one contingency fee</b> only if you hire {c.id},
-                backed by our <b>90-day replacement guarantee</b>. You keep all your other
-                recruiting channels open.
+                You owe <b>one contingency fee</b> only if you hire {c.id} and they start,
+                backed by our <b>90-day replacement guarantee</b>. Our fee agreement is
+                non-exclusive, so your other recruiting channels stay open.
               </p>
               <div className="trust-mini-strip">
-                <span>Direct Contact: Justin Sofman</span>
+                <span>Direct Contact: Justin, the owner</span>
                 <span>·</span>
                 <span>justin@orionplacement.com</span>
               </div>

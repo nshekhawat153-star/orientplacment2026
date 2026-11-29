@@ -229,7 +229,7 @@ export function FilterChipsBar({
 
       {/* 3. DESKTOP STAT (HIDDEN ON MOBILE, VISIBLE ON DESKTOP) */}
       <div className="indeed-results-stat desktop-results-stat">
-        Showing <b>{filteredCount}</b> of <b>{totalCount}</b> jobs
+        Showing <b>{filteredCount}</b> of <b>{totalCount}</b> {totalCount === 1 ? "job" : "jobs"}
       </div>
     </div>
   );

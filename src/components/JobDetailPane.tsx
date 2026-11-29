@@ -24,7 +24,7 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
           <Icon name="brief" className="empty-pane-ico" />
           <h3>Select a job to view details</h3>
           <p className="muted">
-            Click on any job card on the left to inspect full seat specifications,
+            Click on any job card on the left to see the full details of the open role,
             compensation details, and confidential firm overview.
           </p>
         </div>
@@ -239,7 +239,7 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
               <b>{job.mix}</b>.
             </p>
 
-            <h4>What this seat offers:</h4>
+            <h4>What this open position offers:</h4>
             <ul>
               <li>
                 <b>Manageable Billable Targets:</b> Focus on work quality and client relationships,
@@ -274,7 +274,7 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
             </Link>
           </div>
           <p className="muted" style={{ fontSize: "13px", margin: "2px 0 12px" }}>
-            Where this seat sits relative to {roleObj?.name || job.role} base salaries:
+            Where this open position sits relative to {roleObj?.name || job.role} base salaries:
           </p>
 
           <SalaryBandBar
@@ -288,18 +288,18 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
 
         {/* JUSTIN SCREENING TRUST CARD */}
         <section className="clean-trust-card">
-          <div className="trust-avatar">JS</div>
+          <div className="trust-avatar">OP</div>
           <div className="trust-text">
-            <h4>Screened by Justin Sofman</h4>
+            <h4>Meet our team</h4>
             <p>
-              Managing Partner at Orion Placement. Justin speaks with you privately before any dossier
+              Our team speaks with you privately before any redacted resume
               is shared with a firm.
             </p>
             <div className="trust-links">
               <span><span style={{ color: "#F59E0B" }}>★</span> 5.0 Rating (60+ verified reviews)</span>
               <span>·</span>
               <a href={trust.calendly} target="_blank" rel="noopener noreferrer">
-                Book 15 mins with Justin
+                Book a call with our team
               </a>
             </div>
           </div>
@@ -312,10 +312,10 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
             <span>DIRECT CANDIDATE INTAKE · ZERO FIRM DISCLOSURE</span>
           </div>
           <h3 className="clean-subhead" style={{ fontSize: 20, marginBottom: 8, color: "#08142A" }}>
-            Ready to explore this confidential seat?
+            Ready to explore this confidential open position?
           </h3>
           <p className="muted" style={{ fontSize: "14px", maxWidth: 520, margin: "0 auto 22px", lineHeight: 1.6, color: "#64748B" }}>
-            Submit your resume, Texas Bar status, and compensation expectations through Orion&apos;s 100% confidential application flow.
+            Submit your resume, Texas Bar status, and compensation expectations through Orion&apos;s confidential application flow.
           </p>
 
           <button
@@ -324,7 +324,7 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
             style={{ minWidth: 260, margin: "0 auto", padding: "14px 28px", fontSize: 15 }}
             onClick={() => setIsApplyModalOpen(true)}
           >
-            Apply now for this seat →
+            Apply now for this open position →
           </button>
         </section>
       </div>

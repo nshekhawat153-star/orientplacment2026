@@ -59,7 +59,7 @@ export function ScreenStart({
             }}
           >
             <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#1D4ED8" }} />
-            <span>FOR LAW FIRMS HIRING · 100% CONTINGENCY</span>
+            <span>FOR LAW FIRMS HIRING · NO UPFRONT FEES</span>
           </span>
         </div>
 
@@ -88,7 +88,7 @@ export function ScreenStart({
             margin: "0 auto 32px",
           }}
         >
-          Describe your seat or paste a job link to view screened candidate dossiers.
+          Describe your open role , and see attorney and paralegal candidates who fit.
         </p>
 
         {/* THE ASK BOX */}
@@ -150,13 +150,13 @@ export function ScreenStart({
             <span className="fc-dot" />
             <span className="fc-dot" />
             <span className="fc-dot" />
-            <span>{isLink ? "Reading your job posting…" : "Reading your seat criteria…"}</span>
+            <span>{isLink ? "Reading your job posting…" : "Reading your open role…"}</span>
           </div>
         )}
 
         {/* TRUST MICROCOPY */}
         <p style={{ fontSize: 13, color: "#64748B", marginTop: 24 }}>
-          <span style={{ color: "#F59E0B" }}>★★★★★</span> <b>5.0</b> from 60 Google reviews · No fee unless you hire · Your search mandate is strictly confidential
+          <span style={{ color: "#F59E0B" }}>★★★★★</span> <b>5.0</b> from 60 Google reviews · You only pay if you hire · Your open role stays confidential
         </p>
 
         {/* 4 PROCESS PILLARS (Matching /jobs terms styling) */}
@@ -177,7 +177,7 @@ export function ScreenStart({
               See Candidates
             </h4>
             <p style={{ fontSize: 13, color: "#64748B", margin: 0, lineHeight: 1.5 }}>
-              Browse pre-screened anonymous dossiers with verified Texas bar standing.
+              Browse pre-screened, redacted resumes with verified Texas bar standing.
             </p>
           </div>
 
@@ -189,7 +189,7 @@ export function ScreenStart({
               Full Resume
             </h4>
             <p style={{ fontSize: 13, color: "#64748B", margin: 0, lineHeight: 1.5 }}>
-              Unlocked instantly with your firm email. Zero agreement required to read it.
+              Opens in your browser with your firm email. No fee agreement needed just to read it.
             </p>
           </div>
 
@@ -198,10 +198,10 @@ export function ScreenStart({
               STEP 3
             </span>
             <h4 style={{ fontFamily: "var(--display)", fontSize: 18, color: "#08142A", margin: "6px 0 4px" }}>
-              One-Page Terms
+              Fee Agreement
             </h4>
             <p style={{ fontSize: 13, color: "#64748B", margin: 0, lineHeight: 1.5 }}>
-              Sign on the page in 60 seconds only when you decide you want to interview.
+              Sign on the page whenever you&apos;re ready to interview. No pressure before then.
             </p>
           </div>
 
@@ -213,7 +213,7 @@ export function ScreenStart({
               Interview
             </h4>
             <p style={{ fontSize: 13, color: "#64748B", margin: 0, lineHeight: 1.5 }}>
-              Candidate identity unlocked, pick a calendar slot, Justin confirms within 1 hour.
+              The candidate&apos;s details open up, you pick a time, and Justin, the owner, confirms.
             </p>
           </div>
         </div>

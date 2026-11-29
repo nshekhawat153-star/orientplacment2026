@@ -18,7 +18,6 @@ const ArrowIcon = () => (
 
 interface FounderView {
   id: "justin" | "jon";
-  role: string;
   /** Two facts the client confirmed in the questionnaire */
   stats: Array<{ value: string; label: string }>;
   link: { label: string; href: string; external?: boolean };
@@ -29,20 +28,18 @@ interface FounderView {
 const FOUNDERS: FounderView[] = [
   {
     id: "justin",
-    role: "Search & client intake",
     stats: [
       { value: "11 yrs", label: "in recruiting" },
-      { value: "1 hr", label: "typical reply, business hours" },
+      { value: trust.clientFirms, label: "signed law firms" },
     ],
-    link: { label: "Book 15 min with Justin", href: trust.calendly, external: true },
+    link: { label: "Book a call with Justin", href: trust.calendly, external: true },
     focus: "50% 30%",
   },
   {
     id: "jon",
-    role: "Candidate screening",
     stats: [
       { value: "20 yrs", label: "in recruiting" },
-      { value: `${trust.jonNamed}`, label: "Google reviews name him" },
+      { value: trust.placements, label: "placements made" },
     ],
     link: { label: "Read the reviews", href: "#reviews" },
     focus: "68% 22%",
@@ -67,14 +64,12 @@ export function PersonCard({ pid }: { pid: "justin" | "jon"; row?: boolean }) {
           />
           {/* Phones only: name sits on the photo, the heading below is kept for screen readers */}
           <div className="fdr-photo-cap" aria-hidden="true">
-            <span className="fdr-photo-kicker">{v.role}</span>
             <span className="fdr-photo-name">{p.name}</span>
           </div>
         </div>
       </div>
 
       <div className="fdr-body">
-        <p className="fdr-kicker">{v.role}</p>
         <h3 className="fdr-name">{p.name}</h3>
         <p className="fdr-title">{p.title}</p>
         <p className="fdr-does">{p.does}</p>
@@ -102,13 +97,13 @@ export function PersonCard({ pid }: { pid: "justin" | "jon"; row?: boolean }) {
   );
 }
 
-/** "Have a seat to fill? Send it to Justin" — placed by the page that uses it */
+/** "Have an open role to fill? Send it to Justin" — placed by the page that uses it */
 export function FounderCta({ className = "" }: { className?: string }) {
   return (
     <p className={`fdr-cta ${className}`.trim()}>
-      Have a seat to fill?{" "}
+      Have an open position to fill?{" "}
       <Link href="/hire-attorneys">
-        Send it to Justin <ArrowIcon />
+        Submit Now <ArrowIcon />
       </Link>
     </p>
   );

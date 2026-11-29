@@ -69,7 +69,7 @@ export function TrustTicker() {
     { num: "5.0 ★", label: `Google Rating (${trust.reviews} Reviews)` },
     { num: "Since 2022", label: "Fort Lauderdale, Florida" },
     { num: "90 Days", label: "Replacement Guarantee" },
-    { num: "Within 1 Week", label: "Candidate Turnaround" },
+    { num: "$0 Upfront", label: "Contingency Basis" },
   ];
 
   // Repeat sequence so that after the last item it immediately repeats with zero blank gap
@@ -149,7 +149,7 @@ export function TrustBar({
           ),
           label: (
             <span className="tb-sub">
-              reviews name Jon, who screens every candidate
+              reviews name Jon, who sends firms candidate submissions
             </span>
           ),
         },
@@ -186,7 +186,7 @@ export function TrustBar({
         },
         {
           num: "90 Days",
-          label: <span className="tb-sub">full replacement guarantee</span>,
+          label: <span className="tb-sub">replacement guarantee</span>,
         },
       ];
 
@@ -205,7 +205,7 @@ export function TrustBar({
 }
 
 export function CalendlyLink({
-  label = "Book 15 minutes with Justin",
+  label = "Book a call with Justin",
   className = "cal-link",
 }: {
   label?: string;

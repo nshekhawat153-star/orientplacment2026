@@ -11,17 +11,17 @@ interface FlowStepperProps {
 }
 
 const STEPS_SITE = [
-  "Describe the seat",
+  "Describe the role",
   "Candidates",
   "Full resume",
-  "Terms",
+  "Fee agreement",
   "Interview",
 ];
 
 const STEPS_MAIL = [
   "Candidate",
   "Full resume",
-  "Terms",
+  "Fee agreement",
   "Interview",
 ];
 
@@ -69,7 +69,7 @@ export function FlowStepper({
 
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <span style={{ color: "#94A3B8", fontSize: 12 }}>
-              Sample attorney dossiers &amp; terms. Strict confidentiality.
+              Sample attorney redacted resumes and fee agreement. Candidate details stay confidential.
             </span>
             <Link
               href="/jobs"

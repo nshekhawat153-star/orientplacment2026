@@ -17,20 +17,10 @@ import {
 } from "@/app/find-candidates/candidateData";
 
 /* ------------------------------------------------------------------
-   Homepage hero: describe the seat in plain words, see who fits.
+   Homepage hero: describe the open role in plain words, see who fits.
    Parsing and matching reuse the /find-candidates engine, so the
    preview here and the full list there always agree.
    ------------------------------------------------------------------ */
-
-// Each example returns real screened profiles from the current pool.
-// "label" is the short chip text, "q" is the full sentence that gets searched.
-// "short" is what phones show, so the examples fit without scrolling.
-const EXAMPLES = [
-  { label: "Estate planning attorney · Houston", short: "Estate planning", q: "Estate planning attorney in Houston, 3–5 years, up to $145k" },
-  { label: "Litigation associate · 4+ yrs", short: "Litigation", q: "Litigation associate in Houston, 4+ years, on-site" },
-  { label: "Estate planning paralegal", short: "Paralegal", q: "Estate planning paralegal, Houston, on-site" },
-  { label: "Real estate attorney · $150k", short: "Real estate", q: "Real estate attorney in Houston, up to $150k" },
-];
 
 const TYPE_LINES = [
   "Estate planning attorney in Houston, 3–5 years, up to $145k, on-site…",
@@ -38,20 +28,6 @@ const TYPE_LINES = [
   "Lateral partner with a portable book, commercial litigation…",
   "Bilingual paralegal for our probate team, hybrid…",
 ];
-
-const YEARS_LABEL: Record<ParsedSeat["years"], string> = {
-  any: "",
-  "1-3": "1–3 yrs",
-  "3-6": "3–6 yrs",
-  "6+": "6+ yrs",
-};
-
-const MODE_LABEL: Record<ParsedSeat["mode"], string> = {
-  any: "",
-  "on-site": "On-site",
-  hybrid: "Hybrid",
-  remote: "Remote",
-};
 
 type Phase = "idle" | "thinking" | "done";
 
@@ -81,12 +57,12 @@ function pluralRole(name: string) {
   return lower.endsWith("s") ? lower : `${lower}s`;
 }
 
-/** Best-effort role wording taken from the visitor's own sentence, for seats we have no public profile for. */
+/** Best-effort role wording taken from the visitor's own sentence, for open positions we have no public profile for. */
 function extractRoleLabel(text: string) {
   let s = text.trim().replace(/^https?:\/\/\S+/i, "");
   s = s.replace(/^(we('| a)?re |i'?m |)(looking for|need|hiring|seeking|want)\s+(an?\s+)?/i, "");
   s = s.split(/,| in | for | with | - |\(|\n/i)[0].trim();
-  if (!s) return "Your seat";
+  if (!s) return "Attorney or paralegal";
   s = s.charAt(0).toUpperCase() + s.slice(1);
   return s.length > 56 ? `${s.slice(0, 54).trim()}…` : s;
 }
@@ -184,12 +160,6 @@ const CheckIcon = ({ size = 14 }: { size?: number }) => (
   </svg>
 );
 
-const SparkIcon = () => (
-  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5" />
-  </svg>
-);
-
 const LockIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
@@ -213,7 +183,7 @@ function RequestCard({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Enter your work email so Justin can send the shortlist.");
+      setError("Enter your work email so we can send you candidates.");
       return;
     }
     setError("");
@@ -225,15 +195,15 @@ function RequestCard({
       <span className="hhs-lock" aria-hidden="true">
         <LockIcon />
       </span>
-      <h3 className="hhs-req-title">Want a shortlist for this seat?</h3>
+      <h3 className="hhs-req-title">Want to see candidates for this open position?</h3>
       <p className="hhs-req-copy">
-        Justin searches {trust.activePool} legal professionals for <em>{seatLabel}</em>.
+        We search {trust.activePool} legal professionals for open positions like <em>{seatLabel}</em>.
       </p>
 
       {sent ? (
         <div className="hhs-req-done" role="status">
           <CheckIcon size={16} />
-          <span>Received. Justin replies within one business hour.</span>
+          <span>Got it. We&apos;ll reply quickly.</span>
         </div>
       ) : (
         <form className="hhs-req-form" onSubmit={submit} noValidate>
@@ -252,7 +222,7 @@ function RequestCard({
             aria-invalid={!!error}
             aria-describedby={error ? "hhs-req-err" : undefined}
           />
-          <button type="submit">Request shortlist</button>
+          <button type="submit">Request candidates</button>
           {error && (
             <p id="hhs-req-err" className="hhs-req-err">
               {error}
@@ -261,7 +231,7 @@ function RequestCard({
         </form>
       )}
 
-      <p className="hhs-req-terms">No retainer · Pay only if you hire</p>
+      <p className="hhs-req-terms">No upfront fees · You only pay if you hire</p>
     </article>
   );
 }
@@ -271,14 +241,13 @@ function RequestCard({
 const founders = people.filter((p) => p.id === "justin" || p.id === "jon");
 
 export function HomeHeroSearch() {
-  const [text, setText] = useState("");
-  const [focused, setFocused] = useState(false);
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [step, setStep] = useState(0);
-  const [query, setQuery] = useState("");
   const router = useRouter();
   // Same popup as the cards on /find-candidates: work email first, then the full resume
   const [gateFor, setGateFor] = useState<EnrichedCandidate | null>(null);
+  const [text, setText] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [query, setQuery] = useState("");
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const requestInputRef = useRef<HTMLInputElement>(null);
@@ -301,29 +270,38 @@ export function HomeHeroSearch() {
     return () => cancelAnimationFrame(raf);
   }, [scrollTick]);
 
-  // Live understanding of what is being typed
-  const live = useMemo(() => parseSeatInput(text), [text]);
-  const liveChips = useMemo(() => {
-    const out: Array<{ k: string; v: string | null }> = [
-      { k: "Role", v: roleName(live.role) },
-      { k: "Market", v: cityName(live.city) || (live.city === "any" ? "Any market" : null) },
-      { k: "Experience", v: YEARS_LABEL[live.years] || null },
-      { k: "Budget", v: live.pay ? `≤ $${live.pay}k` : null },
-      { k: "Office", v: MODE_LABEL[live.mode] || null },
-    ];
-    return out;
-  }, [live]);
-  const detectedCount = liveChips.filter((c) => c.v).length;
-
   // Autosize textarea
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
+    // Empty box stays one line tall: ignore the (possibly wrapping) placeholder when sizing
+    if (!text) {
+      el.style.height = "";
+      el.style.overflowY = "hidden";
+      return;
+    }
+    el.style.overflowY = "";
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
   }, [text]);
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  // Put the cursor in the box when the page opens (and again when Back returns to it),
+  // without scrolling the page. Skipped for links that jump to a section (#how-it-works etc.).
+  useEffect(() => {
+    if (window.location.hash) return;
+    textareaRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // Next keeps this page alive (Activity) and hides it on navigation, which runs the cleanup and
+  // clears the safety timer. Reset on cleanup and again when the page is shown, so the box always recovers.
+  useEffect(() => {
+    setPhase("idle");
+    return () => {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      setPhase("idle");
+      };
+  }, []);
 
   // Results for the submitted query
   const result = useMemo(() => {
@@ -355,19 +333,15 @@ export function HomeHeroSearch() {
     timers.current = [];
     setText(q);
     setPhase("thinking");
-    setStep(0);
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const d = reduce ? 0 : 1;
-    timers.current.push(setTimeout(() => setStep(1), 420 * d));
-    timers.current.push(setTimeout(() => setStep(2), 860 * d));
+    // Hand the search to /find-candidates, which runs it and lists every match
     timers.current.push(
       setTimeout(() => {
-        setQuery(q);
-        setPhase("done");
-        setScrollTick((t) => t + 1);
-      }, 1250 * d)
+        router.push(`/find-candidates?${new URLSearchParams({ q }).toString()}`);
+      }, 0)
     );
+    // If the page change is slow or fails, give the search box back instead of leaving it spinning
+    timers.current.push(setTimeout(() => setPhase("idle"), 8000));
   };
 
   const onSubmit = (e: React.FormEvent) => {
@@ -379,28 +353,23 @@ export function HomeHeroSearch() {
     requestInputRef.current?.focus({ preventScroll: false });
   };
 
-  const steps = [
-    "Reading your seat",
-    "Matching the screened pool",
-    "Preparing dossiers",
-  ];
-
   return (
     <div className={`hhs${phase === "done" ? " has-results" : ""}`}>
       <div className="hhs-head">
         <div className="hero-eyebrow-capsule">
           <span className="hero-eyebrow-dot" aria-hidden="true" />
-          <span>ATTORNEY &amp; PARALEGAL RECRUITING</span>
+          <span>LEGAL RECRUITERS · ATTORNEYS &amp; PARALEGALS</span>
         </div>
 
         <h1 id="h1" className="hhs-h1">
-          Describe your open seat.{" "}
-          <span className="hhs-h1-accent">Meet screened candidates today.</span>
+          Find the right legal hire without the guesswork or the{" "}
+          <span className="hhs-h1-accent">upfront cost.</span>
         </h1>
 
         <p className="hhs-lead">
-          No retainer.<span className="hhs-lead-extra"> No exclusivity.</span>{" "}
-          <b className="hl-strip">You pay only if you hire.</b>
+          We work with no upfront fees and no exclusivity.{" "}
+          <b className="hl-strip">You pay only if you hire</b>, and every placement carries a{" "}
+          <b className="hl-strip">90-day replacement guarantee.</b>
         </p>
       </div>
 
@@ -408,15 +377,15 @@ export function HomeHeroSearch() {
       <div className={`hhs-box-wrap${focused ? " is-focused" : ""}${phase === "thinking" ? " is-thinking" : ""}`}>
         <div className="hhs-glow" aria-hidden="true" />
         <div className="hhs-ring" aria-hidden="true" />
-        <form className="hhs-box" onSubmit={onSubmit} role="search" aria-label="Describe the seat you are hiring for">
+        <form className="hhs-box" onSubmit={onSubmit} role="search" aria-label="Describe the open position you are hiring for">
           <label htmlFor="hhs-q" className="hhs-sr">
-            Describe the seat you are hiring for
+            Describe the open position you are hiring for
           </label>
           <textarea
             ref={textareaRef}
             id="hhs-q"
             className="hhs-input"
-            rows={2}
+            rows={1}
             value={text}
             placeholder={typed}
             onChange={(e) => setText(e.target.value)}
@@ -430,83 +399,15 @@ export function HomeHeroSearch() {
             }}
           />
 
-          <div className="hhs-box-foot">
-            <div className={`hhs-chips${text.trim() ? " has-chips" : ""}`} aria-live="polite">
-              {text.trim().length === 0 ? (
-                <span className="hhs-hint">
-                  <SparkIcon />
-                  <span>
-                    <span className="hide-sm">Role, market, years, budget and office. </span>One sentence is enough.
-                  </span>
-                </span>
-              ) : (
-                liveChips.map((c) => (
-                  <span key={c.k} className={`hhs-chip${c.v ? " is-on" : ""}`}>
-                    <span className="hhs-chip-k">{c.k}</span>
-                    {c.v && <span className="hhs-chip-v">{c.v}</span>}
-                  </span>
-                ))
-              )}
-            </div>
-            <div className="hhs-actions">
-              <span className="hhs-kbd hide-sm" aria-hidden="true">
-                {detectedCount > 0 ? "Enter ↵" : ""}
-              </span>
-              <button
-                type="submit"
-                className="hhs-submit"
-                disabled={!text.trim() || phase === "thinking"}
-                aria-label="Find candidates"
-              >
-                {phase === "thinking" ? <span className="hhs-spin" aria-hidden="true" /> : <ArrowIcon />}
-              </button>
-            </div>
-          </div>
+          <button
+            type="submit"
+            className="hhs-submit hhs-submit-top"
+            disabled={!text.trim() || phase === "thinking"}
+            aria-label="Request candidates for this open position"
+          >
+            {phase === "thinking" ? <span className="hhs-spin" aria-hidden="true" /> : <ArrowIcon />}
+          </button>
         </form>
-      </div>
-
-      {/* Examples or thinking state */}
-      <div className="hhs-under" aria-live="polite">
-        {phase === "thinking" ? (
-          <ol className="hhs-steps" role="status">
-            {steps.map((s, i) => (
-              <li key={s} className={i < step ? "is-done" : i === step ? "is-active" : ""}>
-                <span className="hhs-step-dot" aria-hidden="true">
-                  {i < step ? <CheckIcon size={11} /> : null}
-                </span>
-                {s}
-              </li>
-            ))}
-          </ol>
-        ) : phase === "done" ? null : (
-          <>
-            <div className="hhs-examples" aria-label="Example searches">
-              <span className="hhs-try">Try</span>
-              <div className="hhs-ex-list">
-                {EXAMPLES.map((ex) => (
-                  <button key={ex.label} type="button" className="hhs-ex" onClick={() => run(ex.q)} title={ex.q} aria-label={`Search: ${ex.q}`}>
-                    <span className="hhs-ex-full">{ex.label}</span>
-                    <span className="hhs-ex-short" aria-hidden="true">
-                      {ex.short}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="hhs-proof">
-              <span className="hhs-avatars" aria-hidden="true">
-                {founders.map((p) => (
-                  <Image key={p.id} src={p.photo} alt="" width={64} height={64} className="hhs-avatar" />
-                ))}
-              </span>
-              <span className="hhs-proof-text">
-                Every brief is read by <strong>Justin</strong> or <strong>Jon</strong>.{" "}
-                <span className="hhs-proof-muted">Replies within one business hour.</span>
-              </span>
-            </div>
-          </>
-        )}
       </div>
 
       {/* Results preview */}
@@ -522,16 +423,16 @@ export function HomeHeroSearch() {
                   <>
                     {result.matches.length} screened{" "}
                     {result.matches.length === 1 ? result.roleLabel.toLowerCase() : pluralRole(result.roleLabel)}
-                    {result.cityLabel ? ` open to ${result.cityLabel.split(",")[0]} seats` : ""}
+                    {result.cityLabel ? ` open to roles in ${result.cityLabel.split(",")[0]}` : ""}
                   </>
                 ) : (
-                  <>Here is what a shortlist for this seat looks like</>
+                  <>Here is what candidates for this open position look like</>
                 )}
               </h2>
             </div>
             {result.matches.length > 0 ? (
               <Link className="hhs-see-all" href={findHref()}>
-                {result.matches.length === 1 ? "Open full dossier" : `See all ${result.matches.length} dossiers`} <ArrowIcon />
+                {result.matches.length === 1 ? "Open redacted resume" : `See all ${result.matches.length} redacted resumes`} <ArrowIcon />
               </Link>
             ) : (
               <button type="button" className="hhs-see-all" onClick={focusRequest}>
@@ -583,7 +484,7 @@ export function HomeHeroSearch() {
           )}
 
           <p className="hhs-results-foot">
-            Profiles stay anonymous until you ask for an introduction. Sample profiles are labelled.
+            Resumes stay redacted until the fee agreement is in place and the candidate approves. Sample profiles are labelled.
           </p>
         </section>
       )}

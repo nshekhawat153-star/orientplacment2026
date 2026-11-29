@@ -32,10 +32,10 @@ function resolveCity(stateParam: string, cityParam: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { state, city: cityParam } = await params;
   const city = resolveCity(state, cityParam);
-  if (!city) return {};
+  if (!city) return { title: "Legal recruiter | Orion Placement" };
   return {
-    title: `Legal Recruiters in ${city.name}, ${city.state} | Orion Placement`,
-    description: `Lateral attorney and paralegal placements for boutique and mid-size firms in ${city.name}. Screened candidates, local pay data, and one fee only if you hire.`,
+    title: `${city.name} Legal Recruiter | Attorney Recruiting`,
+    description: `Looking for a law firm recruiter in ${city.name}? We place attorneys and paralegals and send redacted resumes for your open position. No upfront fees.`,
     alternates: {
       canonical: `https://www.orionplacement.com/locations/${state}/${cityParam}`,
     },
@@ -43,16 +43,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const STEPS = [
-  { t: "Tell us the seat", d: "Role, years, pay and must-haves. Two minutes online or fifteen with Justin.", tag: "Day 0" },
-  { t: "See the shortlist", d: "Screened candidates with pay, bar standing and notice period. You pick who to meet.", tag: "Days 1–5" },
-  { t: "Hire, then pay", d: "One contingency fee, invoiced on the start date and due in 15 days.", tag: "Start date" },
+  { t: "Tell us about your open position", d: "Role, years, pay and must-haves. Two minutes online or fifteen with Justin, the owner.", tag: "Start here" },
+  { t: "See your candidates", d: "Screened candidates, each shown as a redacted resume (also called a blind resume), with pay, bar standing and notice period. You pick who to meet.", tag: "Soon after" },
+  { t: "Hire, then pay", d: "Contingency basis, no upfront fees. We invoice on the first day of employment, due in 15 days. Backed by our 90-day replacement guarantee.", tag: "First day" },
 ];
 
 const TERMS = [
-  { k: "$0", v: "Upfront or retainer" },
-  { k: "Non-exclusive", v: "Keep your other recruiters" },
-  { k: "90 days", v: "Free replacement" },
-  { k: "Net 15", v: "Invoiced on start date" },
+  { k: "$0", v: "Upfront fees" },
+  { k: "Non-exclusive", v: "Our fee agreement is non-exclusive" },
+  { k: "90 days", v: "Replacement guarantee" },
+  { k: "Net 15", v: "Invoiced on first day" },
 ];
 
 export default async function CityLocationPage({ params }: PageProps) {
@@ -92,14 +92,14 @@ export default async function CityLocationPage({ params }: PageProps) {
         eyebrow={`Legal recruiting · ${city.name}, ${city.state}`}
         title="Legal recruiters in"
         accent={`${city.name}.`}
-        lead={`Lateral attorneys and paralegals for boutique and mid-size firms in ${city.name}. Screened profiles, local pay data, and one fee only if you hire.`}
+        lead={`Looking for an attorney recruiter in ${city.name}? We place attorneys and paralegals at boutique and mid-size law firms. We reply quickly and send redacted resumes for your open positions. Contingency basis, no upfront fees.`}
         primary={{ label: `See ${city.name} candidates`, href: `/find-candidates?q=${encodeURIComponent(`Attorney in ${city.name}`)}` }}
         secondary={{ label: "Book 15 min with Justin", href: trust.calendly }}
       >
         <PkStats
           items={[
             { v: trust.rating, k: `On Google, ${trust.reviews} reviews` },
-            { v: String(cityJobs), k: `Open seats in ${city.name}` },
+            { v: String(cityJobs), k: `Open positions in ${city.name}` },
             { v: String(rows.length), k: "Roles with local pay data" },
             { v: "90 days", k: "Replacement guarantee" },
           ]}
@@ -110,9 +110,9 @@ export default async function CityLocationPage({ params }: PageProps) {
         tone="light"
         id="candidates"
         kicker={`Open in ${city.name}`}
-        title="Candidates open to a"
-        accent={`${city.name} seat.`}
-        lead="Screened and anonymous. Names unlock when you request the profile."
+        title="Candidates open to roles in"
+        accent={`${city.name}.`}
+        lead="Screened candidates, shown as redacted resumes. Names are released with the candidate's approval."
       >
         {candidates.length > 0 ? (
           <div className="rl-cands">
@@ -128,15 +128,15 @@ export default async function CityLocationPage({ params }: PageProps) {
             ))}
           </div>
         ) : (
-          <p className="pk-sec-lead">Justin sources {city.name} seats on request. Send the seat and he’ll come back within a business day.</p>
+          <p className="pk-sec-lead">Justin, the owner, takes your {city.name} open position and sends the fee agreement. We reply quickly.</p>
         )}
         <div className="rl-cand-foot">
           <Link href="/submit-job" className="pk-btn is-dark">
-            Send a {city.name} seat
+            Submit your {city.name} open position
           </Link>
           {cityJobs > 0 && (
             <Link href={`/jobs?l=${encodeURIComponent(city.name)}`} className="rl-kit">
-              Looking for a role? {cityJobs} open {city.name} seats →
+              Looking for a role? {cityJobs} open positions in {city.name} →
             </Link>
           )}
         </div>
@@ -170,9 +170,9 @@ export default async function CityLocationPage({ params }: PageProps) {
         </div>
       </PkSection>
 
-      <PkSection tone="light" id="how-it-works" kicker="How it works" title="From open seat to shortlist" accent="in days.">
+      <PkSection tone="light" id="how-it-works" kicker="How it works" title="From open position to candidates" accent="in three steps.">
         <PkSteps steps={STEPS} />
-        <PkTerms items={TERMS} link={{ label: "Fees & terms", href: "/fees" }} />
+        <PkTerms items={TERMS} link={{ label: "Fees and fee agreement", href: "/fees" }} />
 
         <div className="lc-tools">
           <h3>Hiring in {city.name} on your own?</h3>
@@ -183,8 +183,8 @@ export default async function CityLocationPage({ params }: PageProps) {
           <PkCallCard
             title="Hire attorneys and paralegals"
             accentWords={`in ${city.name}.`}
-            text="Fifteen minutes with Justin about the seat, the pay and who is realistic. No fee unless you hire."
-            secondary={{ label: "Submit a job", href: "/submit-job" }}
+            text="Fifteen minutes with Justin, the owner, about your open position, the pay and who is realistic. Contingency basis, no upfront fees."
+            secondary={{ label: "Submit an open position", href: "/submit-job" }}
           />
         </div>
       </PkSection>

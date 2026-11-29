@@ -7,10 +7,10 @@ const STEPS = [
   {
     id: "step-1",
     num: "01",
-    kicker: "DAY 0 · INTAKE",
-    title: (<>Consultation & Practice <span className="sp-title-blue">Mapping</span></>),
-    desc: "A focused 15-minute call with Justin to map your firm's practice demands, culture fit, and compensation target. Direct outreach begins within 24 hours.",
-    sla: "< 1 Hour Response",
+    kicker: "STEP ONE · OPEN POSITION",
+    title: (<>Tell Us Your Open <span className="sp-title-blue">Position</span></>),
+    desc: "A friendly 15-minute call with Justin to understand your firm's practice, culture, and pay range. He takes your open position and sends the fee agreement.",
+    sla: "We Reply Quickly",
     icon: (
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
@@ -21,10 +21,10 @@ const STEPS = [
   {
     id: "step-2",
     num: "02",
-    kicker: "DAYS 5–7 · SOURCING",
-    title: (<>Direct Sourcing & Screened <span className="sp-title-blue">Shortlist</span></>),
-    desc: "Jon personally reaches out across our vetted legal network. Every candidate is pre-screened for practice area, bar status, and verified compensation.",
-    sla: "5–7 Business Days",
+    kicker: "STEP TWO · SOURCING",
+    title: (<>Sourcing & Candidate <span className="sp-title-blue">Submissions</span></>),
+    desc: "Jon reaches out across our legal network and sends you the candidate submissions. Every candidate is screened for practice area, bar status, and pay expectations.",
+    sla: "Redacted Resumes First",
     icon: (
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -37,10 +37,10 @@ const STEPS = [
   {
     id: "step-3",
     num: "03",
-    kicker: "START DATE · TERMS",
-    title: (<>Contingency Hire & 90-Day <span className="sp-title-blue">Guarantee</span></>),
-    desc: "Interview finalists with zero upfront retainer. Pay the standard contingency fee only on start date. If they leave within 90 days, we replace them free.",
-    sla: "100% Risk-Free · Net 15",
+    kicker: "FEE AGREEMENT · START DATE",
+    title: (<>Contingency Hire & 90-Day Replacement <span className="sp-title-blue">Guarantee</span></>),
+    desc: "Contingency basis, no upfront fees. Justin sends the fee agreement before details are released, and you only pay if you hire our candidate and they start.",
+    sla: "No Upfront Fees · Due in 15 Days",
     icon: (
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -81,7 +81,7 @@ export function SearchProtocolInteractive() {
     >
       <style>{`
         /* ═══════════════════════════════════════════════════
-           HOW A SEARCH RUNS — Premium Animated Section
+           HOW A SEARCH RUNS — Animated Section
            ═══════════════════════════════════════════════════ */
 
         .how-it-works-sec {
@@ -515,17 +515,17 @@ export function SearchProtocolInteractive() {
               <span>HOW A SEARCH RUNS</span>
             </div>
             <h2 id="protocol-h2" className="editorial-h2" style={{ marginTop: "14px", marginBottom: "0" }}>
-              Built for precision,{" "}
-              <span className="serif-accent">run for speed.</span>
+              Clear steps,{" "}
+              <span className="serif-accent">quick replies.</span>
             </h2>
           </div>
           <div className="sp-header-divider" aria-hidden="true" />
           <div className="sp-header-right">
             <p className="editorial-desc">
-              Every search follows a disciplined, three-step protocol. Zero upfront retainer, non-exclusive, and you only pay when your candidate starts.
+              Every search follows the same three simple steps. We work on a contingency basis, with no upfront fees. It&apos;s non-exclusive, and you only pay if you hire our candidate and they start.
             </p>
             <Link href="/find-candidates" className="btn-editorial-cta">
-              <span>See candidates for your seat</span>
+              <span>Request candidates</span>
               <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
                 <path d="M10.3 3.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4l4.3-4.3H3a1 1 0 1 1 0-2h11.6l-4.3-4.3a1 1 0 0 1 0-1.4Z" />
               </svg>

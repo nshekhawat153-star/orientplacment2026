@@ -6,8 +6,8 @@ import "./design-concept.css";
 
 const LUXURY_SWATCHES = [
   { name: "Deep Obsidian Void", hex: "#040914", bg: "#040914", border: "#1E293B", category: "Dark Foundation" },
-  { name: "Velvet Boardroom Navy", hex: "#0B1628", bg: "#0B1628", border: "#1E293B", category: "Dark Foundation" },
-  { name: "Midnight Executive", hex: "#152A4A", bg: "#152A4A", border: "#334155", category: "Dark Elevation" },
+  { name: "Velvet Navy", hex: "#0B1628", bg: "#0B1628", border: "#1E293B", category: "Dark Foundation" },
+  { name: "Midnight Navy", hex: "#152A4A", bg: "#152A4A", border: "#334155", category: "Dark Elevation" },
   { name: "Aurora Ice Accent", hex: "#7DD3FC", bg: "#7DD3FC", border: "#BAE6FD", category: "Luminous Accent" },
   { name: "Royal Cobalt Sapphire", hex: "#1D4ED8", bg: "#1D4ED8", border: "#3B82F6", category: "Brand Core" },
   { name: "Electric Sapphire Pop", hex: "#3B82F6", bg: "#3B82F6", border: "#93C5FD", category: "Interactive CTA" },
@@ -32,19 +32,19 @@ export default function DesignConceptPage() {
       <header className="dc-spec-bar">
         <div className="dc-spec-bar-inner">
           <div className="dc-brand-tag">
-            <span className="dc-badge-godmode">ULTRA-LUXURY ARCHITECTURE · V3.0</span>
-            <span className="dc-brand-title">Orion Placement Executive Palette</span>
+            <span className="dc-badge-godmode">DESIGN CONCEPT · V3.0</span>
+            <span className="dc-brand-title">Orion Placement Colour Palette</span>
           </div>
 
           <nav className="dc-nav-pills" aria-label="Section navigation">
             <a href="#executive-dark" className="dc-nav-pill">
-              1. Executive Midnight (Dark)
+              1. Midnight (Dark)
             </a>
             <a href="#editorial-light" className="dc-nav-pill">
-              2. Savile Row Linen (Light)
+              2. Linen (Light)
             </a>
             <a href="#specimen-board" className="dc-nav-pill">
-              3. Luxury Token Specimen
+              3. Design Token Specimen
             </a>
             <Link href="/hire-attorneys" className="dc-nav-pill" style={{ color: "#7DD3FC" }}>
               ← Return to Live Page
@@ -54,7 +54,7 @@ export default function DesignConceptPage() {
       </header>
 
       {/* ========================================================
-          1. ULTRA-LUXURY EXECUTIVE MIDNIGHT (DARK)
+          1. MIDNIGHT (DARK)
           Obsidian, Velvet Navy & Aurora Backlight
           ======================================================== */}
       <section id="executive-dark" className="dc-dark-section">
@@ -68,12 +68,12 @@ export default function DesignConceptPage() {
             </h1>
 
             <p className="dc-dark-lead">
-              Direct permanent attorney placements for law firms with 50 to 500 attorneys across Texas and nationwide. Zero upfront retainer. One contingency fee, due only when your candidate starts.
+              Direct permanent attorney placements for law firms with 50 to 500 attorneys across Texas and nationwide. We work on a contingency basis, with no upfront fees. You only pay if you hire, and the fee is due once your candidate starts.
             </p>
 
             <div className="dc-dark-actions">
               <Link href="/find-candidates" className="dc-btn-primary-sapphire">
-                <span>See candidates for my seat</span>
+                <span>Request candidates for my open position</span>
                 <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
                   <path d="M10.3 3.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4l4.3-4.3H3a1 1 0 1 1 0-2h11.6l-4.3-4.3a1 1 0 0 1 0-1.4Z" />
                 </svg>
@@ -99,7 +99,7 @@ export default function DesignConceptPage() {
                   <path d="M12 3v18M3 8l9-5 9 5M6 13l-3-5h6l-3 5zm12 0l-3-5h6l-3 5zM4 21h16" />
                 </svg>
               </div>
-              <span className="dc-card-step-badge">STEP 01 · PRECISION INTAKE</span>
+              <span className="dc-card-step-badge">STEP 01 · GETTING TO KNOW YOU</span>
               <h2 className="dc-card-title-dark">Practice &amp; Culture Mapping</h2>
               <p className="dc-card-desc-dark">
                 We analyze your firm&apos;s specific practice group, billable hour expectations, partner track, and compensation parameters before reaching out to the market.
@@ -115,10 +115,10 @@ export default function DesignConceptPage() {
                   <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
                 </svg>
               </div>
-              <span className="dc-card-step-badge">STEP 02 · RELENTLESS SOURCING</span>
+              <span className="dc-card-step-badge">STEP 02 · FINDING CANDIDATES</span>
               <h2 className="dc-card-title-dark">100,000+ Candidate Pool</h2>
               <p className="dc-card-desc-dark">
-                Direct, multi-channel outreach across active candidates and passive top-tier attorneys who are not on job boards. We facilitate over 30 successful hires every month.
+                We reach out across active candidates and attorneys who aren&apos;t on job boards. We facilitate over 30 successful hires every month.
               </p>
             </article>
 
@@ -133,7 +133,7 @@ export default function DesignConceptPage() {
               <span className="dc-card-step-badge">STEP 03 · 90-DAY GUARANTEE</span>
               <h2 className="dc-card-title-dark">Contingency &amp; Net 15</h2>
               <p className="dc-card-desc-dark">
-                Zero upfront retainer. Invoiced on day 1 of employment, due in 15 days. If a placed attorney leaves within 90 days, we conduct a replacement search at zero extra cost.
+                No upfront fees. Invoiced on the first day of employment, due in 15 days. If a placed attorney leaves within 90 days, our 90-day replacement guarantee means we&apos;ll run a replacement search at no extra cost.
               </p>
             </article>
           </div>
@@ -141,16 +141,16 @@ export default function DesignConceptPage() {
       </section>
 
       {/* ========================================================
-          2. SAVILE ROW EDITORIAL LINEN (LIGHT)
+          2. EDITORIAL LINEN (LIGHT)
           Warm Paper (#FAF8F5) + Unbleached Linen (#F3EFE6)
           ======================================================== */}
       <section id="editorial-light" className="dc-light-section">
         <div className="dc-light-wrap">
           <div className="dc-light-header">
             <span className="dc-light-kicker">VERIFIED CLIENT OUTCOMES · 5.0 GOOGLE REVIEWS</span>
-            <h2 className="dc-light-h2">Law firms choose Orion when hiring actually matters.</h2>
+            <h2 className="dc-light-h2">Law firms choose Orion when hiring really matters.</h2>
             <p className="dc-light-desc">
-              Direct feedback from managing partners and firm administrators at law firms with 50 to 500 attorneys.
+              Feedback from managing partners and firm administrators at law firms with 50 to 500 attorneys.
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export default function DesignConceptPage() {
                   </div>
                   <span className="dc-google-badge">5.0 ★ Google Review</span>
                 </div>
-                <h3 className="dc-review-h3">Consistent delivery of top-tier talent</h3>
+                <h3 className="dc-review-h3">Consistent, high-quality candidates</h3>
                 <blockquote className="dc-review-quote">
                   &ldquo;Jon Missirlian has been a trusted recruiter for quite some time, consistently delivering high-quality candidates. Beyond his professional expertise, he is always respectful, kind, and responsive.&rdquo;
                 </blockquote>
@@ -246,18 +246,18 @@ export default function DesignConceptPage() {
       </section>
 
       {/* ========================================================
-          3. LUXURY DESIGN SYSTEM SPECIMEN BOARD
+          3. DESIGN SYSTEM SPECIMEN BOARD
           ======================================================== */}
       <section id="specimen-board" className="dc-specimen-section">
         <div className="dc-specimen-wrap">
-          <h2 className="dc-specimen-title">Pinnacle Tier Design Token Specimen</h2>
+          <h2 className="dc-specimen-title">Design Token Specimen</h2>
           <p className="dc-specimen-sub">
-            Harmonized dual-atmosphere color physics: Executive Midnight Obsidian &amp; Savile Row Editorial Linen. Click any swatch to copy its exact hex code.
+            Our two colour themes, midnight and linen. Click any swatch to copy its hex code.
           </p>
 
           {/* COLOR PALETTE */}
           <div className="dc-spec-group">
-            <div className="dc-group-h3">Executive Color Palette Swatches</div>
+            <div className="dc-group-h3">Colour Palette Swatches</div>
             <div className="dc-swatch-grid">
               {LUXURY_SWATCHES.map((s) => (
                 <div
@@ -288,10 +288,10 @@ export default function DesignConceptPage() {
                 Dual-Layer Sapphire Action (8px)
               </button>
               <button type="button" className="dc-btn-outline-boardroom">
-                Frosted Boardroom Outline (8px)
+                Frosted Outline (8px)
               </button>
               <button type="button" className="dc-btn-capsule-gold">
-                Antiqued 24K Guarantee Capsule (999px)
+                Gold Guarantee Capsule (999px)
               </button>
             </div>
           </div>
@@ -335,8 +335,8 @@ export default function DesignConceptPage() {
                   <line x1="3" y1="10" x2="21" y2="10" />
                   <path d="M12 14v4l2-2" />
                 </svg>
-                <span className="dc-icon-title">Response SLA</span>
-                <span className="dc-icon-role">Within 1 Hour</span>
+                <span className="dc-icon-title">We Reply Quickly</span>
+                <span className="dc-icon-role">Prompt Replies</span>
               </div>
 
               <div className="dc-icon-box">
@@ -359,7 +359,7 @@ export default function DesignConceptPage() {
               <div>
                 <span style={{ fontSize: 12, color: "#64748B", fontFamily: "var(--font-dm-mono, monospace)" }}>DISPLAY H1 · DM SERIF DISPLAY (56px)</span>
                 <div style={{ fontFamily: "var(--font-dm-serif, serif)", fontSize: 44, color: "#FFFFFF", marginTop: 4 }}>
-                  Precision Legal Recruiting for AmLaw &amp; Mid-Size Law Firms.
+                  Legal Recruiting for AmLaw &amp; Mid-Size Law Firms.
                 </div>
               </div>
               <div>
@@ -369,15 +369,15 @@ export default function DesignConceptPage() {
                 </div>
               </div>
               <div>
-                <span style={{ fontSize: 12, color: "#64748B", fontFamily: "var(--font-dm-mono, monospace)" }}>EXECUTIVE KICKER · DM MONO (11.5px / +0.20em)</span>
+                <span style={{ fontSize: 12, color: "#64748B", fontFamily: "var(--font-dm-mono, monospace)" }}>KICKER · DM MONO (11.5px / +0.20em)</span>
                 <div style={{ fontFamily: "var(--font-dm-mono, monospace)", fontSize: 13, letterSpacing: "0.20em", color: "#7DD3FC", marginTop: 4 }}>
-                  STEP 01 · PRECISION INTAKE · PRACTICE &amp; CULTURE MAPPING
+                  STEP 01 · GETTING TO KNOW YOU · PRACTICE &amp; CULTURE MAPPING
                 </div>
               </div>
               <div>
                 <span style={{ fontSize: 12, color: "#64748B", fontFamily: "var(--font-dm-mono, monospace)" }}>BODY EDITORIAL · INTER SANS (16px / 1.70 line-height)</span>
                 <div style={{ fontFamily: "var(--font-inter, sans-serif)", fontSize: 16, color: "#CBD5E1", maxWidth: 680, lineHeight: 1.7, marginTop: 4 }}>
-                  We operate exclusively on a non-exclusive, contingency-based model. Clients only pay when they successfully hire. Invoiced on the first day of employment, due in 15 days.
+                  We work on a contingency basis, with no upfront fees, and it&apos;s non-exclusive. You only pay if you hire. Invoiced on the first day of employment, due in 15 days.
                 </div>
               </div>
             </div>

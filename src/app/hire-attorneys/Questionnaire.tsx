@@ -177,13 +177,13 @@ export function Questionnaire() {
             </svg>
           </div>
           <div style={{ fontFamily: "var(--mono)", fontSize: 11.5, color: "#1D4ED8", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>
-            BRIEF RECEIVED · MATCHING IN PROGRESS
+            GOT IT · WE&apos;RE ON IT
           </div>
           <h3 style={{ fontFamily: "var(--display)", fontSize: "clamp(26px, 3.2vw, 34px)", color: "#08142A", fontWeight: 500, margin: "0 0 10px", lineHeight: 1.2 }}>
-            Your candidate search is now active!
+            Thanks, your search is under way!
           </h3>
           <p style={{ color: "#475569", fontSize: 15.5, lineHeight: 1.6, maxWidth: 640, margin: "0 auto" }}>
-            We are curating pre-screened lateral attorney dossiers for <b>{data.firmName}</b>. Pick an optional 15-minute slot to confirm your seat parameters with Justin Sofman:
+            We&apos;re looking for lateral attorney candidates for <b>{data.firmName}</b>. If you&apos;d like, pick a 15-minute slot to talk through your open role with Justin Sofman:
           </p>
         </div>
 
@@ -305,7 +305,7 @@ export function Questionnaire() {
               }}
               style={{ background: "none", border: "none", color: "#1D4ED8", fontSize: 13, fontWeight: 600, textDecoration: "underline", cursor: "pointer" }}
             >
-              Skip call and just email me dossiers →
+              Skip the call and just email me redacted resumes →
             </button>
           </div>
         </div>
@@ -323,20 +323,20 @@ export function Questionnaire() {
             </svg>
           </div>
           <div style={{ fontFamily: "var(--mono)", fontSize: 11.5, color: "#166534", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700, marginBottom: 8 }}>
-            SEARCH ACTIVE · 48H DOSSIER DELIVERY
+            SEARCH UNDER WAY · WE REPLY QUICKLY
           </div>
           <h3 style={{ fontFamily: "var(--display)", fontSize: "clamp(26px, 3.4vw, 36px)", color: "#08142A", fontWeight: 500, margin: "0 0 12px" }}>
-            Your seat brief is officially registered!
+            We&apos;ve got your open position!
           </h3>
           <p style={{ color: "#475569", fontSize: 16, lineHeight: 1.6, maxWidth: 640, margin: "0 auto" }}>
-            We have begun screening lateral candidates for <b>{data.firmName || "your firm"}</b>. An executive confirmation and initial matching dossiers will be delivered to <b>{data.email}</b>.
+            We&apos;ve started looking for lateral candidates for <b>{data.firmName || "your firm"}</b>. We&apos;ll send a confirmation and redacted resumes to <b>{data.email}</b>. Justin, the owner, will send a fee agreement before we release any candidate&apos;s details.
           </p>
         </div>
 
         {/* SUMMARY CARD */}
         <div style={{ background: "#FAF9F5", border: "1.5px solid #E2E8F0", borderRadius: 12, padding: "24px 22px", marginBottom: 24 }}>
           <div style={{ fontFamily: "var(--mono)", fontSize: 11.5, color: "#1D4ED8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 14 }}>
-            SEAT BRIEF SUMMARY
+            YOUR OPEN POSITION
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, fontSize: 14 }}>
             <div>
@@ -362,7 +362,7 @@ export function Questionnaire() {
         <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#EFF6FF", border: "1px solid #DBEAFE", borderRadius: 10, padding: "14px 18px", color: "#1E40AF", fontSize: 14 }}>
           <span style={{ fontSize: 18, flexShrink: 0 }}>✓</span>
           <div>
-            <b>100% Contingency Guarantee:</b> Zero upfront cost. The fee is due only 15 days after your hire starts, backed by our 90-day replacement warranty.
+            <b>Contingency basis, no upfront fees:</b> You only pay if you hire our candidate and they start working for you. We invoice on day one, due in 15 days, and our 90-day replacement guarantee has you covered.
           </div>
         </div>
 
@@ -411,7 +411,7 @@ export function Questionnaire() {
             <span className="q-step-sublabel" style={{ fontSize: 13, color: "#64748B", fontWeight: 500 }}>
               {step === 1 && "Role & Practice Area"}
               {step === 2 && "Timeline & Firm Parameters"}
-              {step === 3 && "Contact & Dossier Delivery"}
+              {step === 3 && "Contact & Redacted Resumes"}
             </span>
           </div>
           <span className="q-pct-badge" style={{ fontFamily: "var(--mono)", fontSize: 12, fontWeight: 700, color: "#1D4ED8", whiteSpace: "nowrap" }}>
@@ -440,10 +440,10 @@ export function Questionnaire() {
         <div className="step-in">
           <div className="q-step-title-wrap" style={{ marginBottom: 24 }}>
             <h3 className="q-step-title" style={{ fontFamily: "var(--display)", fontSize: "clamp(24px, 2.6vw, 30px)", color: "#08142A", fontWeight: 500, margin: "0 0 8px", lineHeight: 1.25 }}>
-              Who are you looking to hire?
+              Submit your open position
             </h3>
             <p className="q-step-desc" style={{ color: "#64748B", fontSize: 15, margin: 0 }}>
-              Select the practice area, seniority level, and target Texas market for your open seat.
+              Pick the practice area, seniority level and Texas market for your open role.
             </p>
           </div>
 
@@ -593,7 +593,7 @@ export function Questionnaire() {
           <div className="q-action-footer" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1.5px solid #F1F5F9", paddingTop: 20 }}>
             <div className="q-trust-badge" style={{ display: "flex", alignItems: "center", gap: 8, color: "#64748B", fontSize: 13 }}>
               <span style={{ color: "#166534", fontWeight: 700 }}>✓</span>
-              <span>100% Contingency · Zero upfront retainer</span>
+              <span>Contingency basis · No upfront fees</span>
             </div>
             <button
               type="button"
@@ -631,7 +631,7 @@ export function Questionnaire() {
               When do you need this person to start?
             </h3>
             <p className="q-step-desc" style={{ color: "#64748B", fontSize: 15, margin: 0 }}>
-              Help us align candidate availability and match your firm&apos;s hiring schedule.
+              Help us match candidates to your firm&apos;s hiring schedule.
             </p>
           </div>
 
@@ -712,10 +712,10 @@ export function Questionnaire() {
               </div>
               <div style={{ flex: 1 }}>
                 <b style={{ display: "block", fontSize: 15, color: "#08142A", marginBottom: 4 }}>
-                  Zero Upfront Cost · Contingency Only
+                  Contingency Basis · No Upfront Fees
                 </b>
                 <p style={{ fontSize: 13.5, color: "#475569", lineHeight: 1.55, margin: "0 0 10px" }}>
-                  Orion works on 100% contingency. There are no retainers or exclusivity requirements. A placement fee is payable only when a candidate you interview starts at your firm, backed by our 90-day replacement warranty.
+                  We work on a contingency basis, with no upfront fees, and we&apos;re non-exclusive. You only pay if you hire our candidate and they start working for you. We invoice on their first day, due in 15 days, with a 90-day replacement guarantee.
                 </p>
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 600, color: "#08142A", cursor: "pointer" }}>
                   <input
@@ -724,7 +724,7 @@ export function Questionnaire() {
                     onChange={(e) => setData((prev) => ({ ...prev, feeConfirmed: e.target.checked }))}
                     style={{ width: 17, height: 17, accentColor: "#1D4ED8", cursor: "pointer" }}
                   />
-                  <span>I agree to Orion&apos;s contingency placement model</span>
+                  <span>I understand Orion works on a contingency basis</span>
                 </label>
               </div>
             </div>
@@ -776,15 +776,15 @@ export function Questionnaire() {
         </div>
       )}
 
-      {/* STEP 3: CONTACT & DOSSIER DELIVERY */}
+      {/* STEP 3: CONTACT & REDACTED RESUMES */}
       {step === 3 && (
         <form onSubmit={handleFinalSubmit} className="step-in">
           <div className="q-step-title-wrap" style={{ marginBottom: 24 }}>
             <h3 className="q-step-title" style={{ fontFamily: "var(--display)", fontSize: "clamp(24px, 2.6vw, 30px)", color: "#08142A", fontWeight: 500, margin: "0 0 8px", lineHeight: 1.25 }}>
-              Where should we send candidate profiles?
+              Where should we send redacted resumes?
             </h3>
             <p className="q-step-desc" style={{ color: "#64748B", fontSize: 15, margin: 0 }}>
-              Screened attorney dossiers matched to your brief will be delivered straight to your inbox within 48–72 hours.
+              We&apos;ll send redacted resumes matched to your open role straight to your inbox.
             </p>
           </div>
 
@@ -906,7 +906,7 @@ export function Questionnaire() {
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            <span>100% Confidential. No public job posting. No candidate or unsolicited sales spam.</span>
+            <span>Confidential. No public job posting. No spam, ever.</span>
           </div>
 
           {/* Final Submit / Back Actions */}
@@ -947,7 +947,7 @@ export function Questionnaire() {
                 transition: "all 0.15s ease",
               }}
             >
-              <span>Submit Brief &amp; Receive Candidate Dossiers</span>
+              <span>Submit an Open Position &amp; Get Redacted Resumes</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>

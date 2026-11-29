@@ -6,8 +6,8 @@ import { terms, trust } from "@/data";
 /* ------------------------------------------------------------------
    Homepage: how a search runs + what it costs, in one light section.
    Every claim maps to the client questionnaire:
-   - reply within 1 hour in business hours (Q29)
-   - first qualified candidate typically within a week (Q14)
+   - we reply quickly (Q29)
+   - we move quickly on every open role (Q14)
    - 100,000+ pool, active and passive candidates (Q23)
    - submission = resume, notes, why they fit, pay expectations (Q24)
    - contingency fee, no upfront fee, non-exclusive (Q19, Q21)
@@ -19,29 +19,29 @@ import { terms, trust } from "@/data";
 const STEPS = [
   {
     n: "01",
-    when: "Day one",
-    title: "Brief Justin",
-    body: "Fifteen minutes on the seat: practice, market, years and pay. Justin replies within an hour during business hours.",
+    when: "Start here",
+    title: "Tell us about your open position",
+    body: "Justin takes the details: practice, market, years and pay. We reply quickly.",
   },
   {
     n: "02",
-    when: "Usually within a week",
-    title: "Get a screened shortlist",
-    body: `We reach active and passive candidates across a ${trust.activePool} legal pool. Each profile comes with the resume, our notes, why they fit and their pay expectations.`,
+    when: "No commitment",
+    title: "Review a redacted resume",
+    body: `For each submission from a ${trust.activePool} legal pool, Jon sends a redacted resume (also called a blind resume) with our notes and pay expectations. Justin sends the fee agreement before details, which follow with the candidate's approval.`,
   },
   {
     n: "03",
     when: "When they start",
     title: "Hire, then pay",
-    body: "Interview who you choose. The fee is invoiced on your hire's first day and due 15 days later.",
+    body: `Interview who you choose. The fee is invoiced on your hire's first day and due 15 days later. Our ${terms.guaranteeDays}-day replacement guarantee covers you if it doesn't work out.`,
   },
 ];
 
 const TERMS_ROWS: Array<[string, string]> = [
-  ["Exclusivity", "Not required"],
-  ["Invoiced", "On the start date"],
-  ["Payment", "Net 15"],
-  ["Guarantee", `${terms.guaranteeDays}-day replacement`],
+  ["Exclusivity", "Non-exclusive"],
+  ["Invoiced", "On the first day"],
+  ["Payment", "Due in 15 days"],
+  ["Guarantee", `${terms.guaranteeDays}-day replacement guarantee`],
 ];
 
 const ArrowIcon = () => (
@@ -62,7 +62,7 @@ export function HomeProcessTerms() {
           <h2 id="hpt-h" className="hpt-h2">
             Three steps. One fee, <em>only if you hire.</em>
           </h2>
-          <p className="hpt-lede">No retainer and no exclusivity. Keep recruiting your own way while we search.</p>
+          <p className="hpt-lede">Contingency basis, no upfront fees and non-exclusive. Keep recruiting your own way while we search.</p>
         </header>
 
         <div className="hpt-body">
@@ -85,14 +85,14 @@ export function HomeProcessTerms() {
           {/* What it costs */}
           <aside className="hpt-terms" id="terms" aria-labelledby="hpt-terms-h">
             <p className="hpt-terms-k" id="hpt-terms-h">
-              The terms
+              The fee agreement
             </p>
             <p className="hpt-fee">
               <span className="hpt-fee-num">$0</span>
               <span className="hpt-fee-text">
                 upfront. One contingency fee,
                 <br />
-                only if you hire someone we introduced.
+                only if you hire our candidate.
               </span>
             </p>
 
@@ -107,7 +107,7 @@ export function HomeProcessTerms() {
 
             <div className="hpt-actions">
               <Link href="/find-candidates" className="hpt-btn">
-                See candidates for your seat <ArrowIcon />
+                Request candidates <ArrowIcon />
               </Link>
             </div>
           </aside>

@@ -47,16 +47,16 @@ export function ResourceCards({
       icon: "school",
       tag: "TALENT POOLS",
       title: "Where to hire from",
-      desc: "Accredited law schools, clerkship programmes, and regional legal bar associations.",
+      desc: "Accredited law schools, clerkship programs, and regional legal bar associations.",
       get: "Direct placement contacts & recruitment calendar",
     },
     fees: {
       href: "/fees",
       icon: "percent",
       tag: "CONTINGENCY",
-      title: "Fees and terms",
-      desc: "Our contingency terms in one place: no retainer, no exclusivity and a 90-day replacement guarantee.",
-      get: "Terms, guarantee and questions to ask any recruiter",
+      title: "Fees and fee agreement",
+      desc: "Our fee agreement in one place: no upfront fees, non-exclusive, and a 90-day replacement guarantee.",
+      get: "Fee agreement, guarantee and questions to ask any recruiter",
     },
   };
 

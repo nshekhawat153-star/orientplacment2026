@@ -5,7 +5,7 @@ import { useEffect } from "react";
 /**
  * ScrollRevealProvider
  *
- * Implements silky-smooth, luxury Apple/Linear-grade scroll reveal animations
+ * Implements smooth scroll reveal animations
  * across the entire homepage.
  *
  * Features:

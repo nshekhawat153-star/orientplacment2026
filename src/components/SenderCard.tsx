@@ -40,7 +40,7 @@ export function SenderCard({
             <>
               {" "}·{" "}
               <a href={p.calendly} target="_blank" rel="noopener noreferrer">
-                Book a 15-min call
+                Book a call with Justin
               </a>
             </>
           )}
@@ -61,7 +61,7 @@ export function SenderCard({
           <div className="sender-trust">
             <RatingBadge size="sm" />
             {p.id === "justin" && (
-              <CalendlyLink label="Book 15 minutes with Justin" className="link-arrow" />
+              <CalendlyLink label="Book a call with Justin" className="link-arrow" />
             )}
           </div>
         )}

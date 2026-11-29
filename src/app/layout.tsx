@@ -28,9 +28,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Legal recruiters for small and mid-size law firms | Orion",
+  title: "Legal Recruiters for Law Firms | Orion Placement",
   description:
-    "Screened attorneys and paralegals for small and mid-size law firms. See candidates for your seat today. No retainer, and no fee unless you hire.",
+    "Contingency legal recruiters for law firms hiring attorneys and paralegals. No upfront fees, you only pay if you hire, 90-day replacement guarantee.",
   icons: {
     icon: "/favicon.ico",
   },

@@ -17,8 +17,8 @@ export function RequestProfile({ headline }: { headline: string }) {
         </span>
         <h3>Request received.</h3>
         <p>
-          Justin will send the full profile to <b>{email}</b>, usually within the hour. Nothing to sign until you want to
-          interview.
+          Jon will send the redacted resume to <b>{email}</b>, with no commitment. If you&apos;d like to go further, Justin, the owner, sends the
+          fee agreement before any details, and the name and contact follow with the candidate&apos;s approval.
         </p>
       </div>
     );
@@ -36,10 +36,10 @@ export function RequestProfile({ headline }: { headline: string }) {
       <p className="cp-form-sub">{headline}</p>
       <ul className="cp-bullets">
         <li>
-          <PkCheck /> Full resume and firm history, usually within the hour
+          <PkCheck /> Redacted resume first, with no commitment
         </li>
         <li>
-          <PkCheck /> Name shared once both sides want to talk
+          <PkCheck /> Name shared after the fee agreement and the candidate’s approval
         </li>
         <li>
           <PkCheck /> No fee unless you hire
@@ -58,7 +58,7 @@ export function RequestProfile({ headline }: { headline: string }) {
         </label>
       </div>
       <button type="submit" className="pk-btn is-primary cp-send">
-        Send me the profile <PkArrow />
+        Request the redacted resume <PkArrow />
       </button>
       <p className="pk-form-fine">The candidate’s current employer is never contacted.</p>
     </form>

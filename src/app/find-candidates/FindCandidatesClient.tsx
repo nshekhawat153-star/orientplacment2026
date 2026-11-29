@@ -1,8 +1,16 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef, useCallback, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import React, { useState, useMemo, useLayoutEffect, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import "./find-candidates.css";
+import {
+  LEAD_KEY,
+  LAST_QUERY_KEY,
+  parseLead,
+  readStorage,
+  writeStorage,
+  resumeHref,
+} from "@/app/candidate/[slug]/CandidateResumeClient";
 
 import {
   EnrichedCandidate,
@@ -10,6 +18,7 @@ import {
   allEnrichedCandidates,
   parseSeatInput,
   matchEnrichedCandidates,
+  filterEnrichedCandidates,
 } from "./candidateData";
 
 import { HeroLuxuryAskSection } from "./components/HeroLuxuryAskSection";
@@ -20,22 +29,8 @@ import { WorkEmailGateModal } from "./components/WorkEmailGateModal";
 import { TermsSignatureModal } from "./components/TermsSignatureModal";
 import { ToastNotification } from "./components/ToastNotification";
 
-// Reads the deep link from the homepage hero search (/find-candidates?q=<seat>&c=<candidate id>).
-// Kept in its own Suspense boundary so the rest of the page still prerenders as static HTML.
-function DeepLinkRunner({ onQuery }: { onQuery: (q: string, c: string | null, unlocked: boolean) => void }) {
-  const searchParams = useSearchParams();
-  const done = useRef(false);
-  useEffect(() => {
-    if (done.current) return;
-    const q = searchParams.get("q")?.trim();
-    if (!q) return;
-    done.current = true;
-    onQuery(q, searchParams.get("c")?.trim() || null, searchParams.get("u") === "1");
-  }, [searchParams, onQuery]);
-  return null;
-}
-
 export function FindCandidatesClient() {
+  const router = useRouter();
   // Candidate to open straight away when arriving from a homepage preview card
   const pendingOpenId = useRef<string | null>(null);
   // Remounts the hero ask box so it shows the query that came in through the URL
@@ -51,8 +46,8 @@ export function FindCandidatesClient() {
 
   // Default seat initialized to match original page
   const [seat, setSeat] = useState<ParsedSeat>({
-    role: "estate-planning-attorney",
-    city: "houston-tx",
+    role: null,
+    city: null,
     years: "any",
     mode: "any",
     pay: null,
@@ -86,45 +81,54 @@ export function FindCandidatesClient() {
   // Toast notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
+  // Turn a prompt into a seat + view (shared by the hero box and the homepage deep link)
+  const applyPrompt = (text: string) => {
+    const isUrl = /^https?:\/\//i.test(text.trim());
+    setPromptText(text);
+    setIsFromPosting(isUrl);
+    if (isUrl) {
+      setSeat({
+        role: "estate-planning-attorney",
+        city: "houston-tx",
+        years: "3-6",
+        mode: "on-site",
+        pay: 145,
+      });
+    } else {
+      const parsed = parseSeatInput(text);
+      setSeat((prev) => ({
+        ...prev,
+        ...parsed,
+        // Keep role/city if not specified in prompt
+        role: parsed.role || prev.role,
+        city: parsed.city || prev.city,
+      }));
+    }
+    setViewMode("stream");
+    // Remember the search so the resume page can send the visitor back to it
+    if (text.trim()) writeStorage(LAST_QUERY_KEY, text.trim().slice(0, 300));
+
+    // Opened from a homepage preview card: go straight to that dossier
+    if (pendingOpenId.current) {
+      const openId = pendingOpenId.current;
+      pendingOpenId.current = null;
+      if (allEnrichedCandidates.some((c) => c.id === openId)) {
+        setActiveCandidateId(openId);
+        setViewMode("profile");
+      }
+    }
+  };
+
   // Handle prompt submit from Hero ask box
   const handleSubmitPrompt = (text: string) => {
-    setPromptText(text);
     const isUrl = /^https?:\/\//i.test(text.trim());
+    setPromptText(text);
     setIsFromPosting(isUrl);
     setIsReading(true);
 
     setTimeout(() => {
       setIsReading(false);
-      if (isUrl) {
-        setSeat({
-          role: "estate-planning-attorney",
-          city: "houston-tx",
-          years: "3-6",
-          mode: "on-site",
-          pay: 145,
-        });
-      } else {
-        const parsed = parseSeatInput(text);
-        setSeat((prev) => ({
-          ...prev,
-          ...parsed,
-          // Keep role/city if not specified in prompt
-          role: parsed.role || prev.role,
-          city: parsed.city || prev.city,
-        }));
-      }
-      setViewMode("stream");
-
-      // Opened from a homepage preview card: go straight to that dossier
-      if (pendingOpenId.current) {
-        const openId = pendingOpenId.current;
-        pendingOpenId.current = null;
-        if (allEnrichedCandidates.some((c) => c.id === openId)) {
-          setActiveCandidateId(openId);
-          setViewMode("profile");
-        }
-      }
-
+      applyPrompt(text);
       const resultsEl = document.getElementById("results");
       if (resultsEl) {
         resultsEl.scrollIntoView({ behavior: "smooth" });
@@ -132,6 +136,9 @@ export function FindCandidatesClient() {
     }, isUrl ? 1100 : 650);
   };
 
+  // Arriving from the homepage: run the search at once and land on the results,
+  // with no hero flash, no reading delay and no smooth scroll.
+  const [jumpToResults, setJumpToResults] = useState(0);
   const handleDeepLink = useCallback((q: string, c: string | null, unlocked: boolean) => {
     pendingOpenId.current = c;
     // Work email already given in the homepage popup: open this profile unlocked
@@ -142,19 +149,43 @@ export function FindCandidatesClient() {
         if (saved) {
           const info = JSON.parse(saved) as { email: string; firm: string; guessName: string };
           setLead({ name: info.guessName, title: "Partner", firm: info.firm, email: info.email });
-          setToastMessage(`Full resume unlocked. A copy has been dispatched to ${info.email}`);
+          setToastMessage(`Here is the full resume. We've sent a copy to ${info.email}`);
         }
       } catch {
         /* storage unavailable: profile still opens unlocked */
       }
     }
     setHeroKey((k) => k + 1);
-    handleSubmitPrompt(q);
+    applyPrompt(q);
+    setJumpToResults((n) => n + 1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Read the deep link in a layout effect (before first paint) so a search from the
+  // homepage never flashes the hero first.
+  const deepLinkDone = useRef(false);
+  useLayoutEffect(() => {
+    if (deepLinkDone.current) return;
+    const sp = new URLSearchParams(window.location.search);
+    const q = sp.get("q")?.trim();
+    if (!q) {
+      document.documentElement.classList.remove("fc-q");
+      return;
+    }
+    deepLinkDone.current = true;
+    handleDeepLink(q, sp.get("c")?.trim() || null, sp.get("u") === "1");
+  }, [handleDeepLink]);
+
+  useLayoutEffect(() => {
+    if (!jumpToResults) return;
+    // Skeleton out, real page in (same commit, before paint), then land on the results
+    document.documentElement.classList.remove("fc-q");
+    document.getElementById("results")?.scrollIntoView({ behavior: "instant" as ScrollBehavior, block: "start" });
+  }, [jumpToResults]);
 
   // Match results
   const matchResults = useMemo(() => {
-    return matchEnrichedCandidates(seat);
+    return filterEnrichedCandidates(seat);
   }, [seat]);
 
   // Active candidate object
@@ -179,24 +210,65 @@ export function FindCandidatesClient() {
     }
   };
 
+  // Go to the resume's own page. Keeps the last search in the address so browser Back restores it.
+  const goToResume = (id: string) => {
+    const q = readStorage(LAST_QUERY_KEY);
+    if (q) {
+      try {
+        window.history.replaceState(null, "", `/find-candidates?q=${encodeURIComponent(q)}`);
+      } catch {
+        /* ignore */
+      }
+    }
+    router.push(resumeHref(id));
+  };
+
+  // "Show full resume": straight to the resume page when the work email was already confirmed in this tab
+  const handleRequestResume = (c: EnrichedCandidate) => {
+    if (parseLead(readStorage(LEAD_KEY))) {
+      goToResume(c.id);
+    } else {
+      setGateCandidate(c);
+    }
+  };
+
+  // Opening an already unlocked resume
+  const handleSelectCandidate = (c: EnrichedCandidate) => {
+    if (parseLead(readStorage(LEAD_KEY))) {
+      goToResume(c.id);
+    } else {
+      handleOpenCandidateProfile(c);
+    }
+  };
+
   // Gate modal unlock
   const handleGateSuccess = (info: { email: string; firm: string; guessName: string }) => {
-    if (gateCandidate) {
-      setUnlockedIds((prev) => Array.from(new Set([...prev, gateCandidate.id])));
-      setLead({
-        name: info.guessName,
-        title: "Partner",
-        firm: info.firm,
-        email: info.email,
-      });
-      setActiveCandidateId(gateCandidate.id);
+    if (!gateCandidate) return;
+    const saved = writeStorage(
+      LEAD_KEY,
+      JSON.stringify({ name: info.guessName, guessName: info.guessName, firm: info.firm, email: info.email })
+    );
+    if (saved) {
+      const id = gateCandidate.id;
       setGateCandidate(null);
-      setViewMode("profile");
-      setToastMessage(`Full resume unlocked. A copy has been dispatched to ${info.email}`);
-      const resultsEl = document.getElementById("results");
-      if (resultsEl) {
-        resultsEl.scrollIntoView({ behavior: "smooth" });
-      }
+      goToResume(id);
+      return;
+    }
+    // Storage unavailable: keep the resume inline on this page so nothing breaks
+    setUnlockedIds((prev) => Array.from(new Set([...prev, gateCandidate.id])));
+    setLead({
+      name: info.guessName,
+      title: "Partner",
+      firm: info.firm,
+      email: info.email,
+    });
+    setActiveCandidateId(gateCandidate.id);
+    setGateCandidate(null);
+    setViewMode("profile");
+    setToastMessage(`Here is the full resume. We've sent a copy to ${info.email}`);
+    const resultsEl = document.getElementById("results");
+    if (resultsEl) {
+      resultsEl.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -213,7 +285,7 @@ export function FindCandidatesClient() {
       }));
       setTermsModal({ open: false, candidate: null });
       setViewMode("profile");
-      setToastMessage(`Terms executed for ${signedInfo.firm}. Candidate identity unlocked.`);
+      setToastMessage(`Thanks, ${signedInfo.firm}. The fee agreement is signed, so the candidate's details are open to you.`);
       const resultsEl = document.getElementById("results");
       if (resultsEl) {
         resultsEl.scrollIntoView({ behavior: "smooth" });
@@ -224,9 +296,6 @@ export function FindCandidatesClient() {
   return (
     <div style={{ background: "#08142A", minHeight: "100vh", color: "#08142A" }}>
       {/* 1. LUXURY HERO WITH VIDEO BACKGROUND & THE SMART ASK BOX */}
-      <Suspense fallback={null}>
-        <DeepLinkRunner onQuery={handleDeepLink} />
-      </Suspense>
 
       <HeroLuxuryAskSection
         key={heroKey}
@@ -236,7 +305,7 @@ export function FindCandidatesClient() {
       />
 
       {/* 3. MAIN CANDIDATES STREAM OR FULL PROFILE DOSSIER */}
-      <div id="results" style={{ background: "#FAF9F5", borderBottom: "1px solid #E2E8F0", position: "relative", zIndex: 1 }}>
+      <div id="results" style={{ scrollMarginTop: 72, background: "#FAF9F5", borderBottom: "1px solid #E2E8F0", position: "relative", zIndex: 1 }}>
         {viewMode === "stream" ? (
           <ScreenResults
             seat={seat}
@@ -247,8 +316,8 @@ export function FindCandidatesClient() {
             activeCandidateId={activeCandidateId}
             onUpdateSeat={(updated) => setSeat((prev) => ({ ...prev, ...updated }))}
             onSubmitPrompt={handleSubmitPrompt}
-            onSelectCandidate={handleOpenCandidateProfile}
-            onOpenGateModal={(cand) => setGateCandidate(cand)}
+            onSelectCandidate={handleSelectCandidate}
+            onOpenGateModal={handleRequestResume}
             onOpenTermsModal={(cand, readOnly) =>
               setTermsModal({ open: true, candidate: cand, readOnly })
             }
@@ -262,11 +331,11 @@ export function FindCandidatesClient() {
               isSigned={signedCandidateId === activeCandidate.id}
               lead={lead}
               onBackToResults={() => setViewMode("stream")}
-              onOpenGateModal={(cand) => setGateCandidate(cand)}
+              onOpenGateModal={handleRequestResume}
               onOpenTermsModal={(cand) =>
                 setTermsModal({ open: true, candidate: cand, readOnly: false })
               }
-              onSelectOtherCandidate={handleOpenCandidateProfile}
+              onSelectOtherCandidate={handleSelectCandidate}
             />
           )
         )}
@@ -284,7 +353,7 @@ export function FindCandidatesClient() {
         />
       )}
 
-      {/* 6. POPUP MODAL 2: ONE-PAGE TERMS & LIVE E-SIGNATURE MODAL */}
+      {/* 6. POPUP MODAL 2: FEE AGREEMENT & LIVE E-SIGNATURE MODAL */}
       {termsModal.open && (
         <TermsSignatureModal
           candidate={termsModal.candidate || activeCandidate}

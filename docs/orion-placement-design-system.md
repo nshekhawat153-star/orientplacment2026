@@ -7,13 +7,13 @@
 
 ---
 
-## 1. Executive Product Vision: "Savile Row Editorial & Executive Midnight"
+## 1. Executive Product Vision: "Editorial Navy & Midnight (former working name: Savile Row Editorial & Executive Midnight)"
 
 ### 1.1 Brand Identity & Ground Truth
 Orion Placement is a nationwide, contingency-based legal and professional recruitment firm founded in 2022 by Justin Sofman (11 years experience) and Jon Missirlian (~20 years experience).
 - **Core Mission:** "We're the recruiters who get the job done."
 - **Primary Audience:** Managing Partners, Hiring Partners, and Executive Directors at law firms with 50–500 attorneys, specialized litigation/transactional boutiques, and AmLaw lateral partner groups.
-- **Commercial Contract:** 23% standard contingency fee, non-exclusive agreement, invoiced on candidate's start date, due Net 15, zero upfront retainer, 90-day replacement guarantee.
+- **Commercial Contract:** contingency basis with no upfront fees, non-exclusive fee agreement, invoiced on candidate's start date, due Net 15, 90-day replacement guarantee. (No fee percentage is published on the site.)
 - **Verified Scale:** 30+ hires/month (~1 hire every day), 200+ hires in the past 12 months, 100,000+ active legal candidate database pool, 28 repeat client accounts, 1-hour response SLA.
 - **Contact Policy:** No public phone numbers on web UI to prevent candidate call volume inundation; all intake routes through Calendly 15-min discovery bookings, direct email, and structured candidate intake forms.
 
@@ -31,9 +31,9 @@ Rather than a monotonous single-color website, Orion Placement utilizes a **stra
 └────────────────────────────────────────────────────────────────────────┘
                                    ↕
 ┌────────────────────────────────────────────────────────────────────────┐
-│  2. EXECUTIVE MIDNIGHT DARK ATMOSPHERE ("The Sourcing Engine Canvas")  │
-│  - Palette: Boardroom Midnight (#081120 to #162F58), Starlight White   │
-│  - Mood: Executive Dominance, Relentless Search, Lateral Placement     │
+│  2. MIDNIGHT DARK ATMOSPHERE ("The Sourcing Engine Canvas")            │
+│  - Palette: Deep Midnight (#081120 to #162F58), Starlight White   │
+│  - Mood: Steady Search, Lateral Placement                           │
 │  - Use Cases: Search Methodology, 100k+ Pool Engine, Hero, Final CTAs │
 │  - Customer Emotion: "They have the candidate network other firms lack"│
 └────────────────────────────────────────────────────────────────────────┘
@@ -45,7 +45,7 @@ Rather than a monotonous single-color website, Orion Placement utilizes a **stra
 
 All color tokens are derived directly from the official Orion Placement brand logo (`#001749` navy disc with ivory/white typography) and refined for contrast compliance (WCAG AAA).
 
-### 2.1 Executive Midnight Dark Palette (Sourcing Engine)
+### 2.1 Midnight Dark Palette (former working name: Executive Midnight) (Sourcing Engine)
 | Token Name | Hex Code | Purpose & Application | Contrast / Feel |
 | :--- | :--- | :--- | :--- |
 | `--navy-obsidian` | `#060D18` | Deepest base canvas under dark sections | Absolute deep navy foundation |
@@ -84,7 +84,7 @@ The user explicitly praised the warm reviews background: *"hmare jo reviews sect
 | `--ink-head` | `#1A1917` | Primary editorial serif headlines | Deepest legal ink |
 | `--ink-body` | `#334155` | Primary body typography (inter) | Clear slate black |
 | `--ink-muted` | `#64748B` | Secondary captions, dates, disclaimers | Refined neutral grey |
-| `--navy-heritage`| `#1B3A6B` | Brand identity, primary trust elements | Savile Row heritage navy |
+| `--navy-heritage`| `#1B3A6B` | Brand identity, primary trust elements | Heritage navy |
 | `--sapphire-pop`| `#2F62B8` | Primary CTA buttons, link hovers, active pills | Electric legal sapphire |
 | `--gold-rating` | `#C99738` | 5-Star rating badges, guarantee seals | Warm refined champagne gold |
 
@@ -148,7 +148,7 @@ All iconography utilizes **1.5px hairline geometric outlines** to match elite le
 2. **Search Radar / Reticle (`radar`):** Sourcing active and passive attorneys across 100,000+ talent pool.
 3. **Shield Guarantee (`shield-check`):** Standard 90-day replacement guarantee.
 4. **Calendar & Clock (`calendar-clock`):** 1-hour response SLA and 15-min discovery scheduling.
-5. **Contract / Handshake (`handshake`):** 23% non-exclusive contingency terms, zero upfront cost.
+5. **Contract / Handshake (`handshake`):** non-exclusive contingency terms, no upfront fees.
 
 ---
 
@@ -167,7 +167,7 @@ Instead of arbitrary names, the process sections reflect **Orion's exact proven 
 
 [03]  VETTED DOSSIERS & 90-DAY GUARANTEE
       Screened candidates sent to your inbox. You interview who you choose.
-      23% fee is invoiced on start date, due in 15 days, protected by our 90-day replacement guarantee.
+      Our fee is invoiced on start date, due in 15 days, and protected by our 90-day replacement guarantee.
 ```
 
 ---

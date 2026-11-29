@@ -17,7 +17,7 @@ const FAQ = [
   },
   {
     q: "Where does the salary data come from?",
-    a: "Accepted offers, offer letters and live searches at small, boutique and mid-size law firms, grouped by city and years of experience.",
+    a: "Signed lateral offers, offer letters and open roles from small, boutique and mid-size law firms, grouped by city and years of experience.",
   },
   {
     q: "How is the band calculated?",
@@ -25,7 +25,7 @@ const FAQ = [
   },
   {
     q: "What if I’m below the range?",
-    a: "It usually means several years at one firm without a lateral reset. Internal raises often lag what the lateral market pays. Seats paying more are listed on this page.",
+    a: "It usually means several years at one firm without a lateral reset. Internal raises often lag what the lateral market pays. Open positions paying more are listed on this page.",
   },
 ];
 
@@ -159,7 +159,7 @@ export function SalaryCheckClient() {
             ? `${roleObj.name}s in ${cityObj.name} with ${eBand.label} earn ${fmt.range(range)} base. See exactly where you sit, against real lateral offers.`
             : "See where your base sits against real lateral offers in your city."
         }
-        trustItems={["Runs in your browser", "Updated quarterly", "Nothing is logged or shared"]}
+        trustItems={["Runs in your browser", "Free to use", "Nothing is logged or shared"]}
         side={form}
       />
 
@@ -201,9 +201,9 @@ export function SalaryCheckClient() {
 
         <div className="slc-seats">
           <div className="slc-seats-head">
-            <h3>{payingMore.length > 0 && base ? `Seats paying more than ${fmt.k(base)}` : `${cityObj.name} seats for your role`}</h3>
+            <h3>{payingMore.length > 0 && base ? `Open positions paying more than ${fmt.k(base)}` : `${cityObj.name} open positions for your role`}</h3>
             <Link href={`/jobs?l=${encodeURIComponent(cityObj.name)}`}>
-              All {cityObj.name} seats <PkArrow size={14} />
+              All {cityObj.name} open positions <PkArrow size={14} />
             </Link>
           </div>
           {payingMore.length > 0 ? (
@@ -214,8 +214,8 @@ export function SalaryCheckClient() {
             </div>
           ) : (
             <p className="slc-none">
-              No listed seat pays more right now. <Link href="/upload-resume">Get matched privately</Link> and Justin will tell you
-              when one opens.
+              No listed open position pays more right now. <Link href="/upload-resume">Get matched privately</Link> and our team will
+              tell you when one opens.
             </p>
           )}
         </div>
@@ -239,10 +239,11 @@ export function SalaryCheckClient() {
 
       <PkSection tone="light">
         <PkCallCard
-          title="Ready for seats that pay"
+            audience="candidate"
+          title="Ready for open positions that pay"
           accentWords="what you’re worth?"
-          text="Upload your resume privately. Your current firm never knows you’re looking."
-          secondary={{ label: "Upload your resume", href: "/upload-resume" }}
+          text="Submit your resume in confidence. Your current firm never knows you’re looking."
+          secondary={{ label: "Submit your resume in confidence", href: "/upload-resume" }}
         />
       </PkSection>
     </div>

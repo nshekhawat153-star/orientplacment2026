@@ -6,8 +6,10 @@ import {
   EnrichedCandidate,
   ParsedSeat,
   CandidateMatchResult,
+  filterEnrichedCandidates,
 } from "../candidateData";
-import { roles, cities, trust } from "@/data";
+import Link from "next/link";
+import { roles, cities } from "@/data";
 import { CandidateDossierCard } from "@/components/CandidateDossierCard";
 
 interface ScreenResultsProps {
@@ -38,18 +40,6 @@ const MODE_OPTIONS: Array<{ id: ParsedSeat["mode"]; label: string }> = [
   { id: "remote", label: "Remote" },
 ];
 
-const Caret = () => (
-  <svg className="fcr-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="2.5 4.5 6 8 9.5 4.5" />
-  </svg>
-);
-
-const Check = () => (
-  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
-  </svg>
-);
-
 export function ScreenResults({
   seat,
   isFromPosting,
@@ -60,270 +50,195 @@ export function ScreenResults({
   onOpenGateModal,
   onOpenTermsModal,
 }: ScreenResultsProps) {
-  const [skipQuestion, setSkipQuestion] = useState(false);
-  const [noMatchEmail, setNoMatchEmail] = useState("");
-  const [noMatchSent, setNoMatchSent] = useState(false);
-
-  // One clarifying question when role or city is missing
-  const missing = !skipQuestion && (!seat.role ? "role" : !seat.city ? "city" : null);
-
-  const roleObj = roles.find((r) => r.slug === seat.role);
-  const cityObj = cities.find((c) => c.slug === seat.city);
-  const roleLabel = roleObj ? roleObj.name : "Candidate";
-  const cityLabel = cityObj ? cityObj.name : "Texas";
+  const cityActive = !!seat.city && seat.city !== "any";
+  const cityObj = cityActive ? cities.find((c) => c.slug === seat.city) : undefined;
+  const roleObj = seat.role ? roles.find((r) => r.slug === seat.role) : undefined;
+  const hasFilters =
+    !!seat.role || cityActive || seat.years !== "any" || seat.mode !== "any" || !!seat.pay;
   const count = results.length;
 
-  const activeFilters =
-    (seat.role ? 1 : 0) +
-    (seat.city && seat.city !== "any" ? 1 : 0) +
-    (seat.years !== "any" ? 1 : 0) +
-    (seat.mode !== "any" ? 1 : 0) +
-    (seat.pay ? 1 : 0);
+  // Filters are on but nobody fits
+  const noMatches = hasFilters && count === 0;
+
+  // Closest options: what each single filter, if loosened, would bring back
+  const looser: Array<{ label: string; patch: Partial<ParsedSeat>; n: number }> = [];
+  if (noMatches) {
+    const tries: Array<[boolean, string, Partial<ParsedSeat>]> = [
+      [!!seat.pay, "Any pay", { pay: null }],
+      [seat.years !== "any", "Any experience", { years: "any" }],
+      [seat.mode !== "any", "Any office", { mode: "any" }],
+      [cityActive, "Any market", { city: null }],
+      [!!seat.role, "Any role", { role: null }],
+    ];
+    for (const [on, label, patch] of tries) {
+      if (!on) continue;
+      const n = filterEnrichedCandidates({ ...seat, ...patch }).length;
+      if (n > 0) looser.push({ label, patch, n });
+    }
+    looser.sort((a, b) => b.n - a.n);
+  }
+
+  const clearFilters = () =>
+    onUpdateSeat({ role: null, city: null, years: "any", mode: "any", pay: null });
+
+  // Heading describes only the filters that are actually applied
+  const yearsLabel: Record<string, string> = { "1-3": "1–3 years", "3-6": "3–6 years", "6+": "6+ years" };
+  const headingFor = (n: number) => {
+    const noun = roleObj ? `${roleObj.name}${n === 1 ? "" : "s"}` : n === 1 ? "candidate" : "candidates";
+    const bits: string[] = [];
+    if (cityObj) bits.push(`in ${cityObj.name}`);
+    if (seat.years !== "any") bits.push(`with ${yearsLabel[seat.years]}`);
+    if (seat.mode !== "any") bits.push(seat.mode === "on-site" ? "on-site" : seat.mode);
+    if (seat.pay) bits.push(`up to $${seat.pay}k base`);
+    return { noun, tail: bits.join(" · ") };
+  };
+  const fallbackWhat = headingFor(0);
 
   return (
     <section className="fcr" aria-labelledby="fcr-title">
       <div className="fcr-wrap">
-        {/* FILTER TOOLBAR: adjusts the search typed in the hero */}
-        <div className="fcr-bar" role="group" aria-label="Adjust your seat">
-          <div className="fcr-bar-head">
-            <span className="fcr-bar-k">Your seat</span>
-            <span className="fcr-bar-n">{activeFilters} of 5 set · change any filter</span>
-          </div>
-
-          <div className="fcr-filters">
-            <label className={`fcr-f${seat.role ? " is-set" : ""}`}>
-              <span className="fcr-f-k">Role{isFromPosting && seat.role ? " · from posting" : ""}</span>
-              <span className="fcr-f-v">
-                <select value={seat.role || ""} onChange={(e) => onUpdateSeat({ role: e.target.value || null })} aria-label="Role">
-                  <option value="">Any role</option>
-                  {roles.map((r) => (
-                    <option key={r.slug} value={r.slug}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-                <Caret />
-              </span>
-            </label>
-
-            <label className={`fcr-f${seat.city && seat.city !== "any" ? " is-set" : ""}`}>
-              <span className="fcr-f-k">Market{isFromPosting && seat.city ? " · from posting" : ""}</span>
-              <span className="fcr-f-v">
-                <select value={seat.city || ""} onChange={(e) => onUpdateSeat({ city: e.target.value || null })} aria-label="Market">
-                  <option value="">Select market</option>
-                  <option value="any">Any Texas market</option>
-                  {cities.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.name}, {c.state}
-                    </option>
-                  ))}
-                </select>
-                <Caret />
-              </span>
-            </label>
-
-            <label className={`fcr-f${seat.years !== "any" ? " is-set" : ""}`}>
-              <span className="fcr-f-k">Experience</span>
-              <span className="fcr-f-v">
-                <select value={seat.years} onChange={(e) => onUpdateSeat({ years: e.target.value as ParsedSeat["years"] })} aria-label="Experience">
-                  {EXP_OPTIONS.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-                <Caret />
-              </span>
-            </label>
-
-            <label className={`fcr-f${seat.mode !== "any" ? " is-set" : ""}`}>
-              <span className="fcr-f-k">Office</span>
-              <span className="fcr-f-v">
-                <select value={seat.mode} onChange={(e) => onUpdateSeat({ mode: e.target.value as ParsedSeat["mode"] })} aria-label="Office arrangement">
-                  {MODE_OPTIONS.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-                <Caret />
-              </span>
-            </label>
-
-            <label className={`fcr-f is-pay${seat.pay ? " is-set" : ""}`}>
-              <span className="fcr-f-k">Max base</span>
-              <span className="fcr-f-v">
-                <span className="fcr-f-unit">$</span>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  placeholder="Any"
-                  value={seat.pay ?? ""}
-                  onChange={(e) => onUpdateSeat({ pay: e.target.value ? Number(e.target.value) : null })}
-                  aria-label="Top of pay band in thousands"
-                />
-                <span className="fcr-f-unit">k</span>
-              </span>
-            </label>
-          </div>
-        </div>
-
-        {/* ONE CLARIFYING QUESTION */}
-        {missing && (
-          <div className="fcr-ask" role="group" aria-label="Seat clarification">
-            <div className="fcr-ask-copy">
-              <span className="fcr-kicker">One quick question</span>
-              <h2 id="fcr-title" className="fcr-ask-h">
-                {missing === "role" ? (
-                  <>
-                    Which <em>role</em> is the seat for?
-                  </>
-                ) : (
-                  <>
-                    Which <em>Texas market</em> is the seat in?
-                  </>
-                )}
-              </h2>
-            </div>
-            <div className="fcr-ask-chips">
-              {missing === "role"
-                ? roles.slice(0, 6).map((r) => (
-                    <button key={r.slug} type="button" className="fcr-chip" onClick={() => onUpdateSeat({ role: r.slug })}>
-                      {r.name}
-                    </button>
-                  ))
-                : cities.slice(0, 6).map((c) => (
-                    <button key={c.slug} type="button" className="fcr-chip" onClick={() => onUpdateSeat({ city: c.slug })}>
-                      {c.name}, TX
-                    </button>
-                  ))}
-              <button
-                type="button"
-                className="fcr-chip is-skip"
-                onClick={() => {
-                  setSkipQuestion(true);
-                  if (!seat.city) onUpdateSeat({ city: "any" });
-                }}
-              >
-                Skip, show everyone →
-              </button>
-            </div>
-          </div>
+        {/* Heading first, then the filters */}
+        <h2 id="fcr-title" className="fcr-h2" style={{ marginTop: "clamp(32px, 5vw, 56px)", marginBottom: 20 }}>
+          {!hasFilters ? (
+            <>
+              All <em>candidates</em>
+            </>
+          ) : noMatches ? (
+            <>
+              No <em>candidates</em> found
+            </>
+          ) : (
+            <>
+              {count} <em>{headingFor(count).noun}</em>
+              {headingFor(count).tail ? ` ${headingFor(count).tail}` : ""}
+            </>
+          )}
+        </h2>
+        {noMatches && (
+          <p style={{ margin: "-8px 0 20px", fontSize: 14.5, color: "#64748B" }}>
+            Nothing fits {fallbackWhat.noun}
+            {fallbackWhat.tail ? ` ${fallbackWhat.tail}` : ""} right now.
+          </p>
         )}
 
-        {!missing && (
-          <>
-            {/* RESULTS HEAD */}
-            <div className="fcr-head">
-              <div>
-                <span className="fcr-kicker">
-                  <span className={`fcr-dot${count === 0 ? " is-empty" : ""}`} aria-hidden="true" />
-                  {count === 0 ? "No exact match yet" : `${count} screened ${count === 1 ? "profile" : "profiles"}`}
-                </span>
-                <h2 id="fcr-title" className="fcr-h2">
-                  {count === 0 ? (
-                    <>
-                      We’ll find this seat <em>for you.</em>
-                    </>
-                  ) : (
-                    <>
-                      {roleLabel}
-                      {count === 1 ? "" : "s"} open to <em>{cityLabel}</em> seats
-                    </>
-                  )}
-                </h2>
-                <p className="fcr-sub">
-                  {count === 0
-                    ? "Nobody in the open pool fits every filter. Loosen one above, or send the seat to Justin."
-                    : "Each one spoke with Justin recently and agreed to be shown anonymously. Names unlock when you request the profile."}
-                </p>
-              </div>
-              {count > 0 && (
-                <ul className="fcr-head-meta" aria-label="What every profile includes">
-                  <li>
-                    <Check /> Pay verified
-                  </li>
-                  <li>
-                    <Check /> Open to move
-                  </li>
-                </ul>
+        {/* "WHAT WE UNDERSTOOD" LIVE TAG PILLS RAIL */}
+        <div className="fc-understood">
+          <div className="fc-tags-rail">
+            <span className={`fc-tag-pill ${!seat.role ? "empty" : ""}`}>
+              <span className="k">Role</span>
+              <select value={seat.role || ""} onChange={(e) => onUpdateSeat({ role: e.target.value || null })} aria-label="Select role">
+                <option value="">Any role</option>
+                {roles.map((r) => (
+                  <option key={r.slug} value={r.slug}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+              {isFromPosting && seat.role && <span className="src">from posting</span>}
+            </span>
+
+            <span className={`fc-tag-pill ${!cityActive ? "empty" : ""}`}>
+              <span className="k">City</span>
+              <select value={cityActive ? (seat.city as string) : ""} onChange={(e) => onUpdateSeat({ city: e.target.value || null })} aria-label="Select market">
+                <option value="">Any market</option>
+                {cities.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}, {c.state}
+                  </option>
+                ))}
+              </select>
+              {isFromPosting && seat.city && <span className="src">from posting</span>}
+            </span>
+
+            <span className={`fc-tag-pill ${seat.years === "any" ? "empty" : ""}`}>
+              <span className="k">Experience</span>
+              <select value={seat.years} onChange={(e) => onUpdateSeat({ years: e.target.value as ParsedSeat["years"] })} aria-label="Select experience level">
+                {EXP_OPTIONS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </span>
+
+            <span className={`fc-tag-pill ${seat.mode === "any" ? "empty" : ""}`}>
+              <span className="k">Office</span>
+              <select value={seat.mode} onChange={(e) => onUpdateSeat({ mode: e.target.value as ParsedSeat["mode"] })} aria-label="Select office arrangement">
+                {MODE_OPTIONS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </span>
+
+            <span className={`fc-tag-pill ${!seat.pay ? "empty" : ""}`}>
+              <span className="k">Max Base</span>
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>$</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                placeholder="—"
+                value={seat.pay ?? ""}
+                onChange={(e) => onUpdateSeat({ pay: e.target.value ? Number(e.target.value) : null })}
+                aria-label="Top of pay band in thousands"
+              />
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>k</span>
+            </span>
+          </div>
+
+        </div>
+
+        {noMatches && (
+          <div className="fcr-none">
+            <div className="fcr-none-main">
+              <h3>We don&apos;t have a match for this search yet</h3>
+              <p>
+                Our network grows every week, and many lateral attorneys and paralegals aren&apos;t listed here. Try loosening
+                a filter, or tell us about your open position and we&apos;ll look through our network for you.
+              </p>
+
+              {looser.length > 0 && (
+                <div className="fcr-none-near">
+                  <span className="fcr-none-k">Closest options</span>
+                  <div className="fcr-none-chips">
+                    {looser.map((l) => (
+                      <button key={l.label} type="button" className="fcr-none-chip" onClick={() => onUpdateSeat(l.patch)}>
+                        {l.label} <b>{l.n} {l.n === 1 ? "candidate" : "candidates"}</b>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
 
-            {count === 0 ? (
-              <div className="fcr-empty">
-                <div className="fcr-empty-copy">
-                  <h3>Send the seat. Get a confidential shortlist.</h3>
-                  <p>Justin works an off-market network of Texas lateral talent. He reviews your seat within one business day.</p>
-                </div>
-                {noMatchSent ? (
-                  <p className="fcr-empty-ok" role="status">
-                    <Check /> Seat received. Justin will reply with a first shortlist.
-                  </p>
-                ) : (
-                  <form
-                    className="fcr-empty-form"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (noMatchEmail.trim()) setNoMatchSent(true);
-                    }}
-                  >
-                    <label htmlFor="fcr-email" className="fch-sr">
-                      Work email
-                    </label>
-                    <input
-                      id="fcr-email"
-                      type="email"
-                      required
-                      placeholder="you@yourfirm.com"
-                      value={noMatchEmail}
-                      onChange={(e) => setNoMatchEmail(e.target.value)}
-                    />
-                    <button type="submit">Send me a shortlist</button>
-                  </form>
-                )}
-                <a className="fcr-empty-alt" href={trust.calendly} target="_blank" rel="noopener noreferrer">
-                  Or book 15 minutes with Justin →
-                </a>
-              </div>
-            ) : (
-              <div className="fc-cards-grid fcr-grid">
-                {results.map(({ candidate: c, notes, warn }) => {
-                  const isUnlocked = unlockedIds.includes(c.id);
-                  return (
-                    <CandidateDossierCard
-                      key={c.id}
-                      c={c}
-                      notes={notes}
-                      warn={warn}
-                      quiet={isUnlocked}
-                      actionLabel={isUnlocked ? "Open resume" : "Show full resume"}
-                      action={{ onClick: () => (isUnlocked ? onSelectCandidate(c) : onOpenGateModal(c)) }}
-                    />
-                  );
-                })}
-              </div>
-            )}
-
-            {/* TERMS STRIP */}
-            <div className="fcr-terms">
-              <ul>
-                <li>
-                  <Check /> $0 unless you hire
-                </li>
-                <li>
-                  <Check /> No exclusivity
-                </li>
-                <li>
-                  <Check /> 90-day replacement
-                </li>
-              </ul>
-              <button type="button" className="fcr-terms-link" onClick={() => onOpenTermsModal(null, true)}>
-                Read the one-page terms →
+            <div className="fcr-none-actions">
+              <Link href="/submit-job" className="fcr-none-btn is-primary">
+                Submit an open position
+              </Link>
+              <button type="button" className="fcr-none-clear" onClick={clearFilters}>
+                Clear all filters
               </button>
             </div>
-          </>
+          </div>
         )}
+
+        <div className="fc-cards-grid fcr-grid">
+          {results.map(({ candidate: c, notes, warn }) => {
+            const isUnlocked = unlockedIds.includes(c.id);
+            return (
+              <CandidateDossierCard
+                key={c.id}
+                c={c}
+                notes={notes}
+                warn={warn}
+                quiet={isUnlocked}
+                actionLabel={isUnlocked ? "Open resume" : "Show full resume"}
+                action={{ onClick: () => (isUnlocked ? onSelectCandidate(c) : onOpenGateModal(c)) }}
+              />
+            );
+          })}
+        </div>
       </div>
     </section>
   );

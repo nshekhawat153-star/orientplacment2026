@@ -332,11 +332,11 @@ export default function SalaryLeafClient({
                     <GateForm
                       title={inBand.length === 1 ? "Request this candidate's full profile" : `Request full profiles for these ${inBand.length} candidates`}
                       bullets={[
-                        "Redacted resumes by email within one business hour",
+                        "Redacted resumes sent to you by email soon after your request",
                         "Disclosed pay expectation and notice window",
-                        "Standard one-page terms. Zero fee unless you hire",
+                        "A straightforward fee agreement. No fee unless you hire",
                       ]}
-                      button="Send me the full profiles"
+                      button="Request the redacted resumes"
                       ids={inBand.map((r) => r.c.id)}
                       role={role.slug}
                       city={city.slug}
@@ -359,7 +359,7 @@ export default function SalaryLeafClient({
                   </div>
                   <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 32, flexWrap: "wrap" }}>
                     <Link className="btn-emp-primary" href={`/jobs/${role.slug}/${city.slug}`}>
-                      <span>Explore all {city.name} {role.short} seats</span>
+                      <span>Explore all {city.name} {role.short} open positions</span>
                       <span aria-hidden="true">→</span>
                     </Link>
                     <Link className="btn-emp-ghost" href="/salary-check" style={{ color: "#08142A !important", borderColor: "#CBD5E1" }}>
@@ -415,7 +415,7 @@ export default function SalaryLeafClient({
                 The {city.name} Legal Salary Guide (PDF)
               </h2>
               <p style={{ color: "#64748B", fontSize: 16, lineHeight: 1.6 }}>
-                Every practice area we benchmark in {city.name}, consolidated into an executive one-page reference to evaluate partner draws, lateral offers, or your upcoming annual review.
+                Every practice area we benchmark in {city.name}, gathered into a one-page reference to evaluate partner draws, lateral offers, or your upcoming annual review.
               </p>
             </div>
             <div style={{ display: "grid", gap: 14, marginTop: 28 }}>
@@ -444,12 +444,12 @@ export default function SalaryLeafClient({
             <GateForm
               eyebrow="FREE PDF REPORT"
               title={`Email me the ${city.name} Legal Salary Guide`}
-              button="Send me the complete guide"
+              button="Request the complete guide"
               preset="guide"
               city={city.slug}
               audience={door === "candidate" ? "candidate" : "employer"}
               reviewSlug={door === "candidate" ? "n-brown" : "daffner-law"}
-              fine="Delivered instantly as a PDF. One email per quarter with updated benchmark figures. Unsubscribe anytime."
+              fine="Sent to your inbox as a PDF. One email per quarter with updated benchmark figures. Unsubscribe anytime."
             />
           </div>
         </div>
@@ -522,8 +522,8 @@ export default function SalaryLeafClient({
           </h2>
           <p style={{ color: "#CBD5E1", fontSize: 17, lineHeight: 1.6, marginBottom: 32 }}>
             {door === "employer"
-              ? "Access pre-screened attorney dossiers. Pay only if you decide to hire."
-              : "Direct lateral seats with verified base compensation and partner track opportunities."}
+              ? "See redacted resumes for pre-screened attorneys. Pay only if you decide to hire."
+              : "Direct lateral open roles with verified base compensation and partner track opportunities."}
           </p>
           <div style={{ display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
             {door === "employer" ? (

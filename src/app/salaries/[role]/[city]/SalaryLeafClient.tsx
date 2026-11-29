@@ -34,7 +34,7 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
   const pos = checked != null ? salaryPosition(city.slug, role.slug, expKey, checked) : null;
   const expLabel = DATA.expBands.find((e) => e.key === expKey)?.label || "";
 
-  // Candidates in the band (for firms) and seats paying more (for candidates)
+  // Candidates in the band (for firms) and open roles paying more (for candidates)
   const k = checked ?? band.median;
   let inBand = inBandCandidates(role.slug, city.slug, k);
   if (inBand.length === 0) inBand = matchCandidates({ role: role.slug, city: city.slug });
@@ -74,7 +74,7 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
         ]),
     {
       q: "Where does this data come from?",
-      a: `Accepted offers and live searches Orion has worked on in ${city.name}, grouped by years of experience. Ranges show the middle half of base salaries and exclude bonuses. Updated quarterly (${DATA.asOf}).`,
+      a: `Accepted offers and open roles Orion has worked on in ${city.name}, grouped by years of experience. Ranges show the middle half of base salaries and exclude bonuses. Updated quarterly (${DATA.asOf}).`,
     },
   ];
 
@@ -91,7 +91,7 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
         eyebrow={`Salary guide · ${city.name}, ${city.state}`}
         title={`${role.name} salary`}
         accent={`in ${city.name}, ${city.state}`}
-        lead={`Base salaries from accepted lateral offers and live searches in ${city.name}. Excludes bonuses. Updated ${DATA.asOf}.`}
+        lead={`Base salaries from accepted lateral offers and open roles at small firms in ${city.name}. Excludes bonuses. Updated ${DATA.asOf}.`}
         side={
           <div className="sl-hero-card">
             <span className="sl-k">Median base</span>
@@ -109,7 +109,7 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
                 Check an offer <PkArrow />
               </a>
               <Link href={`/jobs?q=${encodeURIComponent(role.short || role.name)}&l=${encodeURIComponent(city.name)}`} className="sl-hero-link">
-                Open {city.name} seats →
+                Open positions in {city.name} →
               </Link>
             </div>
           </div>
@@ -174,8 +174,8 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
                   {side === "employer"
                     ? pos.text.charAt(0).toUpperCase() + pos.text.slice(1)
                     : pos.where === "above"
-                      ? "Seats at this level are rare. Justin can tell you when one opens."
-                      : `Seats paying more are open in ${city.name} now.`}
+                      ? "Roles at this level are rare. Our team can tell you when one opens."
+                      : `Open roles paying more are listed in ${city.name} now.`}
                 </span>
               </div>
             )}
@@ -195,7 +195,7 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
                   ))}
                   {moreJobs.length === 0 && (
                     <Link href="/upload-resume" className="sl-next-link">
-                      <span>No listed seat right now</span>
+                      <span>No open position listed right now</span>
                       Get matched privately <PkArrow size={14} />
                     </Link>
                   )}
@@ -255,16 +255,17 @@ export default function SalaryLeafClient({ roleParam, cityParam }: { roleParam: 
               {role.name} pay <em>in {city.name}.</em>
             </h2>
             <p className="pk-sec-lead">
-              Hiring for this seat? Start from the <Link href={`/hiring-kit/${role.slug}`}>hiring kit</Link>.
+              Hiring for this open position? Start from the <Link href={`/hiring-kit/${role.slug}`}>hiring kit</Link>.
             </p>
           </div>
           <PkFaq items={faq} />
         </div>
         <div className="sl-call">
           <PkCallCard
+            audience="candidate"
             title="Hire or move"
             accentWords={`in ${city.name}.`}
-            text="Fifteen minutes with Justin about pay, candidates or open seats. No fee unless a match is hired."
+            text="Fifteen minutes with our team about pay, candidates or your open position. Contingency basis, no upfront fees."
             secondary={{ label: `See ${city.name} candidates`, href: `/find-candidates?q=${encodeURIComponent(query)}` }}
           />
         </div>

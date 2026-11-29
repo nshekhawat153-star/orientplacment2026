@@ -69,7 +69,7 @@ export default function WhereToPostClient({ cityParam }: { cityParam: string }) 
           <div className="sec-head">
             <span className="eyebrow">Compare</span>
             <h2>Six places to post, side by side</h2>
-            <p>Pick the seat and the best fits light up.</p>
+            <p>Pick the role and the best fits light up.</p>
           </div>
 
           <div className="filter-row" role="group" aria-label="Hiring for">
@@ -81,7 +81,7 @@ export default function WhereToPostClient({ cityParam }: { cityParam: string }) 
                 aria-pressed={seatFilter === "all"}
                 onClick={() => setSeatFilter("all")}
               >
-                Any seat
+                Any role
               </button>
               <button
                 type="button"
@@ -170,7 +170,7 @@ export default function WhereToPostClient({ cityParam }: { cityParam: string }) 
                   </td>
                   <td data-label="First applicant">Profiles today</td>
                   <td data-label="Best for">
-                    Any seat. <Link href={`/find-candidates#city=${city.slug}`}>See them</Link>
+                    Any role. <Link href={`/find-candidates#city=${city.slug}`}>See them</Link>
                   </td>
                 </tr>
               </tbody>
@@ -189,7 +189,7 @@ export default function WhereToPostClient({ cityParam }: { cityParam: string }) 
             <div>
               <span className="eyebrow">Before you pay to post</span>
               <h2>{city.name} candidates already looking</h2>
-              <p>Screened by Jon and free to see. Names and firms stay hidden until you ask for the profile.</p>
+              <p>Sent by Jon and free to see. Names and firms stay hidden until you ask for the profile.</p>
             </div>
             <Link className="more link-arrow hide-sm" href="/submit-job">
               Or paste your posting
@@ -222,7 +222,7 @@ export default function WhereToPostClient({ cityParam }: { cityParam: string }) 
             <ul className="ticks">
               <li>Put the base salary range in the posting.</li>
               <li>
-                Say whether the seat is on-site or hybrid, and which part of {city.name}.
+                Say whether the role is on-site or hybrid, and which part of {city.name}.
               </li>
               <li>Name the practice mix in plain words: wills and trusts, probate, administration.</li>
               <li>State the licence you need. For attorneys, that is Texas.</li>
@@ -310,13 +310,13 @@ export default function WhereToPostClient({ cityParam }: { cityParam: string }) 
             <details>
               <summary>Where should a {city.name} firm post an attorney job?</summary>
               <p>
-                For licensed attorneys, the Houston Bar Association and State Bar of Texas career centres reach people who already practise in Texas. LinkedIn adds volume for mid-level seats.
+                For licensed attorneys, the Houston Bar Association and State Bar of Texas career centres reach people who already practise in Texas. LinkedIn adds volume for mid-level roles.
               </p>
             </details>
             <details>
               <summary>Where should we post a paralegal or legal assistant job?</summary>
               <p>
-                Indeed and LinkedIn bring the most applicants for staff seats. The Houston Paralegal Association job bank reaches experienced paralegals.
+                Indeed and LinkedIn bring the most applicants for staff roles. The Houston Paralegal Association job bank reaches experienced paralegals.
               </p>
             </details>
             <details>

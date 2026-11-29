@@ -8,7 +8,7 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
   const mocks = {
     brief: (
       <div className="mock" aria-hidden="true">
-        <div className="mk-h">Your seat</div>
+        <div className="mk-h">Your open position</div>
         <div className="mk-f">
           <i>Role</i>
           <span>Estate planning attorney</span>
@@ -27,7 +27,7 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
     list: (
       <div className="mock" aria-hidden="true">
         <div className="mk-h">
-          Shortlist <em>3 matches</em>
+          Candidates <em>3 matches</em>
         </div>
         <div className="mk-row">
           <b>Candidate A</b>
@@ -108,7 +108,7 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
       <div className="mock" aria-hidden="true">
         <div className="mk-h">Introduction</div>
         <div className="mk-yes">
-          <span className="mk-q">Share your profile with this firm?</span>
+          <span className="mk-q">Share your details with this firm?</span>
           <span className="mk-btns">
             <b>Yes</b>
             <i>Not now</i>
@@ -128,14 +128,14 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
     ? [
         {
           num: "01",
-          when: "Today",
+          when: "Your resume",
           title: "Send your resume",
           body: "Upload it or paste it. We read it and show matching roles with the pay.",
           ill: mocks.upload,
         },
         {
           num: "02",
-          when: "This week",
+          when: "Roles with pay",
           title: "See roles with pay",
           body: "Confidential roles at small and mid-size firms, each with its base range.",
           ill: mocks.jobs,
@@ -144,23 +144,23 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
           num: "03",
           when: "When you say yes",
           title: "Meet the firm",
-          body: "We share your profile only with the firms you pick. Free for you.",
+          body: "We share your details only with the firms you approve. Free for you.",
           ill: mocks.yes,
         },
       ]
     : [
         {
           num: "01",
-          when: <Mark>Day 0</Mark>,
-          title: "Tell us the seat",
-          body: "Role, city, years, pay and must-haves. Two minutes on the finder, or 15 minutes with Justin.",
+          when: <Mark>Open position</Mark>,
+          title: "Tell us your open position",
+          body: "Position, city, years, pay and must-haves. Use the finder, or book a call with Justin.",
           ill: mocks.brief,
         },
         {
           num: "02",
-          when: <Mark>Days 1–5</Mark>,
-          title: "See the shortlist",
-          body: "Screened candidates with pay, bar admission and notice period. You pick who to meet.",
+          when: <Mark>No commitment</Mark>,
+          title: "Review a redacted resume",
+          body: "Redacted resumes with pay, bar admission and notice period. Details follow the fee agreement and the candidate's approval.",
           ill: mocks.list,
         },
         {
@@ -169,8 +169,8 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
           title: "Interview, hire, then pay",
           body: (
             <>
-              Invoice on the start date, <Mark>due in 15 days</Mark>.{" "}
-              <Mark>{terms.guarantee}</Mark> if it does not work out.
+              Invoiced on the start date, <Mark>due in 15 days</Mark>.{" "}
+              Our <Mark>{terms.guaranteeDays}-day replacement guarantee</Mark> covers you if it doesn&apos;t work out.
             </>
           ),
           ill: mocks.cal,

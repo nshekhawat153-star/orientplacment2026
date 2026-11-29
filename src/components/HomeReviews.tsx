@@ -247,9 +247,6 @@ export function HomeReviews({ initialTab = "firms" }: { initialTab?: "firms" | "
         </div>
 
         <div className="hrv-foot">
-          <p className="hrv-foot-note">
-            Public Google reviews. Jon is named in {trust.jonNamed} of {trust.reviews}.
-          </p>
           <a className="hrv-all" href={trust.google} target="_blank" rel="noopener noreferrer">
             Read all {trust.reviews} on Google <ArrowIcon />
           </a>

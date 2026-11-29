@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Job, findCity, findRole, findBand, fmt, people, trust } from "@/data";
+import { Job, findCity, findRole, findBand, fmt, trust } from "@/data";
 import { JobApplyModal } from "@/components/JobApplyModal";
 import { practiceLabel, modeLabel } from "./jobUtils";
 
@@ -35,7 +35,6 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
   const city = findCity(job.city);
   const role = findRole(job.role);
   const band = findBand(job.city, job.role);
-  const justin = people.find((p) => p.id === "justin") || people[0];
   const cityName = city ? city.name : job.city;
   const mid = (job.band[0] + job.band[1]) / 2;
 
@@ -188,12 +187,12 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
 
         {/* DESCRIPTION */}
         <section className="js-sec">
-          <h3 className="js-h3">About the seat</h3>
+          <h3 className="js-h3">About this open position</h3>
           <p className="js-p">
-            A small-to-midsize firm in <b>{job.area}</b> is hiring a <b>{job.title}</b> ({job.years}) to run an active
+            A small-to-midsize firm in <b>{job.area}</b> has an open position for the <b>{job.title}</b> role ({job.years}), running an active
             caseload in <b>{job.mix.toLowerCase()}</b>.
           </p>
-          <h4 className="js-h4">What this seat offers</h4>
+          <h4 className="js-h4">What this open position offers</h4>
           <ul className="js-list">
             <li>
               <Check />
@@ -236,7 +235,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
             <p className="js-p js-muted">
               {role ? role.name : practiceLabel(job.role)} base salaries in {cityName}, all experience levels.
             </p>
-            <div className="js-band" role="img" aria-label={`This seat pays ${fmt.range(job.band)}. ${cityName} median is ${fmt.k(cmp.median)}.`}>
+            <div className="js-band" role="img" aria-label={`This open position pays ${fmt.range(job.band)}. ${cityName} median is ${fmt.k(cmp.median)}.`}>
               <div className="js-band-track">
                 <span
                   className="js-band-market"
@@ -253,7 +252,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
                 <span>{fmt.k(band!.b3[1])}</span>
               </div>
               <div className="js-band-key">
-                <span className="k-seat">This seat {fmt.range(job.band)}</span>
+                <span className="k-seat">This open position {fmt.range(job.band)}</span>
                 <span className="k-med">Median {fmt.k(cmp.median)}</span>
                 <span className="k-mkt">Market range</span>
               </div>
@@ -263,10 +262,10 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
 
         {/* JUSTIN */}
         <section className="js-justin">
-          <Image src={justin.photo} alt={justin.name} width={56} height={56} className="js-justin-photo" />
+          <Image src="/images/orion-logo.png" alt="Orion Placement" width={56} height={56} className="js-justin-photo" />
           <div>
-            <h3>Screened by {justin.name}</h3>
-            <p>He speaks with you privately before your profile goes to any firm.</p>
+            <h3>Screened by our team</h3>
+            <p>Our team speaks with you privately before your resume goes to any firm.</p>
             <div className="js-justin-meta">
               <span>
                 <span className="js-star" aria-hidden="true">★</span> {trust.rating} · {trust.reviews} Google reviews
@@ -280,7 +279,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
 
         {/* CLOSING APPLY */}
         <section className="js-close">
-          <h3>Interested in this seat?</h3>
+          <h3>Interested in this open position?</h3>
           <p>Send your resume, bar status and pay expectations. Nothing goes to the firm without your yes.</p>
           <button type="button" className="js-apply" onClick={() => setApplyOpen(true)}>
             Apply confidentially <Arrow />

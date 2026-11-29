@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import "./fc-modals.css";
-import { EnrichedCandidate, TERMS_DATA, generateSlotDates } from "../candidateData";
+import { EnrichedCandidate, generateSlotDates } from "../candidateData";
+import { buildSampleResume } from "./sampleResumes";
+import { AGREEMENT_SECTIONS, AGREEMENT_TITLE } from "./feeAgreement";
 
 interface TermsSignatureModalProps {
   candidate: EnrichedCandidate | null;
@@ -12,20 +14,6 @@ interface TermsSignatureModalProps {
   onSign: (signedInfo: { name: string; title: string; firm: string }) => void;
   onBookCall?: (slot: string) => void;
 }
-
-const TERMS = [
-  { k: TERMS_DATA.fee, v: "One contingency fee, only if you hire" },
-  { k: TERMS_DATA.guarantee, v: "Free replacement if they leave" },
-  { k: "Net 15", v: "Invoiced from the start date" },
-  { k: "$0", v: "Upfront, and no exclusivity" },
-];
-
-const CLAUSES = [
-  "You pay nothing to view profiles, receive resumes or interview.",
-  "If your firm already engaged this candidate in the last 6 months, tell us within 2 business days and no fee applies.",
-  "If you hire any candidate we introduced within 12 months, the contingency fee applies on the start date.",
-  "If the hire leaves or is let go within 90 calendar days, we search again at no extra fee.",
-];
 
 const Check = () => (
   <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -61,11 +49,11 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
   const handleSignSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !firm.trim()) {
-      setError("Add your full name and firm name to sign.");
+      setError("Please add your full name and firm name so we can finish the fee agreement.");
       return;
     }
     if (!agreed) {
-      setError("Tick the box to confirm you can sign for the firm.");
+      setError("Please check the box to confirm you can sign for your firm and agree to the fee agreement.");
       return;
     }
     onSign({ name: name.trim(), title: title.trim(), firm: firm.trim() });
@@ -83,47 +71,83 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
 
   return (
     <div className="fm-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="terms-modal-title">
-      <div className="fm-card fm-terms" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="fm-close is-light" onClick={onClose} aria-label="Close">
+      <div className="fm-card fm-terms fm-terms-split" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="fm-close" onClick={onClose} aria-label="Close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
 
-        <header className="fm-terms-head">
-          <span className="fm-side-k">One-page terms{candidate ? ` · ${candidate.headline}` : ""}</span>
-          <h2 id="terms-modal-title" className="fm-h2 is-light">
+        <div className="fm-doc" role="region" aria-label="Full fee agreement text" tabIndex={0}>
+          <article className="fm-paper">
+            <h3 className="fm-agr-title">{AGREEMENT_TITLE}</h3>
+            <p>
+              This Placement Fee Agreement (the “Agreement”) is between Orion Placement, LLC (“Orion”) and{" "}
+              <b className="fm-agr-fill">{firm.trim() || "________________"}</b> (“Client”).
+            </p>
+            {AGREEMENT_SECTIONS.map((sec) => (
+              <section key={sec.title}>
+                <h4>{sec.title}</h4>
+                {sec.paragraphs.map((para, i) => (
+                  <p key={i}>
+                    {para.map((r, j) => (r.b ? <b key={j}>{r.t}</b> : <React.Fragment key={j}>{r.t}</React.Fragment>))}
+                  </p>
+                ))}
+              </section>
+            ))}
+
+            <div className="fm-agr-sign">
+              <h4>Agreed to and accepted by</h4>
+              <div className="fm-agr-cols">
+                <div>
+                  <b>Client</b>
+                  <dl>
+                    <div><dt>Company</dt><dd>{firm.trim()}</dd></div>
+                    <div><dt>Signature</dt><dd className="is-script">{name.trim()}</dd></div>
+                    <div><dt>Name</dt><dd>{name.trim()}</dd></div>
+                    <div><dt>Title</dt><dd>{title.trim()}</dd></div>
+                  </dl>
+                </div>
+                <div>
+                  <b>Orion Placement, LLC</b>
+                  <dl>
+                    <div><dt>Signature</dt><dd className="is-script">Justin Sofman</dd></div>
+                    <div><dt>Name</dt><dd>Justin Sofman</dd></div>
+                    <div><dt>Title</dt><dd>Co-Founder</dd></div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div className="fm-terms-side">
+          <h2 id="terms-modal-title" className="fm-h2">
             {candidate ? (
               <>
                 Meet this <em>candidate.</em>
               </>
             ) : (
               <>
-                Orion’s terms, <em>on one page.</em>
+                Orion&apos;s fee agreement, <em>in full.</em>
               </>
             )}
           </h2>
-          <p>Plain words, no fine print. Signing takes under a minute and a copy is emailed to your firm.</p>
-          <dl className="fm-terms-grid">
-            {TERMS.map((t) => (
-              <div key={t.v}>
-                <dt>{t.k}</dt>
-                <dd>{t.v}</dd>
-              </div>
-            ))}
-          </dl>
-        </header>
-
-        <div className="fm-terms-body">
-          <ol className="fm-clauses">
-            {CLAUSES.map((c, i) => (
-              <li key={c}>
-                <span>{i + 1}</span>
-                {c}
-              </li>
-            ))}
-          </ol>
+          <p className="fm-terms-lead">
+            This is the agreement we send every firm. We share the candidate&apos;s details once it&apos;s signed and the candidate approves, which protects their confidentiality. We&apos;ll email you a signed copy.
+          </p>
+          {candidate && (
+            <div className="fm-cand">
+              <b>{candidate.headline}</b>
+              <span className="fm-cand-loc">{buildSampleResume(candidate).location}</span>
+              <ul>
+                <li>{candidate.years} {candidate.years === 1 ? "year" : "years"}</li>
+                <li>${candidate.pay[0]}k–${candidate.pay[1]}k base</li>
+                <li>{candidate.modes.join(" / ").replace(/^./, (m) => m.toUpperCase())}</li>
+              </ul>
+            </div>
+          )}
 
           {readOnly ? (
             <button type="button" className="fm-btn fc-card-cta-btn" onClick={onClose}>
@@ -139,7 +163,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
                   </label>
                   <label>
                     <span className="fm-label">Title</span>
-                    <input id="fc-sign-title" className="fm-input" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Managing Partner" />
+                    <input id="fc-sign-title" className="fm-input" type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Partner" />
                   </label>
                   <label className="is-wide">
                     <span className="fm-label">Law firm</span>
@@ -159,7 +183,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
                   <span className="fm-box" aria-hidden="true">
                     {agreed && <Check />}
                   </span>
-                  <span>I can sign for the firm and agree to these one-page terms.</span>
+                  <span>I can sign for my firm, and we agree to this fee agreement.</span>
                 </label>
 
                 {error && (
@@ -169,7 +193,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
                 )}
 
                 <button type="submit" className="fm-btn fc-card-cta-btn">
-                  Sign and see the name
+                  Sign the fee agreement
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
                   </svg>
@@ -195,7 +219,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
                     setPartnerMode(false);
                   }}
                 >
-                  Talk about the terms first
+                  Chat first
                 </button>
               </div>
 
@@ -203,7 +227,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
                 <div className="fm-sub">
                   {partnerSent ? (
                     <p className="fm-ok">
-                      <Check /> Sent to {partnerEmail}. Your partner gets the profile and a one-minute sign link.
+                      <Check /> Sent to {partnerEmail}. Your partner will get the candidate&apos;s redacted resume and a secure sign link.
                     </p>
                   ) : (
                     <form onSubmit={handleSendToPartner} className="fm-inline" noValidate>
@@ -220,11 +244,11 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
                 <div className="fm-sub">
                   {bookedSlot ? (
                     <p className="fm-ok">
-                      <Check /> 15 minutes booked for {bookedSlot}. Justin will call you, and this profile stays on hold for your firm.
+                      <Check /> 15-minute chat booked for {bookedSlot}. Justin, the owner, will call you. We&apos;ll hold this candidate for your firm in the meantime.
                     </p>
                   ) : (
                     <>
-                      <span className="fm-label">Pick 15 minutes with Justin</span>
+                      <span className="fm-label">Pick 15 minutes with Justin, our owner. No pressure.</span>
                       <div className="fm-slots fc-slots-grid">
                         {slots.map((s) => (
                           <button key={s} type="button" className="fc-slot-btn" onClick={() => setBookedSlot(s)}>
