@@ -1,29 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import "./fc-redesign.css";
-import {
-  EnrichedCandidate,
-  ParsedSeat,
-  CandidateMatchResult,
-  filterEnrichedCandidates,
-} from "../candidateData";
+import { ParsedSeat } from "../candidateData";
 import Link from "next/link";
 import { roles, cities } from "@/data";
-import { CandidateDossierCard } from "@/components/CandidateDossierCard";
+import type { Teaser } from "@/lib/orion-api";
+import { TeaserCard } from "./TeaserCard";
 
 interface ScreenResultsProps {
   seat: ParsedSeat;
-  promptText: string;
-  isFromPosting: boolean;
-  results: CandidateMatchResult[];
+  teasers: Teaser[];
+  totalMatches: number;
+  understood: string | null;
+  relaxed: string[];
+  status: "idle" | "loading" | "error" | "done";
+  errorMessage: string | null;
+  onRetry: () => void;
   unlockedIds: string[];
-  activeCandidateId: string | null;
   onUpdateSeat: (updated: Partial<ParsedSeat>) => void;
-  onSubmitPrompt: (newPrompt: string) => void;
-  onSelectCandidate: (candidate: EnrichedCandidate) => void;
-  onOpenGateModal: (candidate: EnrichedCandidate) => void;
-  onOpenTermsModal: (candidate: EnrichedCandidate | null, readOnly?: boolean) => void;
+  onClearFilters: () => void;
+  onOpenTeaser: (teaser: Teaser) => void;
 }
 
 const EXP_OPTIONS: Array<{ id: ParsedSeat["years"]; label: string }> = [
@@ -42,66 +39,37 @@ const MODE_OPTIONS: Array<{ id: ParsedSeat["mode"]; label: string }> = [
 
 export function ScreenResults({
   seat,
-  isFromPosting,
-  results,
+  teasers,
+  totalMatches,
+  understood,
+  relaxed,
+  status,
+  errorMessage,
+  onRetry,
   unlockedIds,
   onUpdateSeat,
-  onSelectCandidate,
-  onOpenGateModal,
-  onOpenTermsModal,
+  onClearFilters,
+  onOpenTeaser,
 }: ScreenResultsProps) {
   const cityActive = !!seat.city && seat.city !== "any";
-  const cityObj = cityActive ? cities.find((c) => c.slug === seat.city) : undefined;
-  const roleObj = seat.role ? roles.find((r) => r.slug === seat.role) : undefined;
-  const hasFilters =
-    !!seat.role || cityActive || seat.years !== "any" || seat.mode !== "any" || !!seat.pay;
-  const count = results.length;
-
-  // Filters are on but nobody fits
-  const noMatches = hasFilters && count === 0;
-
-  // Closest options: what each single filter, if loosened, would bring back
-  const looser: Array<{ label: string; patch: Partial<ParsedSeat>; n: number }> = [];
-  if (noMatches) {
-    const tries: Array<[boolean, string, Partial<ParsedSeat>]> = [
-      [!!seat.pay, "Any pay", { pay: null }],
-      [seat.years !== "any", "Any experience", { years: "any" }],
-      [seat.mode !== "any", "Any office", { mode: "any" }],
-      [cityActive, "Any market", { city: null }],
-      [!!seat.role, "Any role", { role: null }],
-    ];
-    for (const [on, label, patch] of tries) {
-      if (!on) continue;
-      const n = filterEnrichedCandidates({ ...seat, ...patch }).length;
-      if (n > 0) looser.push({ label, patch, n });
-    }
-    looser.sort((a, b) => b.n - a.n);
-  }
-
-  const clearFilters = () =>
-    onUpdateSeat({ role: null, city: null, years: "any", mode: "any", pay: null });
-
-  // Heading describes only the filters that are actually applied
-  const yearsLabel: Record<string, string> = { "1-3": "1–3 years", "3-6": "3–6 years", "6+": "6+ years" };
-  const headingFor = (n: number) => {
-    const noun = roleObj ? `${roleObj.name}${n === 1 ? "" : "s"}` : n === 1 ? "candidate" : "candidates";
-    const bits: string[] = [];
-    if (cityObj) bits.push(`in ${cityObj.name}`);
-    if (seat.years !== "any") bits.push(`with ${yearsLabel[seat.years]}`);
-    if (seat.mode !== "any") bits.push(seat.mode === "on-site" ? "on-site" : seat.mode);
-    if (seat.pay) bits.push(`up to $${seat.pay}k base`);
-    return { noun, tail: bits.join(" · ") };
-  };
-  const fallbackWhat = headingFor(0);
+  const noMatches = status === "done" && teasers.length === 0;
+  const total = Math.max(totalMatches || 0, teasers.length);
 
   return (
     <section className="fcr" aria-labelledby="fcr-title">
       <div className="fcr-wrap">
-        {/* Heading first, then the filters */}
         <h2 id="fcr-title" className="fcr-h2" style={{ marginTop: "clamp(32px, 5vw, 56px)", marginBottom: 20 }}>
-          {!hasFilters ? (
+          {status === "loading" ? (
             <>
-              All <em>candidates</em>
+              Finding <em>candidates</em>
+            </>
+          ) : status === "error" ? (
+            <>
+              We couldn&apos;t load <em>candidates</em>
+            </>
+          ) : status === "idle" ? (
+            <>
+              Find your <em>candidates</em>
             </>
           ) : noMatches ? (
             <>
@@ -109,16 +77,24 @@ export function ScreenResults({
             </>
           ) : (
             <>
-              {count} <em>{headingFor(count).noun}</em>
-              {headingFor(count).tail ? ` ${headingFor(count).tail}` : ""}
+              {total} <em>{total === 1 ? "candidate" : "candidates"}</em>{" "}
+              {total > teasers.length ? `match, showing the top ${teasers.length}` : "match"}
             </>
           )}
         </h2>
-        {noMatches && (
-          <p style={{ margin: "-8px 0 20px", fontSize: 14.5, color: "#64748B" }}>
-            Nothing fits {fallbackWhat.noun}
-            {fallbackWhat.tail ? ` ${fallbackWhat.tail}` : ""} right now.
+
+        {status === "done" && understood && (
+          <p className="fc-api-note">
+            Showing: <b>{understood}</b>
           </p>
+        )}
+        {status === "done" && relaxed.length > 0 && teasers.length > 0 && (
+          <p className="fc-api-relaxed" role="status">
+            No exact match, showing close matches.
+          </p>
+        )}
+        {status === "idle" && (
+          <p className="fc-api-note">Describe the role above and we&apos;ll show the closest candidates.</p>
         )}
 
         {/* "WHAT WE UNDERSTOOD" LIVE TAG PILLS RAIL */}
@@ -134,7 +110,6 @@ export function ScreenResults({
                   </option>
                 ))}
               </select>
-              {isFromPosting && seat.role && <span className="src">from posting</span>}
             </span>
 
             <span className={`fc-tag-pill ${!cityActive ? "empty" : ""}`}>
@@ -147,7 +122,6 @@ export function ScreenResults({
                   </option>
                 ))}
               </select>
-              {isFromPosting && seat.city && <span className="src">from posting</span>}
             </span>
 
             <span className={`fc-tag-pill ${seat.years === "any" ? "empty" : ""}`}>
@@ -197,48 +171,58 @@ export function ScreenResults({
                 Our network grows every week, and many lateral attorneys and paralegals aren&apos;t listed here. Try loosening
                 a filter, or tell us about your open position and we&apos;ll look through our network for you.
               </p>
-
-              {looser.length > 0 && (
-                <div className="fcr-none-near">
-                  <span className="fcr-none-k">Closest options</span>
-                  <div className="fcr-none-chips">
-                    {looser.map((l) => (
-                      <button key={l.label} type="button" className="fcr-none-chip" onClick={() => onUpdateSeat(l.patch)}>
-                        {l.label} <b>{l.n} {l.n === 1 ? "candidate" : "candidates"}</b>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
 
             <div className="fcr-none-actions">
               <Link href="/submit-job" className="fcr-none-btn is-primary">
                 Submit an open position
               </Link>
-              <button type="button" className="fcr-none-clear" onClick={clearFilters}>
+              <button type="button" className="fcr-none-clear" onClick={onClearFilters}>
                 Clear all filters
               </button>
             </div>
           </div>
         )}
 
-        <div className="fc-cards-grid fcr-grid">
-          {results.map(({ candidate: c, notes, warn }) => {
-            const isUnlocked = unlockedIds.includes(c.id);
-            return (
-              <CandidateDossierCard
-                key={c.id}
-                c={c}
-                notes={notes}
-                warn={warn}
-                quiet={isUnlocked}
-                actionLabel={isUnlocked ? "Open resume" : "Show full resume"}
-                action={{ onClick: () => (isUnlocked ? onSelectCandidate(c) : onOpenGateModal(c)) }}
+
+        {status === "loading" && (
+          <div className="fc-cards-grid fcr-grid" role="status" aria-busy="true" aria-label="Finding candidates">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="fc-api-skel-card" aria-hidden="true">
+                <span className="fc-skel-bar fc-api-skel-loc" />
+                <span className="fc-skel-bar fc-api-skel-title" />
+                <span className="fc-skel-bar fc-api-skel-title is-short" />
+                <span className="fc-skel-bar fc-api-skel-pay" />
+                <span className="fc-skel-bar fc-api-skel-facts" />
+                <span className="fc-skel-bar fc-api-skel-why" />
+                <span className="fc-skel-bar fc-api-skel-why is-short" />
+                <span className="fc-skel-bar fc-api-skel-cta" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {status === "error" && (
+          <div className="fc-api-error" role="alert">
+            <p style={{ margin: 0 }}>{errorMessage || "We couldn't reach the candidate search. Please try again."}</p>
+            <button type="button" onClick={onRetry}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {status === "done" && teasers.length > 0 && (
+          <div className="fc-cards-grid fcr-grid">
+            {teasers.map((t) => (
+              <TeaserCard
+                key={t.teaser_id}
+                teaser={t}
+                unlocked={unlockedIds.includes(t.teaser_id)}
+                onOpen={() => onOpenTeaser(t)}
               />
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

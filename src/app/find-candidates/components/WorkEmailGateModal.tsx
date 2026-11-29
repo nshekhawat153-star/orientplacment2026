@@ -2,10 +2,10 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./fc-modals.css";
-import { EnrichedCandidate } from "../candidateData";
+import type { CandidateSummary } from "./candidateSummary";
 
 interface WorkEmailGateModalProps {
-  candidate: EnrichedCandidate;
+  candidate: CandidateSummary;
   onClose: () => void;
   onSuccess: (lead: { email: string; firm: string; guessName: string }) => void;
 }
@@ -185,11 +185,13 @@ export function WorkEmailGateModal({ candidate, onClose, onSuccess }: WorkEmailG
         <aside className="fm-side">
           <span className="fm-side-k">The candidate</span>
           <p className="fm-side-title">{candidate.headline}</p>
-          <p className="fm-side-pay">
-            ${candidate.pay[0]}k–${candidate.pay[1]}k<small>base</small>
-          </p>
+          {candidate.pay && (
+            <p className="fm-side-pay">
+              ${candidate.pay[0]}k–${candidate.pay[1]}k<small>base</small>
+            </p>
+          )}
           <div className="fm-side-chips">
-            <span>{candidate.years} years</span>
+            {candidate.years != null && <span>{candidate.years} years</span>}
             <span>{candidate.area}</span>
           </div>
           <figure className="fm-quote">

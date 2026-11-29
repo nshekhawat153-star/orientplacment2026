@@ -747,3 +747,13 @@
   .fm-terms-split .fm-terms-side form { margin-top: auto; }
   .fm-terms-split .fm-fields { margin-top: 24px; }
 }
+
+/* Work-email popup: both steps (details, then the 6-digit code) share one card height,
+   so the popup does not jump when the visitor moves on. The form column is a flex column;
+   the fine print sits at the bottom of the fixed height. */
+@media (min-width: 761px) {
+  .fm-gate { min-height: 560px; }
+  .fm-gate .fm-main { display: flex; flex-direction: column; }
+  .fm-gate .fm-main > form { flex: 0 0 auto; }
+  .fm-gate .fm-main > .fm-fine:last-child { margin-top: auto; padding-top: 18px; }
+}

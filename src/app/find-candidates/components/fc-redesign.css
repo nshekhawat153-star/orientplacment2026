@@ -1600,3 +1600,123 @@
 @media (max-width: 640px) {
   .fcr-none-btn { width: 100%; }
 }
+
+/* Website API integration (additive) */
+.fc-api-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; }
+.fc-api-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.fc-api-chip.is-bar { background: #EEF4FF; color: #1D4ED8; text-transform: none; }
+.fc-api-note {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  color: #475569;
+}
+.fc-api-note b { color: #08142A; font-weight: 600; }
+.fc-api-relaxed {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #FFF8E6;
+  border: 1px solid #F5E1A4;
+  color: #7A5B00;
+  font-size: 14px;
+}
+.fc-api-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: #475569;
+  font-size: 15px;
+}
+.fc-api-spin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #CBD5E1;
+  border-top-color: #2563EB;
+  animation: fc-api-spin 0.8s linear infinite;
+}
+@keyframes fc-api-spin { to { transform: rotate(360deg); } }
+.fc-api-error {
+  padding: 28px 24px;
+  border: 1px solid #FECACA;
+  background: #FEF2F2;
+  border-radius: 14px;
+  color: #7F1D1D;
+  font-size: 15px;
+}
+.fc-api-error button {
+  margin-top: 12px;
+  height: 42px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #2563EB;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Side-panel CTAs: sign the fee agreement (filled) and download the PDF (outlined) */
+.fc-side-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 8px;
+  font: 600 15px/1 var(--body, inherit);
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.fc-side-cta + .fc-side-cta,
+.fc-side-cta.is-outline { margin-top: 10px; }
+.fc-side-cta.is-primary {
+  background: #2563EB;
+  color: #fff;
+  border: 1.5px solid #2563EB;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+}
+.fc-side-cta.is-primary:hover { background: #1D4ED8; border-color: #1D4ED8; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4); transform: translateY(-1px); }
+.fc-side-cta.is-outline {
+  background: #fff;
+  color: #1D4ED8;
+  border: 1.5px solid #2563EB;
+  box-shadow: none;
+}
+.fc-side-cta.is-outline:hover { background: #EFF6FF; border-color: #1D4ED8; color: #1D4ED8; transform: translateY(-1px); }
+.fc-side-cta:active { transform: translateY(0); }
+.fc-side-cta:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.35); outline-offset: 2px; }
+
+/* Skeleton cards shown while a search is running (same grid and card shape as the results) */
+.fc-api-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 292px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+}
+.fc-api-skel-card .fc-skel-bar { width: 100%; }
+.fc-api-skel-loc { width: 40% !important; height: 11px; }
+.fc-api-skel-title { height: 22px; margin-top: 4px; }
+.fc-api-skel-title.is-short { width: 64% !important; margin-top: 0; }
+.fc-api-skel-pay { width: 46% !important; height: 18px; margin-top: 6px; }
+.fc-api-skel-facts { width: 24% !important; height: 12px; }
+.fc-api-skel-why { height: 12px; }
+.fc-api-skel-why.is-short { width: 70% !important; }
+.fc-api-skel-cta { width: 42% !important; height: 16px; margin-top: auto; }
