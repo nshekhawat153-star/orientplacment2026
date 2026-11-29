@@ -123,7 +123,7 @@ export function JobsClient({
                   margin: "0 0 28px",
                 }}
               >
-                Open roles at boutique and mid-size law firms, with disclosed base compensation on every listing. No law firm ever sees your identity until you provide explicit written authorization.
+                Open positions at boutique and mid-size law firms, with disclosed base compensation on every listing. No law firm ever sees your identity until you provide explicit written authorization.
               </p>
 
               <div style={{ display: "grid", gap: 10, marginBottom: 30 }}>
@@ -133,11 +133,11 @@ export function JobsClient({
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: "#E2E8F0" }}>
                   <span style={{ color: "#60A5FA", fontWeight: 700 }}>✓</span>
-                  <span>Zero blind submissions: firm named on your introductory call</span>
+                  <span>No unapproved submissions: firm named on your introductory call</span>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: "#E2E8F0" }}>
                   <span style={{ color: "#60A5FA", fontWeight: 700 }}>✓</span>
-                  <span>Always 100% free and confidential for candidates</span>
+                  <span>Always free and completely confidential for candidates</span>
                 </div>
               </div>
 
@@ -178,7 +178,7 @@ export function JobsClient({
                     textDecoration: "none",
                   }}
                 >
-                  <span>Upload resume to match</span>
+                  <span>Submit your resume</span>
                   <span aria-hidden="true">→</span>
                 </Link>
               </div>
@@ -236,13 +236,13 @@ export function JobsClient({
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 20 }}>
                   <div style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 9, padding: "16px 14px" }}>
                     <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 4 }}>
-                      Open Mandates
+                      Open Positions
                     </div>
                     <div style={{ fontFamily: "var(--display)", fontSize: 32, fontWeight: 600, color: "#08142A" }}>
                       {allJobs.length}
                     </div>
                     <div style={{ fontSize: 12, color: "#64748B", marginTop: 4 }}>
-                      Boutique &amp; midsize seats
+                      Boutique &amp; midsize open positions
                     </div>
                   </div>
 
@@ -272,7 +272,7 @@ export function JobsClient({
                 >
                   <span style={{ color: "#1D4ED8", fontSize: 16 }}>🔒</span>
                   <span style={{ fontSize: 12.5, color: "#475569", lineHeight: 1.45 }}>
-                    Law firm names and managing partner backgrounds are disclosed on your first private briefing with Justin, prior to sending credentials.
+                    Law firm names and managing partner backgrounds are disclosed on your first private briefing with our team, before we send your details anywhere.
                   </span>
                 </div>
               </div>
@@ -312,7 +312,7 @@ export function JobsClient({
               Pick a role and apply <span className="serif-accent" style={{ fontStyle: "italic" }}>confidentially</span>
             </h2>
             <p style={{ color: "#64748B", fontSize: 16, lineHeight: 1.6, margin: 0 }}>
-              Every listing shows the firm practice focus, required seniority, work arrangement, and guaranteed base salary range.
+              Every listing shows the firm practice focus, required seniority, work arrangement, and verified base salary range.
             </p>
           </div>
 
@@ -399,7 +399,7 @@ export function JobsClient({
             </div>
 
             <span style={{ fontSize: 13, color: "#64748B", fontFamily: "var(--mono)" }}>
-              Showing {filteredJobs.length} of {allJobs.length} openings
+              Showing {filteredJobs.length} of {allJobs.length} {allJobs.length === 1 ? "opening" : "openings"}
             </span>
           </div>
 
@@ -493,7 +493,7 @@ export function JobsClient({
                 CONFIDENTIAL ALERTS
               </span>
               <h2 style={{ fontFamily: "var(--display)", fontSize: "clamp(28px, 3.6vw, 40px)", color: "#08142A", margin: "0 0 14px", fontWeight: 500 }}>
-                Email me new {role.short} roles in <span className="serif-accent" style={{ fontStyle: "italic" }}>{city.name}</span>
+                Email me new {role.short} open positions in <span className="serif-accent" style={{ fontStyle: "italic" }}>{city.name}</span>
               </h2>
               <p style={{ color: "#64748B", fontSize: 16, lineHeight: 1.6, margin: "0 0 24px" }}>
                 Many boutique roles are filled through confidential referrals before they are posted anywhere publicly. Hear about them first.
@@ -503,7 +503,7 @@ export function JobsClient({
             <div style={{ display: "grid", gap: 12 }}>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span>
-                <span style={{ fontSize: 14, color: "#334155" }}>Targeted {role.name} seats in {city.name}</span>
+                <span style={{ fontSize: 14, color: "#334155" }}>Targeted {role.name} open positions in {city.name}</span>
               </div>
               <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span>
@@ -519,15 +519,15 @@ export function JobsClient({
           <div id="alerts">
             <GateForm
               eyebrow="JOB ALERTS"
-              title={`${role.name} roles in ${city.name}`}
+              title={`${role.name} open positions in ${city.name}`}
               audience="candidate"
               button="Email me new roles"
               reviewSlug="n-brown"
               fine="Always use a personal email address, never your law firm account. No firm sees your name until you say yes."
               steps={[
-                ["Step 1: Alerts Configured", `Alerts active for ${role.name.toLowerCase()} seats in ${city.name}.`, true],
+                ["Step 1: Alerts Configured", `Alerts active for ${role.name.toLowerCase()} open positions in ${city.name}.`, true],
                 ["Step 2: Curated Dispatches", "Receive each verified role with complete salary spread, firm size, and hybrid flexibility."],
-                ["Step 3: Private Briefing", "When a seat fits, reply to the email. Justin briefs you on the firm and partners before anything is submitted."],
+                ["Step 3: Private Briefing", "When an open role fits, reply to the email. Our team briefs you on the firm and partners before anything is submitted."],
                 ["Step 4: Unsubscribe Anytime", "One-click instant unsubscribe and automatic contact deletion."],
               ]}
             />
@@ -555,10 +555,10 @@ export function JobsClient({
               PRIVACY PROTOCOL
             </span>
             <h2 style={{ fontFamily: "var(--display)", fontSize: "clamp(28px, 3.6vw, 42px)", color: "#08142A", margin: "0 0 14px", fontWeight: 500 }}>
-              Nothing goes to any firm without your <span className="serif-accent" style={{ fontStyle: "italic" }}>express consent</span>
+              Nothing goes to any firm without your <span className="serif-accent" style={{ fontStyle: "italic" }}>approval</span>
             </h2>
             <p style={{ color: "#64748B", fontSize: 16, lineHeight: 1.6, margin: 0 }}>
-              Submitting an application sends your credentials to Orion director Justin only.
+              Submitting an application sends your credentials to our team only.
             </p>
           </div>
 
@@ -577,13 +577,13 @@ export function JobsClient({
 
             <div style={{ background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: 12, padding: "26px 22px" }}>
               <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "#1D4ED8", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 6 }}>
-                STEP 02 · 1 BUSINESS DAY
+                STEP 02 · SOON AFTER
               </div>
               <div style={{ fontFamily: "var(--display)", fontSize: 20, color: "#08142A", fontWeight: 600, marginBottom: 8 }}>
-                Director Introductory Call
+                Intro Call with Our Team
               </div>
               <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "#475569", margin: 0 }}>
-                Justin calls you to discuss the firm identity, partner personalities, caseload volume, and true compensation package.
+                Our team calls you to discuss the firm identity, partner personalities, caseload volume, and true compensation package.
               </p>
             </div>
 
@@ -592,10 +592,10 @@ export function JobsClient({
                 STEP 03 · YOUR APPROVAL
               </div>
               <div style={{ fontFamily: "var(--display)", fontSize: 20, color: "#08142A", fontWeight: 600, marginBottom: 8 }}>
-                One Firm Sees Your Dossier
+                One Firm Sees Your Redacted Resume
               </div>
               <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "#475569", margin: 0 }}>
-                Only the specific firm you explicitly authorize receives your profile. Orion&apos;s service is always 100% free for candidates.
+                Only the specific firm you explicitly authorize receives your profile. It&apos;s always free for candidates.
               </p>
             </div>
           </div>
@@ -703,7 +703,7 @@ export function JobsClient({
 
             <div style={{ background: "#FFFFFF", border: "1.5px solid #E2E8F0", borderRadius: 12, padding: "24px 22px" }}>
               <h3 style={{ fontFamily: "var(--display)", fontSize: 18, color: "#08142A", margin: "0 0 14px", fontWeight: 600 }}>
-                {role.name} seats in other metros
+                {role.name} open positions in other metros
               </h3>
               <div style={{ display: "grid", gap: 10 }}>
                 {otherCities.map((c) => {
@@ -762,7 +762,7 @@ export function JobsClient({
               Questions about these <span className="serif-accent" style={{ fontStyle: "italic" }}>positions</span>
             </h2>
             <p style={{ color: "#64748B", fontSize: 15, lineHeight: 1.6 }}>
-              Prefer to speak directly with founder Justin before submitting?{" "}
+              Prefer to speak directly with our team before submitting?{" "}
               <Link href="/about" style={{ color: "#1D4ED8", textDecoration: "underline", fontWeight: 600 }}>
                 Schedule a confidential introductory call
               </Link>.
@@ -775,7 +775,7 @@ export function JobsClient({
                 Why are the employer firm names confidential?
               </summary>
               <p style={{ marginTop: 12, color: "#475569", lineHeight: 1.6, fontSize: 14, margin: "12px 0 0" }}>
-                So you can explore the market without your current partners knowing, and so hiring firms can recruit without broadcasting vacancies to competitors. Justin discloses the exact firm name and managing partner background on your private briefing before anything is sent.
+                So you can explore the market without your current partners knowing, and so hiring firms can recruit without broadcasting vacancies to competitors. Our team discloses the exact firm name and managing partner background on your private briefing before anything is sent.
               </p>
             </details>
 
@@ -784,7 +784,7 @@ export function JobsClient({
                 Are the published pay bands real offer ranges?
               </summary>
               <p style={{ marginTop: 12, color: "#475569", lineHeight: 1.6, fontSize: 14, margin: "12px 0 0" }}>
-                Yes. Each published band reflects the exact base salary range agreed with the law firm in our retained or contingent mandate intake. Origination bonuses, collection fees, and health benefits are on top.
+                Yes. Each published band reflects the exact base salary range agreed with the law firm when they open the role with us. Origination bonuses, collection fees, and health benefits are on top.
               </p>
             </details>
 
@@ -793,7 +793,7 @@ export function JobsClient({
                 Will my current firm find out I applied?
               </summary>
               <p style={{ marginTop: 12, color: "#475569", lineHeight: 1.6, fontSize: 14, margin: "12px 0 0" }}>
-                Under no circumstances. Applying delivers your resume to Justin only. We never contact your current firm, and we never submit your dossier anywhere without your express written approval.
+                No, never. Applying delivers your resume to our team only. We never contact your current firm, and we never submit your redacted resume anywhere without your written approval.
               </p>
             </details>
 
@@ -844,7 +844,7 @@ export function JobsClient({
               lineHeight: 1.15,
             }}
           >
-            Not sure which seat fits?{" "}
+            Not sure which open position fits?{" "}
             <span className="serif-accent" style={{ color: "#60A5FA", fontStyle: "italic" }}>
               Send your credentials.
             </span>
@@ -871,7 +871,7 @@ export function JobsClient({
                 textDecoration: "none",
               }}
             >
-              <span>Upload your resume</span>
+              <span>Submit your resume</span>
               <span aria-hidden="true">→</span>
             </Link>
             <Link

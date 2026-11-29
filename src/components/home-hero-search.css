@@ -27,7 +27,7 @@
 
 /* ---------- Heading ---------- */
 .hero-cinematic .hhs-head {
-  max-width: 860px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
@@ -38,12 +38,12 @@
 .hero-cinematic .hhs-h1 {
   font-family: var(--display) !important;
   font-weight: 400 !important;
-  font-size: clamp(36px, 4.1vw, 54px) !important;
+  font-size: clamp(38px, 4.9vw, 66px) !important;
   line-height: 1.1 !important;
   letter-spacing: -0.025em !important;
   color: #FFFFFF !important;
-  margin: 0 auto 16px !important;
-  max-width: 860px !important;
+  margin: 0 auto 20px !important;
+  max-width: 1080px !important;
   text-wrap: balance;
   text-align: center !important;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
@@ -59,10 +59,10 @@
 }
 
 .hero-cinematic .hhs-lead {
-  font-size: clamp(16px, 1.45vw, 18px);
+  font-size: clamp(16px, 1.6vw, 20px);
   line-height: 1.6;
   color: #CBD5E1;
-  max-width: 620px;
+  max-width: 760px;
   margin: 0 auto 34px;
 }
 
@@ -88,6 +88,7 @@
 }
 
 .hero-cinematic .hhs-box-wrap.is-focused .hhs-glow,
+.hero-cinematic .hhs-box-wrap:focus-within .hhs-glow,
 .hero-cinematic .hhs-box-wrap.is-thinking .hhs-glow {
   opacity: 0.8;
   filter: blur(30px);
@@ -154,10 +155,11 @@
   transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 
-.hero-cinematic .hhs-box-wrap.is-focused .hhs-box {
+.hero-cinematic .hhs-box-wrap.is-focused .hhs-box,
+.hero-cinematic .hhs-box-wrap:focus-within .hhs-box {
   box-shadow:
     0 34px 80px -24px rgba(0, 0, 0, 0.75),
-    0 0 0 4px rgba(96, 165, 250, 0.28);
+    0 0 22px 2px rgba(96, 165, 250, 0.5);
 }
 
 .hero-cinematic .hhs-box textarea.hhs-input {
@@ -1078,4 +1080,32 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Sleek box: send button top-right, no bottom row, no example chips ---------- */
+.hero-cinematic .hhs-box { padding: 16px 18px 16px 20px; }
+.hero-cinematic .hhs-box textarea.hhs-input { padding-right: 54px; min-height: 52px; }
+.hero-cinematic .hhs-submit.hhs-submit-top {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+}
+@media (max-width: 640px) {
+  .hero-cinematic .hhs-box { padding: 12px 12px 12px 16px; }
+  .hero-cinematic .hhs-box textarea.hhs-input { padding-right: 48px; min-height: 48px; }
+  .hero-cinematic .hhs-submit.hhs-submit-top { top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 10px; }
+}
+
+/* ---------- Single-line start: one line tall until the text wraps, then it grows (JS autosize, max 168px) ---------- */
+.hero-cinematic .hhs-box { padding: 12px 12px 12px 20px; }
+.hero-cinematic .hhs-box textarea.hhs-input {
+  min-height: 42px;
+  padding: 8px 54px 7px 2px;
+}
+@media (max-width: 640px) {
+  .hero-cinematic .hhs-box { padding: 10px 10px 10px 16px; }
+  .hero-cinematic .hhs-box textarea.hhs-input { min-height: 38px; padding: 6px 48px 6px 2px; }
 }

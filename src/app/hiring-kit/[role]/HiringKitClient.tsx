@@ -593,7 +593,7 @@ export function HiringKitClient({
                       textDecoration: "none"
                     }}
                   >
-                    <span>{matched.length} candidates already match these filters</span>
+                    <span>{matched.length} {matched.length === 1 ? "candidate already matches" : "candidates already match"} these filters</span>
                     <span>View Matches ↓</span>
                   </a>
                 </div>
@@ -779,11 +779,11 @@ export function HiringKitClient({
                 <div style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "8px", padding: "16px", textAlign: "left", fontSize: "0.88rem", color: "#334155", lineHeight: 1.5 }}>
                   {ratedCount === kit?.scorecard.length ? (
                     parseFloat(weightedTotal) >= 3.8 ? (
-                      <span style={{ color: "#15803D", fontWeight: 600 }}>✓ Strong Candidate: Score meets premier lateral hiring threshold for offer consideration.</span>
+                      <span style={{ color: "#15803D", fontWeight: 600 }}>✓ Strong Candidate: Score meets our lateral hiring threshold for an offer.</span>
                     ) : parseFloat(weightedTotal) >= 3.0 ? (
                       <span style={{ color: "#B45309", fontWeight: 600 }}>● Viable Candidate: Compare closely against competitive market pool.</span>
                     ) : (
-                      <span style={{ color: "#B91C1C", fontWeight: 600 }}>✕ Below Threshold: Substantive risk profile does not warrant lateral placement.</span>
+                      <span style={{ color: "#B91C1C", fontWeight: 600 }}>✕ Below Threshold: The risks here outweigh the fit for a lateral move.</span>
                     )
                   ) : (
                     "Complete all scorecard dimensions to receive an automated hiring committee recommendation."
@@ -891,14 +891,14 @@ export function HiringKitClient({
         </div>
       </section>
 
-      {/* Candidates for this seat + call card (replaces old candidates, reviews and email sections) */}
+      {/* Candidates for this open role + call card (replaces old candidates, reviews and email sections) */}
       <PkSection
         tone="light"
         id="matches"
         kicker="Or skip the posting"
-        title={`${matched.length} screened candidates`}
-        accent={`match this seat in ${currentCity.name}.`}
-        lead="Anonymous profiles open to a move. Names unlock when you request the profile."
+        title={matched.length === 0 ? "No screened candidates yet" : matched.length === 1 ? "1 screened candidate" : `${matched.length} screened candidates`}
+        accent={matched.length === 0 ? `for this open position in ${currentCity.name}.` : matched.length === 1 ? `matches this open position in ${currentCity.name}.` : `match this open position in ${currentCity.name}.`}
+        lead="Redacted resumes (also called blind resumes) for candidates open to a move. Request one and we share the details once the fee agreement is in place."
       >
         <div className="hk-cands">
           {kitCands.slice(0, 3).map(({ candidate, notes, warn }) => (
@@ -907,7 +907,7 @@ export function HiringKitClient({
               c={candidate}
               notes={notes}
               warn={warn}
-              actionLabel="See profile"
+              actionLabel="See redacted resume"
               action={{ href: `/find-candidates?q=${encodeURIComponent(`${role.name} in ${currentCity.name}`)}&c=${candidate.id}` }}
             />
           ))}
@@ -917,10 +917,10 @@ export function HiringKitClient({
         </Link>
         <div className="hk-call">
           <PkCallCard
-            title="Want Orion to fill"
-            accentWords="this seat instead?"
-            text="Send the seat to Justin. No retainer, non-exclusive, and one fee only if you hire."
-            secondary={{ label: "Submit a job", href: "/submit-job" }}
+            title={matched.length === 0 ? "Request redacted resumes" : matched.length === 1 ? "Request the redacted resume" : "Want Orion to fill"}
+            accentWords={matched.length === 0 ? "for this role." : matched.length === 1 ? "for this role." : "this open position instead?"}
+            text="Send your open position to Justin, the owner. Contingency basis, no upfront fees, a non-exclusive fee agreement, and you only pay if you hire."
+            secondary={{ label: "Submit an open position", href: "/submit-job" }}
           />
         </div>
       </PkSection>

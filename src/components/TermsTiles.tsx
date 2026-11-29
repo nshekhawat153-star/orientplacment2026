@@ -15,13 +15,13 @@ export function TermsTiles() {
       icon: "shield",
       label: "Guarantee",
       val: <Mark>{terms.guaranteeDays} days</Mark>,
-      desc: "If the hire leaves in that time, we replace them at no charge",
+      desc: "If the hire leaves in that time, we replace them at no additional fee",
     },
     {
       icon: "wallet",
       label: "Upfront",
       val: "$0",
-      desc: "No retainer and no exclusivity. Keep your other recruiters",
+      desc: "No upfront fees, and our fee agreement is non-exclusive.",
     },
     {
       icon: "invoice",
@@ -29,7 +29,7 @@ export function TermsTiles() {
       val: <Mark>Start date</Mark>,
       desc: (
         <>
-          Invoice when the hire starts, <Mark>due in 15 days</Mark>
+          Invoiced on the first day of employment, <Mark>due in 15 days</Mark>
         </>
       ),
     },

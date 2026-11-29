@@ -26,19 +26,19 @@ export function CtaBand({
     title ||
     (isCand
       ? "See roles that pay what you are worth"
-      : "See candidates for your seat today");
+      : "Request candidates for your open position");
   const defaultText =
     text ||
     (isCand
-      ? "Direct lateral opportunities at leading law firms. Free for candidates. No firm sees your name until you say yes."
-      : "Screened attorneys and paralegals across the US. No retainer, and zero fee unless you hire.");
+      ? "Direct lateral opportunities at law firms. Free for candidates. No firm sees your name until you say yes."
+      : "Screened attorneys and paralegals across the US. No upfront fees, and you only pay if you hire.");
   const defaultButton =
-    button || (isCand ? "Upload your resume" : "See candidates for my seat");
+    button || (isCand ? "Submit your resume" : "Request candidates");
   const eyebrow = isCand
     ? "CONFIDENTIAL CANDIDATE SEARCH · 100% FREE"
-    : "ORION PLACEMENT GUARANTEE · ZERO RISK";
+    : "90-DAY REPLACEMENT GUARANTEE · NO UPFRONT FEES";
 
-  // Split title to apply luxury italic serif accent to the last word
+  // Split title to apply an italic serif accent to the last word
   const renderTitle = (titleStr: string) => {
     const words = titleStr.split(" ");
     if (words.length > 1) {
@@ -65,18 +65,18 @@ export function CtaBand({
       </span>
       <span className="cta-perk">
         <span className="cta-perk-check" aria-hidden="true">✓</span>
-        <span>Direct partner access</span>
+        <span>Talk to our team directly</span>
       </span>
     </div>
   ) : (
     <div className="cta-perks">
       <span className="cta-perk">
         <span className="cta-perk-check" aria-hidden="true">✓</span>
-        <span>No retainer</span>
+        <span>No upfront fees</span>
       </span>
       <span className="cta-perk">
         <span className="cta-perk-check" aria-hidden="true">✓</span>
-        <span>Zero fee unless you hire</span>
+        <span>You only pay when you hire</span>
       </span>
       <span className="cta-perk">
         <span className="cta-perk-check" aria-hidden="true">✓</span>
@@ -127,7 +127,7 @@ export function CtaBand({
                     <line x1="8" y1="2" x2="8" y2="6" />
                     <line x1="3" y1="10" x2="21" y2="10" />
                   </svg>
-                  <span>Book 15 min with Justin</span>
+                  <span>Book a call with Justin</span>
                 </a>
               )}
             </div>
@@ -137,7 +137,7 @@ export function CtaBand({
                 <b>{trust.rating} on Google</b> ·{" "}
                 {isCand
                   ? "free for candidates, 100% confidential"
-                  : "no fee unless you hire"}
+                  : "you only pay if you hire"}
               </span>
             </div>
           </div>

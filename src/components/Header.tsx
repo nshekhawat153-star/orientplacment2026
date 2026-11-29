@@ -21,10 +21,10 @@ const CANDIDATE_PATHS = [
 type NavLink = { label: string; href: string; desc?: string; icon?: string };
 
 const FIRM_HIRE: NavLink[] = [
-  { label: "Find candidates", href: "/find-candidates", desc: "Describe the seat, see screened profiles", icon: "search" },
-  { label: "Submit a job", href: "/submit-job", desc: "Paste your posting, free", icon: "post" },
-  { label: "Fees and guarantee", href: "/fees", desc: "No retainer, 90-day replacement", icon: "shield" },
-  { label: "Employers overview", href: "/employers", desc: "How Orion works for law firms", icon: "users" },
+  { label: "Request candidates", href: "/find-candidates", desc: "Describe your open position, see candidates", icon: "search" },
+  { label: "Submit an open position", href: "/submit-job", desc: "Paste your posting. No upfront fees", icon: "post" },
+  { label: "Fees and guarantee", href: "/fees", desc: "No upfront fees, 90-day replacement guarantee", icon: "shield" },
+  { label: "Legal recruiting for firms", href: "/employers", desc: "How Orion works for law firms", icon: "users" },
 ];
 
 const FIRM_TOOLS: NavLink[] = [
@@ -36,7 +36,7 @@ const FIRM_TOOLS: NavLink[] = [
 
 const CAND_LINKS: NavLink[] = [
   { label: "Open jobs", href: "/jobs", desc: "Confidential roles, pay on every listing", icon: "briefcase" },
-  { label: "Upload your resume", href: "/upload-resume", desc: "See matching roles, in private", icon: "doc" },
+  { label: "Submit your resume", href: "/upload-resume", desc: "See matching roles, in confidence", icon: "doc" },
   { label: "Check your salary", href: "/salary-check", desc: "Your base against your city and level", icon: "chart" },
   { label: "Best firms to work for", href: "/best-law-firms/houston-tx", desc: "Firms that publish their pay", icon: "star" },
   { label: "Candidates overview", href: "/candidates", desc: "Free and confidential, from the first call", icon: "users" },
@@ -100,7 +100,8 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      // Hysteresis: switch at 24px going down but only back at 4px going up, so a small layout shift can never make the bar flicker
+      setIsScrolled((prev) => (prev ? window.scrollY > 4 : window.scrollY > 24));
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
@@ -110,8 +111,8 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   const isCandidatePage = CANDIDATE_PATHS.some((p) => pathname.startsWith(p));
   const isHireAttorneys = pathname.startsWith("/hire-attorneys");
   const cta = isCandidatePage
-    ? { label: "Upload resume", href: "/upload-resume" }
-    : { label: "Find candidates", href: "/find-candidates" };
+    ? { label: "Submit resume", href: "/upload-resume" }
+    : { label: "Request candidates", href: "/find-candidates" };
 
   const justin = people.find((p) => p.id === "justin") || people[0];
 
@@ -155,7 +156,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
     };
   }, [mobileOpen]);
 
-  if (minimal || pathname.startsWith("/candidate/")) {
+  if (minimal) {
     return (
       <header className="site-header header-minimal">
         <div className="wrap">
@@ -170,7 +171,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
             />
           </Link>
           <span className="from">
-            Sent by {justin.name} at Orion
+            Sent by Jon Missirlian at Orion
             <br />
             <Link href="/about#email-check">Is this email from Orion?</Link>
           </span>
@@ -308,19 +309,19 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                       </div>
                       <div className="nv-feature">
                         <p className="nv-feature-k">Start a search</p>
-                        <p className="nv-feature-t">Screened candidates for your open seat.</p>
+                        <p className="nv-feature-t">Screened candidates for your open position.</p>
                         <Link className="nv-feature-btn" href="/find-candidates" onClick={closeAll}>
-                          Find candidates <NvArrow />
+                          Request candidates <NvArrow />
                         </Link>
                         <Link className="nv-feature-btn is-ghost" href="/submit-job" onClick={closeAll}>
-                          Submit a job, free <NvArrow />
+                          Submit an open position <NvArrow />
                         </Link>
                         <div className="nv-feature-talk">
                           <Image src={justin.photo} alt="" width={80} height={80} className="nv-feature-photo" />
                           <span>
                             Prefer to talk?{" "}
                             <a href={justin.calendly} target="_blank" rel="noopener noreferrer" onClick={closeAll}>
-                              Book 15 min with Justin
+                              Book a call with Justin
                             </a>
                           </span>
                         </div>
@@ -373,7 +374,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                           See open jobs <NvArrow />
                         </Link>
                         <Link className="nv-feature-btn is-ghost" href="/upload-resume" onClick={closeAll}>
-                          Upload your resume <NvArrow />
+                          Submit your resume <NvArrow />
                         </Link>
                         <span className="nv-feature-rating">
                           <RatingBadge size="sm" dark />
@@ -548,9 +549,9 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               onClick={closeAll}
             >
               <span>
-                <span className="mn-primary-t">{isCandidatePage ? "See open jobs" : "Find candidates"}</span>
+                <span className="mn-primary-t">{isCandidatePage ? "See open jobs" : "Request candidates"}</span>
                 <span className="mn-primary-s">
-                  {isCandidatePage ? "Confidential roles, pay shown." : "Describe the seat, see screened profiles."}
+                  {isCandidatePage ? "Confidential roles, pay shown." : "Describe your open position, see candidates."}
                 </span>
               </span>
               <NvArrow />
@@ -561,9 +562,9 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               onClick={closeAll}
             >
               <span>
-                <span className="mn-primary-t">{isCandidatePage ? "Upload your resume" : "Submit a job, free"}</span>
+                <span className="mn-primary-t">{isCandidatePage ? "Submit your resume" : "Submit an open position"}</span>
                 <span className="mn-primary-s">
-                  {isCandidatePage ? "Free and private." : "Paste your posting. Nothing to pay unless you hire."}
+                  {isCandidatePage ? "Free and private." : "Paste your posting. You only pay if you hire."}
                 </span>
               </span>
               <NvArrow />
@@ -615,11 +616,11 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           <div className="mn-call">
             <Image src={justin.photo} alt="" width={80} height={80} className="mn-call-photo" />
             <span className="mn-call-t">
-              <b>Talk to Justin</b>
-              <span>Replies within an hour, business hours.</span>
+              <b>Talk to our team</b>
+              <span>We reply quickly.</span>
             </span>
             <a className="mn-call-btn" href={justin.calendly} target="_blank" rel="noopener noreferrer" onClick={closeAll}>
-              Book 15 min
+              Book a call
             </a>
           </div>
         </div>

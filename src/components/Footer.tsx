@@ -14,10 +14,10 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
     title: "For law firms",
     links: [
-      ["Find candidates", "/find-candidates"],
-      ["Submit a job", "/submit-job"],
+      ["Request candidates", "/find-candidates"],
+      ["Submit an open position", "/submit-job"],
       ["Fees and guarantee", "/fees"],
-      ["Employers overview", "/employers"],
+      ["Legal recruiting for firms", "/employers"],
     ],
   },
   {
@@ -33,7 +33,7 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
     title: "For candidates",
     links: [
       ["Open jobs", "/jobs"],
-      ["Upload your resume", "/upload-resume"],
+      ["Submit your resume", "/upload-resume"],
       ["Check your salary", "/salary-check"],
       ["Best firms to work for", "/best-law-firms/houston-tx"],
     ],
@@ -56,7 +56,7 @@ const FtArrow = () => (
 
 export function Footer({ minimal = false }: { minimal?: boolean }) {
   const pathname = usePathname();
-  const isMinimal = minimal || pathname.startsWith("/candidate/");
+  const isMinimal = minimal;
   const isHireAttorneys = pathname.startsWith("/hire-attorneys");
 
   if (isHireAttorneys) {
@@ -70,7 +70,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
             color: #60A5FA !important;
           }
         `}</style>
-        {/* LUXURY ULTRA-THIN DEEPLY FADED DIVIDER ABOVE FOOTER */}
+        {/* ULTRA-THIN FADED DIVIDER ABOVE FOOTER */}
         <div
           role="separator"
           aria-hidden="true"
@@ -145,7 +145,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
                 </span>
               </div>
               <p style={{ color: "#94A3B8", fontSize: 13.5, margin: "6px auto 0", maxWidth: 480, lineHeight: 1.55, textAlign: "center" }}>
-                Legal recruiters for Texas law firms. Screened attorneys and paralegals, no retainer, and you pay only if you hire.
+                Legal recruiters for law firms. Screened attorneys and paralegals, no upfront fees, and you only pay when you hire.
               </p>
             </div>
 
@@ -237,7 +237,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
           <div className="ft-top-side">
             <RatingBadge size="sm" dark link />
             <a className="ft-call" href={trust.calendly} target="_blank" rel="noopener noreferrer">
-              Book 15 min with Justin <FtArrow />
+              Book a call with our team <FtArrow />
             </a>
           </div>
         </div>

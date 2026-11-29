@@ -8,13 +8,13 @@ export const orionLine = "Orion Placement is a legal recruiting firm in Fort Lau
 export const sendingDomains: string[] = ["orionplacement.com"];
 
 export const terms = {
-  "fee": "one contingency fee, only if you hire",
+  "fee": "We work on a contingency basis, with no upfront fees. You only pay if you hire our candidate and they start working for you.",
   "guarantee": "90-day replacement",
   "guaranteeDays": 90,
-  "guaranteeDetail": "If the hire leaves or is let go within 90 days of the start date, we search again and send replacements at no extra fee.",
+  "guaranteeDetail": "Our 90-day replacement guarantee: if the hire leaves or is let go within 90 days of the start date, we search again and send replacements at no extra fee.",
   "payment": "invoiced on the first day of employment, due in 15 days",
-  "exclusivity": "Not required. Non-exclusive contingency agreement.",
-  "upfront": "Nothing. No retainer, no fee unless you hire someone we introduced."
+  "exclusivity": "Not required. Our fee agreement is non-exclusive.",
+  "upfront": "No upfront fees, and no fee unless you hire someone we introduced."
 };
 export const trust = {
   "rating": "5.0",
@@ -24,29 +24,29 @@ export const trust = {
   "since": "2022",
   "place": "Fort Lauderdale, Florida",
   "address": "510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301",
-  "placements": "500+",
+  "placements": "700+",
   "last12MonthsPlacements": "200+",
   "monthlyPlacements": "30+",
   "activePool": "100,000+",
-  "clientFirms": "200+",
+  "clientFirms": "1,000+",
   "repeatClients": "28",
   "guarantee": "90 Days",
   "fee": "Contingency only",
-  "feeTerms": "Net 15 · Zero Upfront",
-  "turnaround": "Within 1 Week",
+  "feeTerms": "Net 15 · No upfront fees",
+  "turnaround": "We reply quickly",
   "sweetSpot": "Small & Mid-Size Law Firms",
   "calendly": "https://calendly.com/orionplacement/call-with-justin",
-  "google": "https://www.google.com/search?q=Orion+Placement+reviews"
+  "google": "https://www.google.com/search?q=Orion+Placement"
 };
 export const people: Person[] = [
   {
     "id": "justin",
     "name": "Justin Sofman",
     "initials": "JS",
-    "title": "Co-Founder & Managing Partner",
+    "title": "Co-Founder & Owner",
     "email": "justin@orionplacement.com",
     "note": "11 years of recruiting industry experience, including recruitment consulting for SMBs and enterprise talent acquisition.",
-    "does": "Your first call. Takes the seat brief, sends the shortlist and agrees terms with your firm.",
+    "does": "Spent several years consulting enterprise clients at the world's largest tech recruiting firm before co-founding Orion Placement.",
     "photo": "/justin-sofman.png",
     "calendly": "https://calendly.com/orionplacement/call-with-justin"
   },
@@ -54,10 +54,10 @@ export const people: Person[] = [
     "id": "jon",
     "name": "Jon Missirlian",
     "initials": "JM",
-    "title": "Co-Founder & Head of Screening",
+    "title": "Co-Founder",
     "email": "jon@orionplacement.com",
     "note": "Approximately 20 years of recruiting experience, bringing extensive expertise in talent acquisition and recruiting operations.",
-    "does": "Screens every candidate before you see a profile, and stays with them through the move.",
+    "does": "Two decades of recruiting, with strong relationships among senior leaders and decision-makers across industries.",
     "photo": "/images/founders/jon-missirlian.jpg"
   }
 ];
@@ -648,9 +648,9 @@ export const payLevers: Record<string, Array<{ k: string; fig: string; v: string
       "v": "Running administrations end to end, not only drafting, moves an offer up a level."
     },
     {
-      "k": "On-site seat",
+      "k": "On-site role",
       "fig": "+$5k–$10k",
-      "v": "Fully on-site Houston seats pay more than hybrid seats at the same level."
+      "v": "Fully on-site Houston roles pay more than hybrid roles at the same level."
     }
   ]
 };
@@ -2000,7 +2000,7 @@ export const jobs: Job[] = [
 export const snapshots: Record<string, { firmsHiring: number; shortlistDays: string; onsiteShare: string }> = {
   "houston-tx": {
     "firmsHiring": 31,
-    "shortlistDays": "5 business days",
+    "shortlistDays": "Soon after",
     "onsiteShare": "7 in 10"
   }
 };
@@ -2124,23 +2124,23 @@ export const employerTools = [
   {
     "key": "findCandidates",
     "title": "Find candidates",
-    "get": "Anonymised candidates for your seat, ranked by your must-haves. The top three open at once.",
+    "get": "Redacted resumes for your open role, ranked by your must-haves. The top three open at once.",
     "time": "About 2 minutes",
-    "cta": "Describe your seat"
+    "cta": "Describe your open position"
   },
   {
     "key": "submitJob",
-    "title": "Submit a job",
+    "title": "Submit an open position",
     "get": "Paste the posting you already have. We read it, check the pay against the market and show who fits.",
     "time": "About 1 minute",
     "cta": "Paste your posting"
   },
   {
     "key": "fees",
-    "title": "Fees and terms",
-    "get": "Our terms in one table and the questions to ask any recruiter.",
+    "title": "Fees and fee agreement",
+    "get": "Our fee agreement terms in one table and the questions to ask any recruiter.",
     "time": "About 2 minutes",
-    "cta": "See the terms"
+    "cta": "See the fee terms"
   },
   {
     "key": "hiringKit",
@@ -2335,7 +2335,7 @@ export const hiringKit: Record<string, HiringKitData> = {
       ],
       [
         "p",
-        "Send your resume to {email}. We reply to every applicant within five business days."
+        "Send your resume to {email}. We reply to every applicant quickly."
       ]
     ],
     "questions": [
@@ -2459,7 +2459,7 @@ export const recruiterQuestions: Array<{ q: string; why: string; term?: string; 
   },
   {
     "q": "Do we pay anything before we hire?",
-    "why": "Retainers are paid even if no one is hired.",
+    "why": "Upfront fees are paid even if no one is hired.",
     "term": "upfront"
   },
   {
@@ -2474,7 +2474,7 @@ export const recruiterQuestions: Array<{ q: string; why: string; term?: string; 
   },
   {
     "q": "Do you need exclusivity?",
-    "why": "Exclusivity stops you posting or using other recruiters.",
+    "why": "Exclusivity would stop you posting the role yourself.",
     "term": "exclusivity"
   },
   {
@@ -2485,7 +2485,7 @@ export const recruiterQuestions: Array<{ q: string; why: string; term?: string; 
   {
     "q": "Will candidates learn my firm's name before I agree?",
     "why": "Protects a confidential search.",
-    "text": "No. Candidates see a description of the seat until you say yes."
+    "text": "No. Candidates see a description of the open role until you say yes."
   }
 ];
 export const placesToPostFit: Record<string, string[][]> = {

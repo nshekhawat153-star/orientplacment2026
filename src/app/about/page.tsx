@@ -9,21 +9,21 @@ import { PkHero, PkSection, PkSteps, PkCallCard, PkStats, PkCheck } from "@/comp
 export const metadata: Metadata = {
   title: "About Orion Placement | Legal Recruiting Team",
   description:
-    "Orion Placement is a small legal recruiting team in Fort Lauderdale. Justin and Jon handle every search themselves, for attorneys and paralegals at small and mid-size law firms.",
+    "Orion Placement is a legal recruiting team in Fort Lauderdale, placing attorneys and paralegals at law firms. Meet the founders, Justin and Jon.",
   alternates: { canonical: "https://www.orionplacement.com/about/" },
 };
 
 const STEPS = [
-  { t: "Justin takes the seat", d: "Practice focus, billing targets, pay band and firm culture, in a short call with the partner.", tag: "For firms" },
-  { t: "Jon screens every candidate", d: "Background, bar standing and career direction are checked before anyone sees a profile.", tag: "For candidates" },
-  { t: "Both sides say yes", d: "Neither the firm nor the candidate is named until both agree to an interview.", tag: "Mutual consent" },
-  { t: "One fee, on start", d: "Invoiced 15 days after the start date, with a 90-day replacement. Free for candidates.", tag: "Start date" },
+  { t: "Justin takes your open position", d: "Practice focus, billing years, pay band and firm culture, covered in a friendly 15-minute call. Justin then sends the fee agreement.", tag: "For Law Firms" },
+  { t: "Jon sends candidate submissions", d: "Our team checks bar standing and career goals for each candidate. Jon then sends you a redacted resume.", tag: "For Law Firms" },
+  { t: "Details shared with approval", d: "Once the fee agreement is signed, we release the candidate details with their approval. It protects their confidentiality.", tag: "Candidate approval" },
+  { t: "One fee, on start", d: "Invoiced on the first day of employment and due in 15 days, with a 90-day replacement guarantee. Free for candidates.", tag: "Start date" },
 ];
 
 const NEVER = [
-  "Ask a firm for a retainer or a wire transfer",
+  "Ask a firm for upfront fees or a wire transfer",
   "Charge candidates any fee",
-  "Share a candidate’s identity without their consent",
+  "Share a candidate’s identity without their approval",
   "Email you from Gmail, Yahoo or other public addresses",
 ];
 
@@ -81,12 +81,12 @@ export default function AboutPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <PkHero
-        eyebrow="About Orion · Boutique legal search"
+        eyebrow="About Orion · Legal recruiting"
         title="A small legal recruiting team"
         accent="you can reach directly."
         lead={`Orion Placement is a legal recruiting firm in ${trust.place.split(",")[0]} that has placed attorneys and paralegals with law firms across the US since ${trust.since}.`}
-        primary={{ label: "Book 15 min with Justin", href: trust.calendly }}
-        secondary={{ label: "See open seats", href: "/jobs" }}
+        primary={{ label: "Book a Call with Justin", href: trust.calendly }}
+        secondary={{ label: "See Current Jobs", href: "/jobs" }}
       >
         <PkStats
           items={[
@@ -102,9 +102,9 @@ export default function AboutPage() {
         tone="light"
         id="people"
         kicker="The team"
-        title="Two partners handle"
-        accent="every search."
-        lead="The founders who take your brief are the ones who run it, from the first call to a signed offer."
+        title="Two founders you can"
+        accent="reach by name."
+        lead="Justin, the owner, and Jon, his co-founder, run our legal recruiting firm and work with you personally, from the first call to a signed offer."
         className="ab-team"
       >
         <PeopleSection />
@@ -114,8 +114,8 @@ export default function AboutPage() {
         tone="dark"
         kicker="How we work"
         title="Both sides say yes"
-        accent="before anyone is named."
-        lead="Firms pay only when a hire starts. Candidates never pay anything."
+        accent="before names are shared."
+        lead="Firms only pay if they hire our candidate and they start working for them. Candidates never pay a thing."
       >
         <PkSteps steps={STEPS} />
       </PkSection>
@@ -132,7 +132,7 @@ export default function AboutPage() {
             </h2>
             <p className="pk-sec-lead">
               Real Orion emails come only from the domain below. If anything else reaches you in Orion’s name, forward it
-              to Justin before you reply.
+              to Justin and he&apos;ll confirm before you reply.
             </p>
             <div className="ab-domains">
               {sendingDomains.map((d) => (
@@ -151,7 +151,7 @@ export default function AboutPage() {
               ))}
             </ul>
             <p>
-              <PkCheck /> Unsure? Ask Justin to confirm. He replies within a business hour.
+              <PkCheck /> Unsure? Ask Justin to confirm. We reply quickly.
             </p>
           </div>
         </div>
@@ -163,7 +163,7 @@ export default function AboutPage() {
         <PkCallCard
           title="Talk to us"
           accentWords="directly."
-          text="A 15-minute call about an open seat or a confidential move. No fee unless a match is hired."
+          text="A friendly 15-minute call about your open role or a confidential move. No upfront fees, and you only pay if you hire."
           secondary={{ label: "Upload your resume", href: "/upload-resume" }}
         />
       </PkSection>

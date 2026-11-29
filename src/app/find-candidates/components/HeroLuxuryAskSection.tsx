@@ -1,15 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import "./fc-redesign.css";
-import { roles, cities } from "@/data";
-import { parseSeatInput, ParsedSeat } from "../candidateData";
-
-/* ------------------------------------------------------------------
-   /find-candidates hero: the page's only search box.
-   Same look and behaviour as the homepage hero search (live chips
-   under the box, examples that return real profiles).
-   ------------------------------------------------------------------ */
+import React, { useEffect, useRef, useState } from "react";
 
 interface HeroLuxuryAskSectionProps {
   initialText: string;
@@ -17,153 +8,218 @@ interface HeroLuxuryAskSectionProps {
   onSubmitPrompt: (text: string) => void;
 }
 
-const EXAMPLES = [
-  { label: "Estate planning · Houston", q: "Estate planning attorney in Houston, 3–5 years, up to $145k" },
-  { label: "Litigation · 4+ yrs", q: "Litigation associate in Houston, 4+ years, on-site" },
-  { label: "Estate paralegal · on-site", q: "Estate planning paralegal, Houston, on-site" },
-  { label: "Real estate · up to $150k", q: "Real estate attorney in Houston, up to $150k" },
-];
-
-const YEARS_LABEL: Record<ParsedSeat["years"], string> = { any: "", "1-3": "1–3 yrs", "3-6": "3–6 yrs", "6+": "6+ yrs" };
-const MODE_LABEL: Record<ParsedSeat["mode"], string> = { any: "", "on-site": "On-site", hybrid: "Hybrid", remote: "Remote" };
-
-const ArrowIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-
-const Check = () => (
-  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
-  </svg>
-);
-
-export function HeroLuxuryAskSection({ initialText, isReading, onSubmitPrompt }: HeroLuxuryAskSectionProps) {
+export function HeroLuxuryAskSection({
+  initialText,
+  isReading,
+  onSubmitPrompt,
+}: HeroLuxuryAskSectionProps) {
   const [text, setText] = useState(initialText);
   const [focused, setFocused] = useState(false);
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const taRef = useRef<HTMLTextAreaElement>(null);
 
-  // Autosize the box
+  // One line tall until the text wraps, then grow (max 168px)
   useEffect(() => {
-    const el = ref.current;
+    const el = taRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
   }, [text]);
 
-  const live = useMemo(() => parseSeatInput(text), [text]);
-  const chips = [
-    roles.find((r) => r.slug === live.role)?.name,
-    (() => {
-      const c = cities.find((x) => x.slug === live.city);
-      return c ? `${c.name}, ${c.state}` : null;
-    })(),
-    YEARS_LABEL[live.years] || null,
-    live.pay ? `≤ $${live.pay}k` : null,
-    MODE_LABEL[live.mode] || null,
-  ].filter(Boolean) as string[];
-
-  const submit = (q: string) => {
-    const t = q.trim();
-    if (!t || isReading) return;
-    setText(t);
-    onSubmitPrompt(t);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (text.trim() && !isReading) {
+      onSubmitPrompt(text.trim());
+    }
   };
 
+  const isLink = /^https?:\/\//i.test(text.trim());
+
   return (
-    <section className="fch" aria-labelledby="fc-hero-h1">
-      <div className="fch-wrap">
-        <p className="fch-eyebrow">
-          <span aria-hidden="true" />
-          Screened candidates · Pay only if you hire
+    <section
+      className="emp-luxury-hero-sec fc-luxury-hero-sec"
+    >
+      <div
+        className="wrap"
+        style={{
+          position: "relative",
+          zIndex: 2,
+          maxWidth: 960,
+          margin: "0 auto",
+          padding: "0 24px",
+        }}
+      >
+        {/* Eyebrow Badge Capsule */}
+        <div style={{ marginBottom: 18 }}>
+          <div className="hero-eyebrow-capsule">
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
+            <span>PRE-SCREENED TALENT<span className="eyebrow-sep"> · </span><br className="eyebrow-break" />CONTINGENCY BASIS</span>
+          </div>
+        </div>
+
+        {/* Main Title */}
+        <h1 id="fc-hero-h1" className="hero-display-h1 fc-hero-h1">
+          Meet the people ready for{" "}
+          <span className="hero-accent-serif">
+            your open role
+          </span>
+        </h1>
+
+        {/* Clean Subtext */}
+        <p
+          className="hero-lead-p fc-hero-lead"
+        >
+          Tell us who you&rsquo;re looking for, and we&rsquo;ll show you the candidates who match.
         </p>
 
-        <h1 id="fc-hero-h1" className="fch-h1">
-          Find candidates for your <em>open seat.</em>
-        </h1>
-        <p className="fch-lead">Describe the seat in one sentence. We match it against screened, available profiles.</p>
-
-        <div className={`fch-box-wrap${focused ? " is-focused" : ""}${isReading ? " is-thinking" : ""}`}>
-          <div className="fch-glow" aria-hidden="true" />
-          <div className="fch-ring" aria-hidden="true" />
+        {/* Prompt box: one clean line that grows only when the text wraps */}
+        <div className={`fc-box-wrap${focused ? " is-focused" : ""}`}>
           <form
-            className="fch-box"
+            onSubmit={handleSubmit}
             role="search"
-            aria-label="Describe the seat you are hiring for"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit(text);
-            }}
+            aria-label="Describe your open role"
+            className="fc-box"
           >
-            <label htmlFor="fc-hero-prompt-q" className="fch-sr">
-              Describe the seat you are hiring for
-            </label>
             <textarea
-              ref={ref}
+              ref={taRef}
               id="fc-hero-prompt-q"
-              className="fch-input"
-              rows={2}
+              className="fc-box-input"
+              rows={1}
               value={text}
-              placeholder="e.g. Estate planning attorney in Houston, 3–5 years, up to $145k, on-site"
               onChange={(e) => setText(e.target.value)}
               onFocus={() => setFocused(true)}
               onBlur={() => setFocused(false)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
-                  submit(text);
+                  if (text.trim() && !isReading) onSubmitPrompt(text.trim());
                 }
               }}
+              placeholder="e.g. Estate planning attorney in Houston, 3–5 years, up to $145k"
             />
-            <div className="fch-foot">
-              <div className="fch-chips" aria-live="polite">
-                {text.trim() && chips.length ? (
-                  chips.map((c) => (
-                    <span key={c} className="fch-chip">
-                      {c}
-                    </span>
-                  ))
-                ) : (
-                  <span className="fch-hint">Role, market, years, budget and office.</span>
-                )}
-              </div>
-              <button type="submit" className="fch-submit" disabled={!text.trim() || isReading} aria-label="Find candidates">
-                {isReading ? <span className="fch-spin" aria-hidden="true" /> : <ArrowIcon />}
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="fc-box-submit"
+              disabled={!text.trim() || isReading}
+              aria-label="Find candidates"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
           </form>
         </div>
 
-        {isReading ? (
-          <p className="fch-status" role="status">
-            Matching your seat against the screened pool…
-          </p>
-        ) : (
-          <div className="fch-examples" aria-label="Example searches">
-            {EXAMPLES.map((ex) => (
-              <button key={ex.label} type="button" className="fch-ex" onClick={() => submit(ex.q)} title={ex.q}>
-                {ex.label}
-              </button>
-            ))}
+        {/* MICRO REASSURANCES */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 16,
+            fontSize: 13.5,
+            color: "#94A3B8",
+            margin: "0 auto 24px",
+          }}
+        >
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
+            </svg>
+            <span>No upfront fees</span>
+          </div>
+          <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
+            </svg>
+            <span>You only pay if you hire</span>
+          </div>
+          <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
+            </svg>
+            <span>90-day replacement guarantee</span>
+          </div>
+          <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="#60A5FA"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
+            </svg>
+            <span>Kept confidential</span>
+          </div>
+        </div>
+
+        {/* AI READING PULSE (IF ACTIVE) */}
+        {isReading && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              justifyContent: "center",
+              color: "#93C5FD",
+              margin: "0 auto 24px",
+              fontSize: 14.5,
+              fontWeight: 600,
+            }}
+            role="status"
+            aria-live="polite"
+          >
+            <span className="fc-dot" style={{ background: "#60A5FA" }} />
+            <span className="fc-dot" style={{ background: "#60A5FA" }} />
+            <span className="fc-dot" style={{ background: "#60A5FA" }} />
+            <span>
+              {isLink
+                ? "Reading your job posting…"
+                : "Reading your open role…"}
+            </span>
           </div>
         )}
 
-        <ul className="fch-trust">
-          <li>
-            <Check /> No retainer
-          </li>
-          <li>
-            <Check /> Non-exclusive
-          </li>
-          <li>
-            <Check /> 90-day replacement
-          </li>
-          <li>
-            <Check /> Anonymous profiles
-          </li>
-        </ul>
       </div>
     </section>
   );
 }
+

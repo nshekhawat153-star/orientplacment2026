@@ -5,16 +5,16 @@ import { TrustTicker, RatingBadge } from "@/components/Rating";
 import { HomeReviews } from "@/components/HomeReviews";
 import { HomeProcessTerms } from "@/components/HomeProcessTerms";
 import { PeopleSection, FounderCta } from "@/components/PeopleSection";
-import { HomeFaqTools } from "@/components/HomeFaqTools";
+import { HomeFaqTools, HOME_FAQS } from "@/components/HomeFaqTools";
 import { HomeStickyBar } from "@/components/HomeStickyBar";
 import { ScrollRevealProvider } from "@/components/ScrollRevealProvider";
 import { HomeFinalCta } from "@/components/HomeFinalCta";
 import { HomeHeroSearch } from "@/components/HomeHeroSearch";
 
 export const metadata: Metadata = {
-  title: "Legal recruiters for small and mid-size law firms | Orion",
+  title: "Legal Recruiters for Law Firms | Orion Placement",
   description:
-    "Screened attorneys and paralegals for small and mid-size law firms. See candidates for your seat today. No retainer, and no fee unless you hire.",
+    "Contingency legal recruiters for law firms hiring attorneys and paralegals. No upfront fees, you only pay if you hire, 90-day replacement guarantee.",
   alternates: {
     canonical: "https://www.orionplacement.com/",
   },
@@ -49,6 +49,17 @@ export default function HomePage() {
           "Contingency legal recruiting for small and mid-size law firms: attorneys, paralegals and legal assistants.",
       },
       {
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: f.a,
+          },
+        })),
+      },
+      {
         "@type": "BreadcrumbList",
         itemListElement: [
           {
@@ -70,7 +81,7 @@ export default function HomePage() {
       />
       <ScrollRevealProvider />
       <HomeStickyBar />
-        {/* 1. HERO: describe the seat, see who fits (HomeHeroSearch) */}
+        {/* 1. HERO: describe the open position, see who fits (HomeHeroSearch) */}
         <section className="hero-cinematic" aria-labelledby="h1">
           <div className="hero-content-wrap">
             <HomeHeroSearch />
@@ -93,8 +104,8 @@ export default function HomePage() {
                   WHO WE ARE
                 </div>
                 <h2 className="sec-title-lg">
-                  Two recruiters you can call{" "}
-                  <span className="serif-accent">by name.</span>
+                  Two founders you can{" "}
+                  <span className="serif-accent">talk to directly.</span>
                 </h2>
                 <div className="who-head-rating">
                   <RatingBadge size="lg" />
@@ -107,8 +118,7 @@ export default function HomePage() {
               {/* Right Column: one line on how the two founders split every search */}
               <div className="who-head-col who-head-col-right">
                 <p className="who-lede" id="orion-line">
-                  Every search is led by Orion&rsquo;s two founders. <strong>Justin</strong> takes your brief;{" "}
-                  <strong>Jon</strong> screens every candidate before you see them.
+                  Between them, <strong>Justin</strong> and <strong>Jon</strong> bring more than 30 years of recruiting experience to every search, so you&rsquo;re working with people who know this business inside and out.
                 </p>
                 <FounderCta className="is-left" />
               </div>
@@ -141,7 +151,7 @@ export default function HomePage() {
         <HomeFinalCta />
       <div className="mbar">
         <Link className="btn btn-primary" href="/find-candidates">
-          See candidates for my seat
+          Request candidates
         </Link>
       </div>
     </>

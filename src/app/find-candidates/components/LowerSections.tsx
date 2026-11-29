@@ -7,7 +7,7 @@ import { trust } from "@/data";
 export function LowerSections() {
   return (
     <>
-      {/* 1. 4-STEP WORKFLOW - DARK LUXURY REDESIGN */}
+      {/* 1. 4-STEP WORKFLOW - DARK REDESIGN */}
       <section
         className="block fc-dark-workflow-sec"
         style={{
@@ -98,8 +98,7 @@ export function LowerSections() {
                 margin: 0,
               }}
             >
-              Transparent, discreet candidate introductions with zero obligation
-              and zero upfront retainers.
+              Simple, discreet candidate introductions. No obligation, and we work on a contingency basis with no upfront fees.
             </p>
           </div>
 
@@ -119,43 +118,43 @@ export function LowerSections() {
               </div>
               <div className="fc-wf-label">Select candidate IDs</div>
               <p className="fc-wf-desc">
-                No agreement and no fee to see candidate dossiers. Your firm identity stays completely confidential.
+                No fee and nothing to sign to see redacted resumes (also called blind resumes). Your firm&apos;s name stays confidential too.
               </p>
               <div className="fc-wf-badge">
                 <span className="fc-wf-check">✓</span>
-                <span>100% Confidential</span>
+                <span>Kept Confidential</span>
               </div>
             </div>
 
             {/* Step 2 */}
             <div className="fc-workflow-card">
-              <div className="fc-wf-kicker">STEP 02 · 1 HOUR</div>
+              <div className="fc-wf-kicker">STEP 02 · REDACTED RESUMES</div>
               <div className="fc-wf-title">
-                Full <span style={{ color: "#60A5FA" }}>Profiles</span>
+                Full <span style={{ color: "#60A5FA" }}>Resumes</span>
               </div>
-              <div className="fc-wf-label">Dossiers delivered</div>
+              <div className="fc-wf-label">Redacted resumes sent</div>
               <p className="fc-wf-desc">
-                Redacted resumes for the candidates you choose, along with our simple one-page contingency agreement.
+                Full resumes for the candidates you choose, along with our simple one-page fee agreement.
               </p>
               <div className="fc-wf-badge">
                 <span className="fc-wf-check">⚡</span>
-                <span>~1 Hour Response SLA</span>
+                <span>We Reply Quickly</span>
               </div>
             </div>
 
             {/* Step 3 */}
             <div className="fc-workflow-card">
-              <div className="fc-wf-kicker">STEP 03 · 1 DAY</div>
+              <div className="fc-wf-kicker">STEP 03 · INTERVIEWS</div>
               <div className="fc-wf-title">
                 Direct <span style={{ color: "#60A5FA" }}>Interviews</span>
               </div>
-              <div className="fc-wf-label">Justin coordinates calls</div>
+              <div className="fc-wf-label">We help set up calls</div>
               <p className="fc-wf-desc">
-                We coordinate interviews with the candidates you want to meet, strictly at dates and times that suit you.
+                We set up interviews with the candidates you want to meet, at times that suit you.
               </p>
               <div className="fc-wf-badge">
                 <span className="fc-wf-check">📅</span>
-                <span>Direct Partner Scheduling</span>
+                <span>Easy Scheduling</span>
               </div>
             </div>
 
@@ -167,7 +166,7 @@ export function LowerSections() {
               </div>
               <div className="fc-wf-label">Net 15 Invoice</div>
               <p className="fc-wf-desc">
-                Fee due 15 calendar days after candidate physically starts work. Covered by our 90-day replacement warranty.
+                Invoiced on the first day of employment, due in 15 days. Covered by our 90-day replacement guarantee.
               </p>
               <div className="fc-wf-badge">
                 <span className="fc-wf-check">🛡️</span>
@@ -230,7 +229,7 @@ export function LowerSections() {
                     display: "inline-block",
                   }}
                 />
-                <span>TERMS TRANSPARENCY</span>
+                <span>OUR FEE AGREEMENT</span>
               </div>
               <h2
                 className="sec-title-lg"
@@ -268,7 +267,7 @@ export function LowerSections() {
                 transition: "all 0.2s ease",
               }}
             >
-              <span>Explore fee schedule &amp; terms</span>
+              <span>See our fees &amp; fee agreement</span>
               <span aria-hidden="true"> →</span>
             </Link>
           </div>
@@ -283,11 +282,11 @@ export function LowerSections() {
           >
             {/* Pillar 1 */}
             <div className="fc-light-terms-card">
-              <div className="fc-terms-kicker">01 · CONTINGENCY FEE</div>
+              <div className="fc-terms-kicker">01 · CONTINGENCY BASIS</div>
               <div className="fc-terms-val">On hire</div>
-              <div className="fc-terms-label">Fee (contingency only)</div>
+              <div className="fc-terms-label">Fee, only if you hire</div>
               <p className="fc-terms-desc">
-                One fee, as set out in your one-page agreement. Nothing is due unless you hire.
+                One fee, set out in your one-page fee agreement. Nothing is due unless you hire.
               </p>
               <div className="fc-terms-badge">
                 <span className="fc-terms-check">✓</span>
@@ -297,15 +296,15 @@ export function LowerSections() {
 
             {/* Pillar 2 */}
             <div className="fc-light-terms-card">
-              <div className="fc-terms-kicker">02 · REPLACEMENT WARRANTY</div>
+              <div className="fc-terms-kicker">02 · REPLACEMENT GUARANTEE</div>
               <div className="fc-terms-val">90 Days</div>
               <div className="fc-terms-label">Replacement guarantee</div>
               <p className="fc-terms-desc">
-                If the hire leaves or is let go within 90 days, we conduct a replacement search at zero extra fee.
+                If the hire leaves or is let go within 90 days, we&apos;ll run a replacement search at no extra cost.
               </p>
               <div className="fc-terms-badge">
                 <span className="fc-terms-check">✓</span>
-                <span>100% Free Replacement</span>
+                <span>Free Replacement</span>
               </div>
             </div>
 
@@ -313,9 +312,9 @@ export function LowerSections() {
             <div className="fc-light-terms-card">
               <div className="fc-terms-kicker">03 · CLIENT FREEDOM</div>
               <div className="fc-terms-val">$0</div>
-              <div className="fc-terms-label">Upfront retainer or lock-in</div>
+              <div className="fc-terms-label">Upfront fees or lock-in</div>
               <p className="fc-terms-desc">
-                No retainer and no exclusivity. Keep your internal pipeline and other recruiting sources active.
+                No upfront fees and no exclusivity. Keep your own pipeline and other recruiting sources going.
               </p>
               <div className="fc-terms-badge">
                 <span className="fc-terms-check">✓</span>
@@ -329,7 +328,7 @@ export function LowerSections() {
               <div className="fc-terms-val">Net 15</div>
               <div className="fc-terms-label">Invoice when hire starts</div>
               <p className="fc-terms-desc">
-                We issue the invoice only when the candidate physically begins work, payable within 15 calendar days.
+                We invoice on the candidate&apos;s first day of employment. It&apos;s due in 15 days.
               </p>
               <div className="fc-terms-badge">
                 <span className="fc-terms-check">✓</span>
@@ -380,7 +379,7 @@ export function LowerSections() {
                 background: "#60A5FA",
               }}
             />
-            <span>DIRECT MANDATE ADVISORY</span>
+            <span>HAPPY TO CHAT ANYTIME</span>
           </div>
 
           <h2
@@ -393,7 +392,7 @@ export function LowerSections() {
               lineHeight: 1.15,
             }}
           >
-            Rather talk the seat through{" "}
+            Rather talk your open position through{" "}
             <span
               className="serif-accent"
               style={{ color: "#60A5FA", fontStyle: "italic" }}
@@ -412,7 +411,7 @@ export function LowerSections() {
               margin: "0 auto 34px",
             }}
           >
-            Book a 15-minute briefing directly with founder Justin Sofman: the seat, current Texas market compensation bands, and who is available right now.
+            Book a quick 15-minute chat with Justin Sofman, our owner. We can talk about your open role, current Texas compensation, and who&apos;s available. No pressure.
           </p>
 
           <div
@@ -464,7 +463,7 @@ export function LowerSections() {
                 textDecoration: "none",
               }}
             >
-              <span>Submit open job</span>
+              <span>Submit an open position</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>

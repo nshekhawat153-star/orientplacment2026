@@ -50,14 +50,14 @@ export function ShortlistDeck({ candidateIds = DEFAULT_IDS }: ShortlistDeckProps
       className={`deck auto${isPaused ? " paused" : ""}`}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Example candidate shortlist"
+      aria-label="Example candidates"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
     >
       <div className="deck-head">
-        <span>Your shortlist</span>
+        <span>Your candidates</span>
         <span className="deck-count" aria-hidden="true">
           <b>{front + 1}</b> / {n}
         </span>

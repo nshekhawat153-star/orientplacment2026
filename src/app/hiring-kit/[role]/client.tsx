@@ -93,7 +93,7 @@ export default function HiringKitClient({ roleParam }: { roleParam: string }) {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setCopyNote(`Copied. ${matched.length} candidates already match this posting.`);
+      setCopyNote(`Copied. ${matched.length} ${matched.length === 1 ? "candidate already matches" : "candidates already match"} this posting.`);
       setTimeout(() => setCopied(false), 2500);
     } catch {
       setCopyNote("Copy failed. Select and copy the text manually.");
@@ -513,7 +513,7 @@ export default function HiringKitClient({ roleParam }: { roleParam: string }) {
                               ? " Worth a second interview."
                               : parseFloat(weightedTotal) >= 3
                               ? " Compare with your other candidates."
-                              : " Probably not this seat."
+                              : " Probably not this role."
                             : ""
                         }`
                       : "Rate each line after the interview."}
@@ -622,11 +622,11 @@ export default function HiringKitClient({ roleParam }: { roleParam: string }) {
                     : `Get the full profiles for these ${topMatches.length}`
                 }
                 bullets={[
-                  "Redacted resumes, by email within the hour",
+                  "Redacted resumes by email, and we reply quickly",
                   "Pay expectation, bar admission and notice period",
-                  "Our one-page terms. No agreement to see them",
+                  "Our non-exclusive fee agreement. You don't need to sign it to see them",
                 ]}
-                button="Send me the full profiles"
+                button="Request the redacted resumes"
                 ids={topMatches.map((r) => r.c.id)}
                 role={role.slug}
                 city={citySlug}
@@ -644,7 +644,7 @@ export default function HiringKitClient({ roleParam }: { roleParam: string }) {
             <div className="sec-head">
               <span className="eyebrow">Free PDF and Word</span>
               <h2>Get the full kit by email</h2>
-              <p>The same kit as a PDF to share and a Word file to edit, for every estate planning seat you open.</p>
+              <p>The same kit as a PDF to share and a Word file to edit, for every estate planning role you open.</p>
             </div>
             <ul className="ticks cols">
               <li>Job posting template</li>
@@ -658,7 +658,7 @@ export default function HiringKitClient({ roleParam }: { roleParam: string }) {
             <GateForm
               eyebrow="Free kit"
               title="Email me the full kit"
-              intro="PDF and Word, for estate planning attorney seats."
+              intro="PDF and Word, for estate planning attorney roles."
               button="Email me the kit"
               preset="kit"
               role={role.slug}
@@ -715,7 +715,7 @@ export default function HiringKitClient({ roleParam }: { roleParam: string }) {
       {/* 6. CTA band */}
       <CtaBand
         title="Rather we find them for you?"
-        text="Screened estate planning attorneys for your seat. No retainer, and no fee unless you hire."
+        text="Screened estate planning attorneys for your open position. No upfront fees, and you only pay if you hire."
         button="See matching candidates"
         href={`/find-candidates#role=${role.slug}`}
       />

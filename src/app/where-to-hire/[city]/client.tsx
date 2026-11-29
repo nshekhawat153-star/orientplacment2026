@@ -269,7 +269,7 @@ export default function WhereToHireClient({ cityParam }: { cityParam: string }) 
             <div>
               <span className="eyebrow">Available now</span>
               <h2>{city.name} candidates open to a move</h2>
-              <p>Experienced hires screened by Jon. Names and firms stay hidden until you ask for the profile.</p>
+              <p>Experienced hires sent by Jon. Names and firms stay hidden until you ask for the profile.</p>
             </div>
             <Link className="more link-arrow hide-sm" href="/submit-job">
               Or paste your posting
@@ -285,7 +285,7 @@ export default function WhereToHireClient({ cityParam }: { cityParam: string }) 
             <Link className="btn btn-primary" href={`/find-candidates#city=${city.slug}`}>
               See {city.name} candidates
             </Link>
-            <span className="small muted">No retainer, and no fee unless you hire.</span>
+            <span className="small muted">No upfront fees, and you only pay if you hire.</span>
           </div>
         </div>
       </section>
@@ -359,7 +359,7 @@ export default function WhereToHireClient({ cityParam }: { cityParam: string }) 
       {/* 8. CTA band */}
       <CtaBand
         title="Skip the hiring calendar"
-        text={`Experienced ${city.name} attorneys and paralegals open to a move now. No retainer, and no fee unless you hire.`}
+        text={`Experienced ${city.name} attorneys and paralegals open to a move now. No upfront fees, and you only pay if you hire.`}
         button={`See ${city.name} candidates`}
         href={`/find-candidates#city=${city.slug}`}
       />

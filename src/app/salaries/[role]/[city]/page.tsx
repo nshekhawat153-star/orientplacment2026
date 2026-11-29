@@ -12,15 +12,30 @@ export async function generateStaticParams() {
   return params;
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ role: string; city: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ role: string; city: string }>;
+}): Promise<Metadata> {
   const { role, city } = await params;
   const r = findRole(role);
   const c = findCity(city);
-  const b = bands[city]?.[role];
-  if (!r || !c || !b) return {};
+  if (!r || !c) {
+    return {
+      title: "Attorney & Paralegal Salaries | Orion Placement",
+      description:
+        "See what attorneys and paralegals earn at small and mid-size law firms, based on verified pay bands.",
+    };
+  }
+  const titles = [
+    `${r.name} salary in ${c.name}, ${c.state} | Orion Placement`,
+    `${r.name} salary in ${c.name} | Orion Placement`,
+    `${r.name} salary in ${c.name} | Orion`,
+  ];
+  const article = /^[aeiou]/i.test(r.short) ? "an" : "a";
   return {
-    title: `${r.name} Salary in ${c.name}, ${c.state} | Orion Placement`,
-    description: `${r.name} base salary in ${c.name}: median $${b.median}k. $${b.b1[0]}k–$${b.b1[1]}k with 1–3 years, $${b.b2[0]}k–$${b.b2[1]}k with 4–7, $${b.b3[0]}k–$${b.b3[1]}k with 8+.`,
+    title: titles.find((t) => t.length <= 60) || titles[titles.length - 1],
+    description: `What ${article} ${r.short} earns in ${c.name}, ${c.stateName}, by years of experience. Verified base pay bands from small and mid-size firms.`,
     alternates: { canonical: `https://www.orionplacement.com/salaries/${role}/${city}` },
   };
 }

@@ -27,11 +27,6 @@ const PinIcon = () => (
   </svg>
 );
 
-/** "4 weeks' notice" → "4 weeks' notice", "Available now" → "Available now" (kept readable as a phrase) */
-function noticeText(s: string) {
-  return /available now/i.test(s) ? "Available now" : s;
-}
-
 /** Turns the matcher's long notes into one short gap, only when something does not fit. */
 function gapLabel(notes: string[]): string | null {
   for (const n of notes) {
@@ -95,8 +90,7 @@ export function CandidateDossierCard({
         ${c.pay[0]}k–${c.pay[1]}k <span>base</span>
       </p>
       <p className="cdc-facts">
-        {c.years} years<span aria-hidden="true"> · </span>
-        {noticeText(c.availability)}
+        {c.years} years
       </p>
 
       {c.why && <p className="cdc-why">{c.why}</p>}
@@ -116,7 +110,7 @@ export function CandidateDossierCard({
   );
 }
 
-/** Same frame, for seats we source on request. Clearly labelled as a sample. */
+/** Same frame, for open roles we source on request. Clearly labelled as a sample. */
 export function SampleDossierCard({
   title,
   location,
@@ -145,11 +139,11 @@ export function SampleDossierCard({
       <p className="cdc-pay">{pay}</p>
       <p className="cdc-facts">{facts}</p>
 
-      <p className="cdc-why">Names, firms and full resumes are shared once you request a shortlist.</p>
+      <p className="cdc-why">Names, firms and full resumes are shared once you request candidates.</p>
 
       <footer className="cdc-foot">
-        <button type="button" className="cdc-link" onClick={onRequest} aria-label={`Request profiles like this: ${title}`}>
-          Request profiles like this <ArrowIcon />
+        <button type="button" className="cdc-link" onClick={onRequest} aria-label={`Request redacted resumes like this: ${title}`}>
+          Request redacted resumes like this <ArrowIcon />
         </button>
       </footer>
     </article>

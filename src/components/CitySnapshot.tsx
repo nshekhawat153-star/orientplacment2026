@@ -191,7 +191,7 @@ export function CitySnapshot({
             <Mark>{jobsInCity}</Mark>
           </div>
           <div style={{ fontSize: 11.5, color: "#64748B", marginTop: 4 }}>
-            Confidential boutique seats
+            Confidential open positions
           </div>
         </div>
 
@@ -214,7 +214,7 @@ export function CitySnapshot({
               marginBottom: 4,
             }}
           >
-            Time to Shortlist
+            Time to First Candidates
           </div>
           <div
             style={{
@@ -225,10 +225,10 @@ export function CitySnapshot({
               lineHeight: 1,
             }}
           >
-            <Mark>{s.shortlistDays || "5 days"}</Mark>
+            <Mark>{s.shortlistDays || "Soon after"}</Mark>
           </div>
           <div style={{ fontSize: 11.5, color: "#64748B", marginTop: 4 }}>
-            From intake to verified dossiers
+            From intake to redacted resumes
           </div>
         </div>
       </div>
@@ -245,7 +245,7 @@ export function CitySnapshot({
           lineHeight: 1.5,
         }}
       >
-        <span style={{ fontWeight: 700 }}>100% Contingency in {c.name}:</span> Zero upfront retainer. One fee, due 15 days after start date, protected by full 90-day replacement warranty.
+        <span style={{ fontWeight: 700 }}>Contingency basis in {c.name}:</span> No upfront fees. One fee, invoiced on the first day of employment and due in 15 days, backed by our 90-day replacement guarantee.
       </div>
     </div>
   );

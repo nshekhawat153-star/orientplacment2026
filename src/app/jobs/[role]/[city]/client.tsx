@@ -13,7 +13,14 @@ import { PkHero, PkSection, PkCallCard, PkArrow } from "@/components/PageKit";
 export default function JobsClient({ roleParam, cityParam }: { roleParam: string; cityParam: string }) {
   const roleSlug = roleParam || "estate-planning-attorney";
   const citySlug = cityParam || "houston-tx";
-  const role = findRole(roleSlug) || roles[0];
+
+  // Unknown role slugs show a label taken from the slug (same as the page title) instead of the default role
+  const slugLabel = roleSlug.split("-").filter(Boolean).join(" ").toLowerCase();
+  const role = findRole(roleSlug) || {
+    ...roles[0],
+    name: slugLabel.charAt(0).toUpperCase() + slugLabel.slice(1),
+    short: slugLabel,
+  };
   const city = findCity(citySlug) || cities[0];
 
   const list = useMemo(
@@ -55,26 +62,26 @@ export default function JobsClient({ roleParam, cityParam }: { roleParam: string
   return (
     <div className="jb rc">
       <PkHero
-        eyebrow={`${list.length} open ${list.length === 1 ? "seat" : "seats"} · pay shown on every one`}
+        eyebrow={`${list.length} open ${list.length === 1 ? "position" : "positions"} · pay shown on every one`}
         title={`${role.name} jobs`}
         accent={`in ${city.name}.`}
-        lead={`Lateral seats at boutique and mid-size ${city.name} firms${band ? `. Market base for this role runs ${fmt.range(band.b1)} to ${fmt.range(band.b3)} by experience` : ""}. Your name stays private until you say yes.`}
-        primary={{ label: "Upload resume", href: `/upload-resume#role=${roleSlug}&city=${citySlug}` }}
+        lead={`Lateral open positions at boutique and mid-size ${city.name} firms${band ? `. Market base for this role runs ${fmt.range(band.b1)} to ${fmt.range(band.b3)} by experience` : ""}. Your name stays private until you say yes.`}
+        primary={{ label: "Submit your resume", href: `/upload-resume#role=${roleSlug}&city=${citySlug}` }}
         secondary={{ label: "All legal jobs", href: "/jobs" }}
       />
 
-      <section className="jb-results rc-results" aria-label="Open seats">
+      <section className="jb-results rc-results" aria-label="Open positions">
         <div className="jb-wrap">
           {list.length === 0 ? (
             <div className="jb-empty">
-              <h3>No listed {role.name.toLowerCase()} seat in {city.name} today.</h3>
-              <p>Many seats are filled before they’re posted. Upload your resume once and Justin will reach out when one fits.</p>
+              <h3>No listed {role.name.toLowerCase()} open position in {city.name} today.</h3>
+              <p>Many open positions are filled before they’re posted. Submit your resume in confidence and our team will reach out when one fits.</p>
               <div className="jb-empty-actions">
                 <Link href={`/upload-resume#role=${roleSlug}&city=${citySlug}`} className="jb-btn is-dark">
-                  Upload resume
+                  Submit your resume
                 </Link>
                 <Link href="/jobs" className="jb-btn is-line">
-                  See all seats
+                  See all open positions
                 </Link>
               </div>
             </div>
@@ -86,9 +93,9 @@ export default function JobsClient({ roleParam, cityParam }: { roleParam: string
                 ))}
                 <div className="jb-listnote">
                   <p>
-                    <b>Not the right seat?</b> Upload your resume and Justin will match you to unlisted {city.name} seats.
+                    <b>Not the right open position?</b> Submit your resume and our team will match you to unlisted {city.name} open positions.
                   </p>
-                  <Link href={`/upload-resume#role=${roleSlug}&city=${citySlug}`}>Upload resume for confidential matching →</Link>
+                  <Link href={`/upload-resume#role=${roleSlug}&city=${citySlug}`}>Submit your resume in confidence →</Link>
                 </div>
               </div>
               <div className="jb-pane">{active && <JobSeatPane key={active.id} job={active} />}</div>
@@ -97,7 +104,7 @@ export default function JobsClient({ roleParam, cityParam }: { roleParam: string
         </div>
       </section>
 
-      <PkSection tone="dark" kicker="Related" title="More seats" accent="nearby.">
+      <PkSection tone="dark" kicker="Related" title="More open positions" accent="nearby.">
         <div className="rc-related">
           {otherRoles.length > 0 && (
             <div className="rc-list">
@@ -139,9 +146,10 @@ export default function JobsClient({ roleParam, cityParam }: { roleParam: string
 
       <PkSection tone="light">
         <PkCallCard
-          title="Want seats that never"
+            audience="candidate"
+          title="Want open positions that never"
           accentWords="get posted?"
-          text="Fifteen private minutes with Justin. Your current firm never knows you’re looking."
+          text="Fifteen private minutes with our team. Your current firm never knows you’re looking."
           secondary={{ label: "Check your pay", href: "/salary-check" }}
         />
       </PkSection>

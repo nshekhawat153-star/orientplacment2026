@@ -611,6 +611,7 @@ button.text-link {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
+.site-header .header-cta,
 .site-header.header-on-dark .header-cta {
   background: #2563EB !important;
   color: #FFFFFF !important;
@@ -623,6 +624,7 @@ button.text-link {
   transition: all 0.2s ease !important;
 }
 
+.site-header .header-cta:hover,
 .site-header.header-on-dark .header-cta:hover {
   background: #1D4ED8 !important;
   border-color: rgba(255, 255, 255, 0.4) !important;

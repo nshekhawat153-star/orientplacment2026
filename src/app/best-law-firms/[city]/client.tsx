@@ -216,7 +216,7 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
             <Link className="btn btn-ghost" href={`/jobs/estate-planning-attorney/${city.slug}`}>
               See all {city.name} roles
             </Link>
-            <span className="small muted">Jon names the firm on your first call, before anything is sent.</span>
+            <span className="small muted">Our team names the firm on your first call, before anything is sent.</span>
           </div>
         </div>
       </section>
@@ -247,7 +247,7 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
               steps={[
                 ["Now", `Alerts are on for ${city.name} roles. Nothing has gone to any firm.`, true],
                 ["As roles open", "Each new role with its base range, firm type and on-site or hybrid."],
-                ["When one fits", "Reply to the email. Jon tells you who the firm is before anything is sent."],
+                ["When one fits", "Reply to the email. Our team tells you who the firm is before anything is sent."],
                 ["Any time", "Unsubscribe in one click, and your email is deleted."],
               ]}
             />
@@ -281,7 +281,7 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
             </li>
             <li>
               <span className="when">Step 4</span>
-              <h3>Named, with open roles</h3>
+              <h3>Named, with open positions</h3>
               <p>Candidates see the firm&apos;s name and partners before a first call.</p>
             </li>
           </ol>
@@ -296,7 +296,7 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
               <span className="eyebrow">For law firms</span>
               <h2>Is your firm listed, or should it be?</h2>
               <p>
-                Justin replies within <span className="mark">two business days</span>.
+                Justin <span className="mark">replies quickly</span>.
               </p>
             </div>
             <ul className="ticks">
@@ -316,10 +316,10 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
               steps={[
                 ["Now", "Your request is with Justin.", true],
                 [
-                  "Within two business days",
+                  "Soon",
                   "Justin replies from an Orion address to confirm you work at the firm and what to change.",
                 ],
-                ["Within one week", "The change is live, and you get a link to check it."],
+                ["Shortly after", "The change is live, and you get a link to check it."],
                 [
                   "Each quarter",
                   "A reminder to update your firm's pay bands and open roles. Unsubscribe in one click.",
@@ -342,7 +342,7 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
             <details>
               <summary>How are firms chosen?</summary>
               <p>
-                Each firm must be a small or mid-size firm, do at least half its work in one practice area, publish a base range for its roles, say whether seats are on-site or hybrid, and average 4.5 or more in public reviews.
+                Each firm must be a small or mid-size firm, do at least half its work in one practice area, publish a base range for its roles, say whether roles are on-site or hybrid, and average 4.5 or more in public reviews.
               </p>
             </details>
             <details>
@@ -354,7 +354,7 @@ export default function BestLawFirmsClient({ cityParam }: { cityParam: string })
             <details>
               <summary>Why are most firms not named?</summary>
               <p>
-                Many small firms hire quietly. Until a firm opts in, we describe it by type, size and neighbourhood, and Jon names it on a confidential call if you are interested.
+                Many small firms hire quietly. Until a firm opts in, we describe it by type, size and neighbourhood, and our team names it on a confidential call if you are interested.
               </p>
             </details>
             <details>

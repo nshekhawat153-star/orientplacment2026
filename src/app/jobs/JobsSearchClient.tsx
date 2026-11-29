@@ -145,7 +145,7 @@ export function JobsSearchClient() {
     ? `${query.charAt(0).toUpperCase()}${query.slice(1)} jobs${location ? ` in ${location}` : ""}`
     : location
       ? `Legal jobs in ${location}`
-      : "All open seats";
+      : "All open positions";
 
   return (
     <div className="jb">
@@ -158,14 +158,14 @@ export function JobsSearchClient() {
         <div className="jb-hero-wrap">
           <p className="jb-eyebrow">
             <span aria-hidden="true" />
-            {jobs.length} open seats · Pay shown on every one
+            {jobs.length} open {jobs.length === 1 ? "position" : "positions"} · Pay shown on every one
           </p>
           <h1 id="jb-h1" className="jb-h1">
             Legal jobs in Texas, <em>with the pay up front.</em>
           </h1>
           <p className="jb-lead">
-            Lateral seats at boutique and mid-size firms. Every seat is screened by Justin and your name stays private
-            until you say yes.
+            Lateral open positions at boutique and mid-size firms. Our team screens every open position, and your name
+            stays private until you say yes.
           </p>
 
           <form className="jb-search" role="search" aria-label="Search jobs" onSubmit={submit}>
@@ -254,7 +254,7 @@ export function JobsSearchClient() {
                   {heading}
                 </h2>
                 <p className="jb-count">
-                  <b>{filtered.length}</b> of {jobs.length} seats
+                  <b>{filtered.length}</b> of {jobs.length} {jobs.length === 1 ? "job" : "jobs"}
                   {(hasSearch || activeFilters > 0) && (
                     <button type="button" className="jb-clear" onClick={clearAll}>
                       Clear all
@@ -332,14 +332,14 @@ export function JobsSearchClient() {
 
           {filtered.length === 0 ? (
             <div className="jb-empty">
-              <h3>No seat matches that search yet.</h3>
-              <p>New seats come in every week. Upload your resume once and Justin will reach out when one fits.</p>
+              <h3>No open position matches that search yet.</h3>
+              <p>New open positions come in every week. Submit your resume in confidence and our team will reach out when one fits.</p>
               <div className="jb-empty-actions">
                 <button type="button" className="jb-btn is-dark" onClick={clearAll}>
-                  See all {jobs.length} seats
+                  See all {jobs.length} open {jobs.length === 1 ? "position" : "positions"}
                 </button>
                 <Link href="/upload-resume" className="jb-btn is-line">
-                  Upload resume
+                  Submit your resume
                 </Link>
               </div>
             </div>
@@ -352,7 +352,7 @@ export function JobsSearchClient() {
 
                 {filtered.length > shownCount && (
                   <button type="button" className="jb-more" onClick={() => setVisible(shownCount + PAGE)}>
-                    Show {Math.min(PAGE, filtered.length - shownCount)} more seats
+                    Show {Math.min(PAGE, filtered.length - shownCount)} more open positions
                     <span>
                       {shownCount} of {filtered.length}
                     </span>
@@ -361,10 +361,10 @@ export function JobsSearchClient() {
 
                 <div className="jb-listnote">
                   <p>
-                    <b>No firm sees your name until you say yes.</b> Every seat is screened and the pay range is confirmed
+                    <b>No firm sees your name until you say yes.</b> Every open position is screened and the pay range is confirmed
                     with the firm.
                   </p>
-                  <Link href="/upload-resume">Upload resume for confidential matching →</Link>
+                  <Link href="/upload-resume">Submit your resume in confidence →</Link>
                 </div>
               </div>
 
@@ -381,7 +381,7 @@ export function JobsSearchClient() {
             <div className="jb-cl-copy">
               <span className="jb-cl-k">Confidential matching</span>
               <h2 id="jb-cl-h">
-                Don’t see the right seat? <em>Let Justin bring it to you.</em>
+                Don’t see the right open position? <em>Let our team bring it to you.</em>
               </h2>
               <ul>
                 <li>
@@ -397,7 +397,7 @@ export function JobsSearchClient() {
             </div>
             <div className="jb-cl-actions">
               <Link href="/upload-resume" className="jb-btn is-primary">
-                Upload your resume
+                Submit your resume in confidence
               </Link>
               <Link href="/salary-check" className="jb-btn is-ghost">
                 Check your salary

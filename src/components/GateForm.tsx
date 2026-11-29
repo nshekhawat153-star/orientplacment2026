@@ -32,12 +32,12 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function GateForm({
   id = "gate",
-  title = "Get the full profiles",
+  title = "Get the redacted resumes",
   intro,
   eyebrow,
   doneEyebrow = "Request received",
   bullets,
-  button = "Send me the full profiles",
+  button = "Request the redacted resumes",
   preset = "profiles",
   steps: customSteps,
   ids: passedIds = [],
@@ -72,7 +72,7 @@ export function GateForm({
     fine ||
     (isCand
       ? "Use a personal email, not your work one. We never contact your current firm, and no employer sees your name until you say yes."
-      : "No agreement and no fee to see profiles. We never tell a candidate's firm, and candidates do not see your details without your yes.");
+      : "No fee and nothing to sign to see redacted resumes. We never tell a candidate's firm, and candidates don't see your details without your yes.");
 
   const getSteps = (): Array<[string, string, boolean?]> => {
     if (customSteps) return customSteps;
@@ -82,10 +82,10 @@ export function GateForm({
 
     if (preset === "profile") {
       return [
-        ["Now", "Your request is with Justin. Nothing is shared with the candidate's current firm.", true],
-        ["Within one business hour", `The full redacted resume for ${idsStr}, references on request, and our one-page terms.`],
-        ["Within one business day", "Justin calls or emails to book an interview at a time that suits you."],
-        ["Before the interview", `A one-page agreement to sign online: ${terms.fee}, ${terms.guarantee}, ${terms.payment}.`],
+        ["Now", "Your request is with us. Nothing is shared with the candidate's current firm.", true],
+        ["Next", `The redacted resume for ${idsStr}, references on request, and our fee agreement.`],
+        ["Then", "We call or email to book an interview at a time that suits you."],
+        ["Before the interview", `Our fee agreement, to sign online. ${terms.fee} It includes our ${terms.guaranteeDays}-day replacement guarantee, and the fee is ${terms.payment}.`],
       ];
     }
     if (preset === "kit") {
@@ -101,9 +101,9 @@ export function GateForm({
       ];
     }
     return [
-      ["Now", "Your request is with Justin. Nothing is shared with the candidates' current firms.", true],
-      ["Within one business hour", `Full redacted profiles for ${idsStr} and our one-page terms.`],
-      ["Within one business day", "Justin confirms the seat with you and books first interviews. You sign the agreement only when you want to meet someone."],
+      ["Now", "Your request is with us. Nothing is shared with the candidates' current firms.", true],
+      ["Next", `Redacted resumes for ${idsStr}, with no commitment.`],
+      ["Then", "We confirm the open position with you. Justin sends the fee agreement before we release a candidate's details."],
       ["Each month", `New ${r ? r.short : "legal"} candidates in ${c ? c.name : "your city"}. Unsubscribe in one click.`],
     ];
   };
@@ -151,8 +151,8 @@ export function GateForm({
     } else {
       setThanksMsg(
         phClean
-          ? `Thanks. Justin may call ${phClean} to save you an email.`
-          : `Thanks. Justin will reply with ${firm.trim()} in the subject line.`
+          ? `Thanks. We may call ${phClean} to save you an email.`
+          : `Thanks. We'll reply with ${firm.trim()} in the subject line.`
       );
     }
   };
@@ -163,7 +163,7 @@ export function GateForm({
     <div id={id} className="gate-wrap">
       {gateNote && (
         <p className="gate-note">
-          Requesting profile for <b>{gateNote}</b>
+          Requesting redacted resume for <b>{gateNote}</b>
         </p>
       )}
 

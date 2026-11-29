@@ -101,9 +101,9 @@ export function BestFirmsClient({ cityParam }: { cityParam: string }) {
         tone="light"
         id="seats"
         kicker="Open now"
-        title={`Lateral seats at`}
+        title="Open positions at"
         accent={`${city.name} firms.`}
-        lead="Confirmed openings with the pay shown. Your name stays private until you say yes."
+        lead="Confirmed openings with the pay shown. Your name stays private until you approve."
       >
         <div className="bf-seats">
           {cityJobs.map((j) => (
@@ -111,13 +111,14 @@ export function BestFirmsClient({ cityParam }: { cityParam: string }) {
           ))}
         </div>
         <Link href={`/jobs?l=${encodeURIComponent(city.name)}`} className="wh-all">
-          All {city.name} seats <PkArrow size={14} />
+          All {city.name} open positions <PkArrow size={14} />
         </Link>
         <div className="wh-call">
           <PkCallCard
+            audience="candidate"
             title="Want an intro to"
             accentWords="one of these firms?"
-            text="Tell Justin which firm interests you. He’ll share the name, the partners and the pay, privately."
+            text="Tell our team which firm interests you. We share the name, the partners and the pay, privately, and only with your approval."
             secondary={{ label: "Upload your resume", href: "/upload-resume" }}
           />
         </div>

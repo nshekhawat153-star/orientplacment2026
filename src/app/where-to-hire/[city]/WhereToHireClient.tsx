@@ -56,7 +56,7 @@ export function WhereToHireClient({ cityParam }: { cityParam: string }) {
         eyebrow={`Hiring guide · ${city.name}, ${city.state}`}
         title="Where to hire attorneys and paralegals"
         accent={`in ${city.name}.`}
-        lead={`The law schools, paralegal programmes and bar groups ${city.name} firms recruit from, who to contact, and when. Plus where lateral hires actually come from.`}
+        lead={`The law schools, paralegal programmes and bar associations ${city.name} firms hire from, who to contact, and when. Plus where lateral attorneys come from.`}
         primary={{ label: `See ${city.name} candidates (${candidates.length})`, href: `/find-candidates?q=${encodeURIComponent(`Attorney in ${city.name}`)}` }}
         secondary={{ label: "Browse the sources", href: "#sources" }}
       />
@@ -67,7 +67,7 @@ export function WhereToHireClient({ cityParam }: { cityParam: string }) {
         kicker="Talent channels"
         title="Who to contact,"
         accent="and when they recruit."
-        lead="Career offices, programme coordinators and section chairs, with each one’s hiring calendar."
+        lead="Career offices, programme coordinators and section chairs, with each one’s hiring season."
       >
         <div className="wh-bar">
           <div className="wh-tabs" role="tablist" aria-label="Filter sources">
@@ -117,7 +117,7 @@ export function WhereToHireClient({ cityParam }: { cityParam: string }) {
           kicker="Lateral market"
           title="Where lateral hires"
           accent={`come from in ${city.name}.`}
-          lead={`Previous employer of attorneys and paralegals Orion has placed with ${city.name} boutiques and mid-size firms.`}
+          lead={`Where the attorneys and paralegals we placed at ${city.name} boutiques and mid-size firms were working before.`}
         >
           <div className="wh-sources">
             {sources.map(([name, pct]) => (
@@ -142,7 +142,7 @@ export function WhereToHireClient({ cityParam }: { cityParam: string }) {
         kicker="Skip the calendar"
         title={`${city.name} talent`}
         accent="ready now."
-        lead="Screened, anonymous profiles open to a move. No retainer, and no fee unless you hire."
+        lead="Redacted resumes (also called blind resumes) for screened candidates open to a move. No upfront fees, and you only pay if you hire."
       >
         <div className="wh-cands">
           {candidates.slice(0, 3).map(({ candidate, notes, warn }) => (
@@ -151,20 +151,20 @@ export function WhereToHireClient({ cityParam }: { cityParam: string }) {
               c={candidate}
               notes={notes}
               warn={warn}
-              actionLabel="See profile"
+              actionLabel="See redacted resume"
               action={{ href: `/find-candidates?q=${encodeURIComponent(`Attorney in ${city.name}`)}&c=${candidate.id}` }}
             />
           ))}
         </div>
         <Link href={`/find-candidates?q=${encodeURIComponent(`Attorney in ${city.name}`)}`} className="wh-all">
-          See all {candidates.length} {city.name} candidates <PkArrow size={14} />
+          See all {candidates.length} {city.name} {candidates.length === 1 ? "candidate" : "candidates"} <PkArrow size={14} />
         </Link>
         <div className="wh-call">
           <PkCallCard
             title="Meet screened talent"
-            accentWords="without the wait."
-            text="Tell Justin about the seat. No retainer, non-exclusive, and one fee only if you hire."
-            secondary={{ label: "Submit a job", href: "/submit-job" }}
+            accentWords="whenever you’re ready."
+            text="Tell Justin, the owner, about your open role. No upfront fees, a non-exclusive fee agreement, and you only pay if you hire."
+            secondary={{ label: "Submit an open position", href: "/submit-job" }}
           />
         </div>
       </PkSection>

@@ -15,7 +15,7 @@ type Mode = "any" | "on-site" | "hybrid";
 const FAQ = [
   {
     q: "Who reads my resume?",
-    a: "Justin, personally. It is never added to public databases, never indexed by search engines and never shared with a firm without your OK.",
+    a: "Our team, personally. It is never added to public databases, never indexed by search engines and never shared with a firm without your OK.",
   },
   {
     q: "Can my current firm find out?",
@@ -26,8 +26,8 @@ const FAQ = [
     a: "No. It is free for candidates. The hiring firm pays Orion, and nothing comes out of your salary or bonus.",
   },
   {
-    q: "What happens when I like a seat?",
-    a: "Justin calls you with the firm’s name, the partners, the culture, billable expectations and the full pay. Your profile goes to the firm only if you say yes.",
+    q: "What happens when I like an open role?",
+    a: "Our team calls you with the firm’s name, the partners, the culture, billable expectations and the full pay. Your resume goes to the firm only if you say yes.",
   },
 ];
 
@@ -98,7 +98,7 @@ export function UploadResumeClient() {
     scrollToProfile();
   };
 
-  // Matches: role picked → matching seats; otherwise the newest seats
+  // Matches: role picked → matching open positions; otherwise the newest ones
   const matches = useMemo(() => {
     if (!role) return [...jobs].sort((a, b) => b.posted.localeCompare(a.posted)).slice(0, 4);
     return matchJobs({
@@ -122,7 +122,7 @@ export function UploadResumeClient() {
 
   const uploadCard = (
     <div className="pk-form ur-up">
-      <span className="pk-form-k">Free · Private · Takes a minute</span>
+      <span className="pk-form-k">Free · Private · Confidential</span>
       <h2 className="pk-form-h">{ready ? "Resume added" : "Add your resume"}</h2>
 
       {ready ? (
@@ -185,9 +185,9 @@ export function UploadResumeClient() {
     <div className="ur">
       <PkHero
         eyebrow="For candidates · Free and confidential"
-        title="Upload your resume."
-        accent="See the seats that fit."
-        lead="Justin matches you to lateral seats at boutique and mid-size Texas firms, with the pay shown. Your current firm never finds out."
+        title="Submit your resume."
+        accent="See the open positions that fit."
+        lead="Your resume is shared only as a redacted resume, also called a blind resume, until you approve. Our team matches you to lateral open positions at boutique and mid-size Texas firms, with the pay shown. Your current firm never finds out."
         trustItems={["Free for candidates", "Name hidden until you say yes", "Current firm never contacted"]}
         side={uploadCard}
       >
@@ -200,13 +200,13 @@ export function UploadResumeClient() {
       <PkSection
         tone="light"
         id="profile"
-        kicker={role ? "Your matches" : "Open seats"}
-        title={role ? `${matches.length} ${matches.length === 1 ? "seat fits" : "seats fit"}` : "Set your basics,"}
+        kicker={role ? "Your matches" : "Open positions"}
+        title={role ? `${matches.length} ${matches.length === 1 ? "open position fits" : "open positions fit"}` : "Set your basics,"}
         accent={role ? "your background." : "see what fits."}
         lead={
           jobFrom
-            ? `You came from “${jobFrom.title}”. Send your profile and Justin will talk to you about it first.`
-            : "Change anything below and the seats update. Nothing is shared until you send it."
+            ? `You came from “${jobFrom.title}”. Send your resume and our team will talk to you about it first.`
+            : "Change anything below and the open positions update. Nothing is shared until you send it."
         }
         className="ur-match-sec"
       >
@@ -264,18 +264,18 @@ export function UploadResumeClient() {
                   <span className="pk-form-done-ico" aria-hidden="true">
                     <PkCheck size={28} />
                   </span>
-                  <h3>Profile sent, privately.</h3>
+                  <h3>Resume received, privately.</h3>
                   <p>
-                    Justin will reach you at <b>{email}</b> within one business day to talk about the seats that fit.
+                    Our team will reach you at <b>{email}</b> to talk about the open positions that fit.
                   </p>
                 </div>
               ) : (
                 <form onSubmit={send}>
-                  <h3>Send it to Justin</h3>
+                  <h3>Submit it to our team</h3>
                   <p className="ur-send-sub">
                     {roleObj
-                      ? `He’ll talk you through ${matches.length ? "these seats" : "unlisted seats"} for ${roleObj.name.toLowerCase()}s${cityObj ? ` in ${cityObj.name}` : ""}.`
-                      : "He’ll call you about seats that fit, including ones that never get posted."}
+                      ? `We’ll talk you through ${matches.length > 1 ? "these open positions" : matches.length === 1 ? "this open position" : "unlisted open positions"} for ${roleObj.name.toLowerCase()}s${cityObj ? ` in ${cityObj.name}` : ""}.`
+                      : "We’ll reach out about open positions that fit, including ones that never get posted."}
                   </p>
                   <div className="pk-fields">
                     <label className="pk-field is-wide">
@@ -294,7 +294,7 @@ export function UploadResumeClient() {
                     </label>
                   </div>
                   <button type="submit" className="pk-btn is-primary ur-send-btn" disabled={!name.trim() || !email.trim()}>
-                    Send my profile confidentially <PkArrow />
+                    Submit my resume confidentially <PkArrow />
                   </button>
                   <p className="pk-form-fine">Not your work email. Nothing goes to a firm without your yes.</p>
                 </form>
@@ -305,22 +305,22 @@ export function UploadResumeClient() {
           <div className="ur-right">
             {role && matches.length === 0 ? (
               <div className="ur-none">
-                <h3>No listed seat fits that yet.</h3>
-                <p>Many seats are filled before they’re ever posted. Send your profile and Justin will bring you the unlisted ones.</p>
+                <h3>No listed open position fits that yet.</h3>
+                <p>Many open roles are filled before they’re ever posted. Submit your resume and our team will bring you the unlisted ones.</p>
                 <a href="#send" className="pk-btn is-dark">
-                  Send my profile
+                  Submit my resume
                 </a>
               </div>
             ) : (
               <>
-                {!role && <p className="ur-right-note">Newest seats. Pick a practice area to see your matches.</p>}
+                {!role && <p className="ur-right-note">Newest open positions. Pick a practice area to see your matches.</p>}
                 <div className="ur-jobs">
                   {matches.slice(0, 4).map((j) => (
                     <JobListCard key={j.id} job={j} selected={false} onSelect={(x) => router.push(`/jobs?job=${encodeURIComponent(x.id)}`)} />
                   ))}
                 </div>
                 <Link href="/jobs" className="ur-all">
-                  See all open seats <PkArrow size={14} />
+                  See all open positions <PkArrow size={14} />
                 </Link>
               </>
             )}
@@ -334,7 +334,7 @@ export function UploadResumeClient() {
         kicker="Your privacy"
         title="What a firm sees"
         accent="before you say yes."
-        lead="Firms see an anonymous summary. Your identity stays with Justin until you approve a specific firm."
+        lead="Firms see a redacted resume. Your identity stays with our team until you approve a specific firm."
       >
         <CandidatePrivacy />
       </PkSection>
@@ -348,7 +348,7 @@ export function UploadResumeClient() {
               Questions
             </span>
             <h2 className="pk-h2">
-              Before you <em>upload.</em>
+              Before you <em>submit.</em>
             </h2>
             <p className="pk-sec-lead">
               Want to know your number first? <Link href="/salary-check">Run the free salary check</Link>.
@@ -358,9 +358,10 @@ export function UploadResumeClient() {
         </div>
         <div className="ur-call">
           <PkCallCard
+            audience="candidate"
             title="Rather talk"
             accentWords="before you share?"
-            text="Fifteen private minutes with Justin. He’ll tell you what the market looks like for you right now."
+            text="A private call with our team. We’ll tell you what the market looks like for you right now."
           />
         </div>
       </PkSection>

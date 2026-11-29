@@ -262,22 +262,29 @@ export function PkCards({
 export function PkCallCard({
   title = "Rather talk it through first?",
   accentWords,
-  text = "Fifteen minutes with Justin. He’ll tell you what’s realistic for the seat and the pay.",
+  text = "Fifteen minutes with Justin, the owner. He’ll tell you what’s realistic for the open position and the pay.",
   secondary,
+  audience = "firm",
 }: {
   title?: string;
   accentWords?: string;
   text?: string;
   secondary?: Cta;
+  audience?: "firm" | "candidate";
 }) {
   const justin = people.find((p) => p.id === "justin") || people[0];
+  const isCand = audience === "candidate";
   return (
     <div className="pk-call">
       <div className="pk-call-person">
-        <Image src={justin.photo} alt={justin.name} width={80} height={80} className="pk-call-photo" />
+        {isCand ? (
+          <Image src="/images/orion-logo.png" alt="Orion Placement" width={80} height={80} className="pk-call-photo" />
+        ) : (
+          <Image src={justin.photo} alt={justin.name} width={80} height={80} className="pk-call-photo" />
+        )}
         <div>
-          <strong>{justin.name}</strong>
-          <span>{justin.title}</span>
+          <strong>{isCand ? "Talk to our team" : justin.name}</strong>
+          <span>{isCand ? "Orion Placement" : justin.title}</span>
           <span className="pk-call-rating">
             <span aria-hidden="true">★</span> {trust.rating} · {trust.reviews} Google reviews
           </span>
@@ -297,7 +304,7 @@ export function PkCallCard({
       </div>
       <div className="pk-call-actions">
         <a href={trust.calendly} target="_blank" rel="noopener noreferrer" className="pk-btn is-primary">
-          Book 15 min with Justin <PkArrow />
+          {isCand ? "Book a call with our team" : "Book 15 min with Justin"} <PkArrow />
         </a>
         {secondary && <CtaLink cta={secondary} kind="line" />}
       </div>

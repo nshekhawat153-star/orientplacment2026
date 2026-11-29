@@ -9,38 +9,39 @@ import { CandidateDossierCard } from "@/components/CandidateDossierCard";
 import { PkHero, PkSection, PkSteps, PkTerms, PkFaq, PkCallCard, PkCheck, PkArrow } from "@/components/PageKit";
 
 const STEPS = [
-  { t: "Send the seat", d: "Paste the posting or a few lines. It stays private and is never published.", tag: "2 minutes" },
-  { t: "Get matched profiles", d: "Justin sends screened, anonymous profiles that fit the seat and the pay.", tag: "Same day" },
-  { t: "Interview who you like", d: "Justin sets up the calls with your partners. Names unlock when both sides agree.", tag: "We schedule" },
-  { t: "Pay only on start", d: "One contingency fee, invoiced on the start date, Net 15. 90-day replacement.", tag: "Net 15" },
+  { t: "Submit an open position", d: "Paste the posting or a few lines. It stays private and is never published.", tag: "Free" },
+  { t: "Review redacted resumes", d: "Jon sends screened candidates with redacted resumes that fit the open role and the pay.", tag: "Redacted resumes" },
+  { t: "Interview who you like", d: "We set up the calls with your partners. We share the candidate's details once the fee agreement is in place, and only with the candidate's approval.", tag: "We schedule" },
+  { t: "Pay only if you hire", d: "One fee, invoiced on the first day of employment and due in 15 days. 90-day replacement guarantee.", tag: "Net 15" },
 ];
 
 const TERMS = [
-  { k: "$0", v: "To post or review profiles" },
+  { k: "$0", v: "To submit or review redacted resumes" },
   { k: "Non-exclusive", v: "Keep your other channels" },
-  { k: "90 days", v: "Free replacement" },
-  { k: "Net 15", v: "Invoiced on start date" },
+  { k: "90 days", v: "Replacement guarantee" },
+  { k: "Net 15", v: "Invoiced on first day" },
 ];
 
 const FAQ = [
   {
     q: "Is our posting published anywhere?",
-    a: "No. It stays private. Justin uses it to brief himself and match candidates. Candidates see an unbranded summary until both sides agree to an interview.",
+    a: "No. We keep it confidential and never publish it. We only use it to understand what you need, so we can match candidates well. Candidates only see a general practice summary until the fee agreement is in place.",
   },
   {
     q: "Can we keep the job on other boards?",
-    a: "Yes. Orion is non-exclusive. Keep it on your site, LinkedIn, Indeed or bar boards. The fee only applies if you hire someone Orion introduced.",
+    a: "Yes, of course. We're non-exclusive, so keep your listing on your firm's website, LinkedIn, Indeed or state bar boards. Our fee only applies if you hire a candidate we introduced.",
   },
   {
     q: "What if our pay is below the market?",
-    a: "Send it anyway. Justin will tell you honestly who will consider the seat at that number, and what small change would open it up.",
+    a: "You can still send us your open role. We'll look at the Texas market for your role and give you honest guidance on which candidates might consider it, plus small tweaks or bonuses that could help.",
   },
   {
-    q: "What does it cost?",
+    q: "What are Orion's fees, and how does the fee agreement work?",
     a: (
       <>
-        Nothing to post and nothing to review profiles. One contingency fee only if you hire, due 15 days after the start
-        date, with a 90-day replacement. <Link href="/fees">See fees and terms</Link>.
+        There&apos;s no fee to submit a job or to read redacted resumes. We work on a contingency basis, with no upfront
+        fees. You only pay if you hire, invoiced on the first day of employment and due in 15 days, with our 90-day
+        replacement guarantee. <Link href="/fees">See the fees and fee agreement</Link>.
       </>
     ),
   },
@@ -91,7 +92,7 @@ export function SubmitJobClient() {
     seat.mode !== "any" ? (seat.mode === "on-site" ? "On-site" : seat.mode === "hybrid" ? "Hybrid" : "Remote") : null,
   ].filter(Boolean) as string[];
 
-  // Preview: who is open for this seat right now
+  // Preview: who is open for this open position right now
   const previewSeat: ParsedSeat = { ...seat, role: seat.role || "estate-planning-attorney", city: seat.city || "houston-tx" };
   const matches = useMemo(
     () => matchEnrichedCandidates(previewSeat),
@@ -104,7 +105,7 @@ export function SubmitJobClient() {
     .filter(Boolean)
     .join(" ");
 
-  // Market pay for the seat
+  // Market pay for the open position
   const band = findBand(previewSeat.city!, previewSeat.role!);
   const lo = payLo ? Number(payLo) : parsed.lo;
   const hi = payHi ? Number(payHi) : seat.pay;
@@ -131,18 +132,18 @@ export function SubmitJobClient() {
           <span className="pk-form-done-ico" aria-hidden="true">
             <PkCheck size={28} />
           </span>
-          <h3>Seat received.</h3>
+          <h3>Open position received.</h3>
           <p>
-            Justin will reply to <b>{email}</b> with matched profiles, usually the same business day.
+            Justin will reply to <b>{email}</b> with matching candidates. We reply quickly.
           </p>
           <a href={trust.calendly} target="_blank" rel="noopener noreferrer" className="pk-btn is-line">
-            Or book 15 min with Justin
+            Or book a call with Justin
           </a>
         </div>
       ) : (
         <form onSubmit={submit}>
           <span className="pk-form-k">Free · Confidential · Non-exclusive</span>
-          <h2 className="pk-form-h">Tell us about the seat</h2>
+          <h2 className="pk-form-h">Tell us about your open position</h2>
 
           <div className="pk-fields">
             <label className="pk-field is-wide">
@@ -158,7 +159,9 @@ export function SubmitJobClient() {
             </label>
             {text.trim() && chips.length > 0 && (
               <div className="sj-chips is-wide" aria-live="polite">
-                <span>We read:</span>
+                <span>
+                  We found {chips.length} {chips.length === 1 ? "detail" : "details"} in your posting:
+                </span>
                 {chips.map((c) => (
                   <i key={c}>{c}</i>
                 ))}
@@ -219,10 +222,10 @@ export function SubmitJobClient() {
               Try a sample posting
             </button>
             <button type="submit" className="pk-btn is-primary" disabled={!canSend}>
-              Send to Justin <PkArrow />
+              Submit an Open Position <PkArrow />
             </button>
           </div>
-          <p className="pk-form-fine">Never published. No fee unless you hire.</p>
+          <p className="pk-form-fine">Never published. You only pay if you hire.</p>
         </form>
       )}
     </div>
@@ -231,11 +234,11 @@ export function SubmitJobClient() {
   return (
     <div className="sj">
       <PkHero
-        eyebrow="Submit a job · Free to post"
-        title="Send us the seat."
-        accent="Get matched profiles today."
-        lead="Paste your posting or a few lines. Justin reads it, checks the pay against the market and sends screened candidates who fit."
-        trustItems={["No retainer", "Non-exclusive", "Pay only if you hire", "90-day replacement"]}
+        eyebrow="For law firms · Free to submit"
+        title="Submit an open position."
+        accent="Meet your matching candidates."
+        lead="Paste your posting or a few lines. We read it, check the pay against the market and send screened lateral attorneys who fit, with redacted resumes."
+        trustItems={["No upfront fees", "Non-exclusive", "You only pay if you hire", "90-day replacement guarantee"]}
         side={form}
       />
 
@@ -243,8 +246,8 @@ export function SubmitJobClient() {
       <PkSection
         tone="light"
         kicker="Live preview"
-        title={`${matches.length} ${matches.length === 1 ? "candidate is" : "candidates are"} open to`}
-        accent={`this seat right now.`}
+        title={`${matches.length} ${matches.length === 1 ? "candidate matches" : "candidates match"}`}
+        accent={`your open position right now.`}
         lead={`Based on ${previewRole?.name.toLowerCase() || "the role"} in ${previewCity?.name || "Texas"}${seat.pay ? `, up to $${seat.pay}k` : ""}. Updates as you fill in the form.`}
       >
         <div className="sj-preview">
@@ -282,7 +285,7 @@ export function SubmitJobClient() {
                 </Link>
               </>
             ) : (
-              <p className="sj-verdict">We don’t publish a band for this role and city yet. Justin will share what he sees.</p>
+              <p className="sj-verdict">We don’t publish a band for this role and city yet. We’ll share what we see.</p>
             )}
           </aside>
 
@@ -296,7 +299,7 @@ export function SubmitJobClient() {
                       c={candidate}
                       notes={notes}
                       warn={warn}
-                      actionLabel="See profile"
+                      actionLabel="See redacted resume"
                       action={{ href: `/find-candidates?q=${encodeURIComponent(query)}&c=${candidate.id}` }}
                     />
                   ))}
@@ -309,10 +312,10 @@ export function SubmitJobClient() {
               </>
             ) : (
               <div className="sj-none">
-                <h3>No one in the open pool fits exactly yet.</h3>
-                <p>Send the seat anyway. Justin works an off-market network and will come back within a business day.</p>
+                <h3>No exact match right now. We may still have someone for you.</h3>
+                <p>We often find confidential lateral candidates beyond what&apos;s listed here. Send us your open position and we&apos;ll look through our network. We reply quickly.</p>
                 <a href="#intake" className="pk-btn is-dark">
-                  Send the seat
+                  Request candidates for this open position
                 </a>
               </div>
             )}
@@ -323,7 +326,7 @@ export function SubmitJobClient() {
       {/* PROCESS + TERMS */}
       <PkSection tone="dark" kicker="How it works" title="From posting to start date," accent="in four steps.">
         <PkSteps steps={STEPS} />
-        <PkTerms items={TERMS} link={{ label: "Fees & terms", href: "/fees" }} />
+        <PkTerms items={TERMS} link={{ label: "Fees and fee agreement", href: "/fees" }} />
       </PkSection>
 
       {/* FAQ + CALL */}
@@ -335,17 +338,17 @@ export function SubmitJobClient() {
               Questions
             </span>
             <h2 className="pk-h2">
-              Before you <em>send it.</em>
+              Before you <em>submit.</em>
             </h2>
             <p className="pk-sec-lead">
               No posting written yet? Start from a <Link href="/hiring-kit/estate-planning-attorney">hiring kit</Link> or talk
-              it through with Justin.
+              it through with Justin, our owner. Happy to chat anytime.
             </p>
           </div>
           <PkFaq items={FAQ} />
         </div>
         <div className="sj-call">
-          <PkCallCard title="Rather talk the seat" accentWords="through first?" />
+          <PkCallCard title="Rather talk your open position" accentWords="through first?" />
         </div>
       </PkSection>
     </div>

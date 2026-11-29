@@ -29,7 +29,7 @@ export function CopyQuestions({ questions }: { questions: string[] }) {
   );
 }
 
-/* Email me the one-page terms. */
+/* Email me how our fee works. */
 export function TermsEmail() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -41,8 +41,8 @@ export function TermsEmail() {
         </span>
         <h3>On its way.</h3>
         <p>
-          The one-page terms are going to <b>{email}</b>. Nothing to sign. Justin replies within a business hour in case you
-          want to talk the seat through.
+          How our fee works is going to <b>{email}</b>. Nothing to sign. Justin, the owner, is happy to talk your
+          open position through.
         </p>
       </div>
     );
@@ -55,7 +55,7 @@ export function TermsEmail() {
       }}
     >
       <span className="pk-form-k">In writing</span>
-      <h2 className="pk-form-h">Email me the one-page terms</h2>
+      <h2 className="pk-form-h">Email me how our fee works</h2>
       <ul className="fe-bullets">
         <li>
           <PkCheck /> Fee, guarantee and payment terms on one page
@@ -72,9 +72,9 @@ export function TermsEmail() {
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourfirm.com" autoComplete="email" />
       </label>
       <button type="submit" className="pk-btn is-primary fe-send">
-        Send me the terms <PkArrow />
+        Request the fee agreement <PkArrow />
       </button>
-      <p className="pk-form-fine">One email with the terms. You are not added to a list.</p>
+      <p className="pk-form-fine">One email with the fee agreement. You are not added to a list.</p>
     </form>
   );
 }

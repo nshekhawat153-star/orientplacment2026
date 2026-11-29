@@ -11,9 +11,9 @@ import { Stars, GMark } from "@/components/icons";
 import { reviews } from "@/data";
 
 export const metadata: Metadata = {
-  title: "Hire Qualified Attorneys for Your Law Firm | Orion Placement",
+  title: "Hire an Attorney: Law Firm Recruiter | Orion Placement",
   description:
-    "Screened attorney candidates sent straight to your law firm. Pay only if you hire. Sign one simple agreement with zero upfront cost and a 90-day replacement guarantee.",
+    "Want to hire an attorney? Our attorney recruiters send redacted resumes for your open position. No upfront fees, and you only pay if you hire.",
   alternates: {
     canonical: "https://www.orionplacement.com/hire-attorneys",
   },
@@ -887,7 +887,7 @@ export default function HireAttorneysLandingPage() {
         }
       `}</style>
 
-      {/* 1. LUXURY SPLIT DARK HERO WITH VIDEO BACKGROUND & LEAD CAPTURE FORM */}
+      {/* 1. SPLIT DARK HERO WITH VIDEO BACKGROUND & LEAD CAPTURE FORM */}
       <section
         className="ha-hero-sec"
         style={{
@@ -970,8 +970,8 @@ export default function HireAttorneysLandingPage() {
                   textShadow: "0 1px 8px rgba(0, 0, 0, 0.4)",
                 }}
               >
-                Matched to your practice and delivered in <b className="ha-hl">48–72 hours</b>.{" "}
-                <b className="ha-hl">Pay nothing until you hire</b>: no retainer, no exclusivity, and a{" "}
+                Looking to hire an attorney? We&apos;re a law firm recruiter for direct hire (permanent placement) of associate attorneys, of counsel, partners and in-house counsel, matched to your practice, and <b className="ha-hl">we reply quickly</b>.{" "}
+                <b className="ha-hl">Contingency basis, no upfront fees</b>: you only pay if you hire, we&apos;re non-exclusive, and there&apos;s a{" "}
                 <b className="ha-hl">90-day replacement guarantee</b>.
               </p>
 
@@ -1025,7 +1025,7 @@ export default function HireAttorneysLandingPage() {
                     marginTop: "1rem"
                   }}
                 >
-                  <span>Submit Brief &amp; Receive Candidates</span>
+                  <span>Submit an Open Position</span>
                 </a>
               </div>
             </div>
@@ -1041,7 +1041,7 @@ export default function HireAttorneysLandingPage() {
         <TermsTicker />
       </section>
 
-      {/* 3. CLIENT RESULTS / FIRMS WE'VE HELPED HIRE (LIGHT LUXURY EDITORIAL SOCIAL PROOF) */}
+      {/* 3. CLIENT RESULTS / FIRMS WE'VE HELPED HIRE (SOCIAL PROOF) */}
       <section
         className="ha-reviews-sec"
         style={{
@@ -1082,10 +1082,10 @@ export default function HireAttorneysLandingPage() {
                 maxWidth: 680,
               }}
             >
-              Direct feedback from managing partners and firm administrators who rely on Orion for lateral attorney placements.
+              Kind words from managing partners and firm administrators who hire lateral attorneys with Orion.
             </p>
 
-            {/* Google Verified Trust Pill (Light Executive Edition) */}
+            {/* Google Verified Trust Pill (Light Edition) */}
             <div
               className="ha-google-reviews-pill"
               style={{
@@ -1116,7 +1116,7 @@ export default function HireAttorneysLandingPage() {
         </div>
       </section>
 
-      {/* 4. THE CONTINGENCY PROTOCOL (EXECUTIVE LUXURY DARK MIDNIGHT ARCHITECTURE) */}
+      {/* 4. THE CONTINGENCY BASIS (DARK SECTION) */}
       <section
         className="ha-protocol-sec"
         style={{
@@ -1161,11 +1161,11 @@ export default function HireAttorneysLandingPage() {
                 textShadow: "0 1px 8px rgba(0, 0, 0, 0.4)",
               }}
             >
-              We deliver screened, bar-admitted attorney dossiers directly to your inbox. You interview the candidates you choose — a fee is payable only when your chosen candidate starts.
+              Submit your open position and we send a redacted resume to your inbox. Sign the fee agreement Justin sends, and we release details with the candidate&apos;s approval. Then you interview. You only pay if you hire our candidate and they start working for you.
             </p>
           </div>
 
-          {/* 3 Elevated Executive Protocol Cards */}
+          {/* 3 Protocol Cards */}
           <div className="ha-steps-grid">
             {/* Step 1 */}
             <div
@@ -1196,12 +1196,12 @@ export default function HireAttorneysLandingPage() {
                     $0
                   </div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "#93C5FD", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700, marginTop: 6 }}>
-                    Due upfront or to initiate search
+                    Upfront fees
                   </div>
                 </div>
 
                 <p style={{ fontSize: 14.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
-                  Nothing to pay to launch your search. We review your open seat, align on practice requirements, and begin sourcing immediately under a simple non-exclusive agreement.
+                  Nothing to pay to get started. We learn about your open position, then start looking. We&apos;re non-exclusive, with no lock-in.
                 </p>
               </div>
             </div>
@@ -1235,12 +1235,12 @@ export default function HireAttorneysLandingPage() {
                     3–5
                   </div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "#93C5FD", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700, marginTop: 6 }}>
-                    Screened finalists delivered per seat
+                    Candidates sent per open role
                   </div>
                 </div>
 
                 <p style={{ fontSize: 14.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
-                  We pre-screen lateral attorneys for your exact practice mix, local state bar status, courtroom or deal experience, billable hour expectations, and compensation band.
+                  Our team talks with lateral attorneys about your practice mix, state bar status, courtroom or deal experience, billable hour expectations and pay band. Then Jon sends you redacted resumes.
                 </p>
               </div>
             </div>
@@ -1274,12 +1274,12 @@ export default function HireAttorneysLandingPage() {
                     90 Days
                   </div>
                   <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "#93C5FD", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700, marginTop: 6 }}>
-                    100% replacement warranty in contract
+                    Replacement guarantee in your fee agreement
                   </div>
                 </div>
 
                 <p style={{ fontSize: 14.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
-                  Our contingency fee is due Net 15 only after your candidate starts. If they leave or don&apos;t work out within 90 days, we conduct a replacement search at $0 extra charge.
+                  We invoice on your candidate&apos;s first day, due in 15 days. If they leave or it doesn&apos;t work out within 90 days, we search again for a replacement at no extra charge.
                 </p>
               </div>
             </div>
@@ -1308,10 +1308,10 @@ export default function HireAttorneysLandingPage() {
                 READY TO REVIEW CANDIDATES?
               </div>
               <h3 style={{ fontFamily: "var(--display)", fontSize: 24, fontWeight: 500, margin: "0 0 6px", color: "#FFFFFF" }}>
-                Receive screened attorney dossiers for your seat.
+                Get redacted resumes for your open position.
               </h3>
               <p style={{ color: "#DBEAFE", fontSize: 14, margin: 0 }}>
-                Zero upfront cost · 100% contingency · 90-day replacement warranty
+                Contingency basis · No upfront fees · 90-day replacement guarantee
               </p>
             </div>
 
@@ -1332,7 +1332,7 @@ export default function HireAttorneysLandingPage() {
                   boxShadow: "0 6px 18px rgba(8, 20, 42, 0.30)",
                 }}
               >
-                <span>Request Candidate Dossiers</span>
+                <span>Request Candidates</span>
                 <span className="hidden-mobile" aria-hidden="true">↑</span>
               </a>
             </div>
@@ -1350,12 +1350,12 @@ export default function HireAttorneysLandingPage() {
             </h2>
 
             <p style={{ fontSize: 14, color: "#64748B", margin: "0 0 4px", fontStyle: "italic" }}>
-              Co-Founder &amp; Managing Partner, Orion Placement
+              Co-Founder &amp; Owner, Orion Placement
             </p>
           </div>
 
           <div className="ha-recruiter-split">
-            {/* Left Column: Executive Portrait Card */}
+            {/* Left Column: Portrait Card */}
             <div className="ha-founder-left" style={{ textAlign: "center" }}>
               <div className="ha-founder-photo">
               <div
@@ -1382,14 +1382,14 @@ export default function HireAttorneysLandingPage() {
                 </div>
                 <div className="ha-founder-meta">
                   <b style={{ display: "block", fontSize: 20, color: "#08142A", fontWeight: 600, fontFamily: "var(--display)" }}>Justin Sofman</b>
-                  <span style={{ fontSize: 13, color: "#64748B", display: "block", marginTop: 2 }}>Co-Founder &amp; Managing Partner</span>
+                  <span style={{ fontSize: 13, color: "#64748B", display: "block", marginTop: 2 }}>Co-Founder &amp; Owner</span>
                 </div>
               </div>
               </div>
 
               {/* Desktop-only quote, sits under the photo (mobile keeps it in the right column) */}
               <div className="ha-founder-quote ha-founder-quote-left" style={{fontSize:"16px !important"}}>
-                &ldquo;I only get paid when you find the right attorney, so I&apos;m 100% invested in sending people actually worth your time.&rdquo;
+                &ldquo;I only get paid when you find the right attorney, so I&apos;m fully invested in sending you people actually worth your time.&rdquo;
               </div>
             </div>
 
@@ -1402,19 +1402,19 @@ export default function HireAttorneysLandingPage() {
                 </h2>
 
                 <p style={{ fontSize: 15, color: "#64748B", margin: "0 0 20px", fontStyle: "italic" }}>
-                  Co-Founder &amp; Managing Partner, Orion Placement
+                  Co-Founder &amp; Owner, Orion Placement
                 </p>
               </div>
 
               <div className="ha-founder-copy" style={{ display: "grid", gap: 14, fontSize: 15, color: "#475569", lineHeight: 1.6, marginBottom: 24 }}>
                 <p style={{ margin: 0 }}>
-                  I co-founded Orion Placement alongside Jon Missirlian to solve the biggest frustration law firms face: paying huge upfront retainers for resume spammers who have never even spoken to the attorney they&apos;re submitting.
+                  I co-founded Orion Placement alongside Jon Missirlian to solve a big frustration for law firms: paying big upfront fees to recruiters who&apos;ve never even spoken to the attorney they&apos;re submitting.
                 </p>
                 <p style={{ margin: 0 }}>
                   With <b>11 years</b> of recruiting industry experience and Jon&apos;s <b>20 years</b> of talent acquisition expertise, we facilitate over <b>30 hires per month</b> for law firms across Texas and nationwide, backed by an active pool of <b>100,000+ legal professionals</b>.
                 </p>
                 <p style={{ margin: 0 }}>
-                  Before Orion, I spent several years consulting enterprise clients at the world&apos;s largest tech recruiting firm. I bring that same structured process to every new seat, and I hold one value above the rest: doing what we say we&apos;re going to do.
+                  Before Orion, I spent several years consulting enterprise clients at the world&apos;s largest tech recruiting firm. I bring that same clear process to every open role, and I hold one value above the rest: doing what we say we&apos;re going to do.
                 </p>
               </div>
 
@@ -1447,7 +1447,7 @@ export default function HireAttorneysLandingPage() {
               </div>
 
               <div className="ha-founder-quote ha-founder-quote-right" style={{ background: "#FFFFFF", borderLeft: "3px solid #1D4ED8", padding: "14px 18px", borderRadius: "0 8px 8px 0", fontSize: 14.5, fontStyle: "italic", color: "#08142A", marginBottom: 24 }}>
-                &ldquo;I only get paid when you find the right attorney, so I&apos;m 100% invested in sending people actually worth your time.&rdquo;
+                &ldquo;I only get paid when you find the right attorney, so I&apos;m fully invested in sending you people actually worth your time.&rdquo;
               </div>
 
               <div className="ha-founder-btn-group" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "center" }}>
@@ -1504,8 +1504,8 @@ export default function HireAttorneysLandingPage() {
           </h2>
 
           <p className="ha-bottom-sub" style={{ color: "#475569", fontSize: 17, lineHeight: 1.6, marginBottom: 28, maxWidth: 640, margin: "0 auto 28px" }}>
-            Sign one simple agreement. Pre-screened attorney dossiers delivered straight to your inbox within 48–72 hours.
-            Zero upfront cost — you <b style={{ color: "#1D4ED8", fontWeight: 600 }}>only pay if you hire</b>.
+            Submit your open position and we&apos;ll send redacted resumes straight to your inbox. Justin, the owner, sends a fee agreement before we release any candidate&apos;s details.
+            No upfront fees, and you <b style={{ color: "#1D4ED8", fontWeight: 600 }}>only pay if you hire</b>.
           </p>
 
           {/* Quick trust checklist */}
@@ -1522,13 +1522,13 @@ export default function HireAttorneysLandingPage() {
             }}
           >
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> Zero Upfront Retainer
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> No Upfront Fees
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> 90-Day Replacement Warranty
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> 90-Day Replacement Guarantee
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> 48–72h Turnaround
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> We Reply Quickly
             </span>
           </div>
 
@@ -1551,7 +1551,7 @@ export default function HireAttorneysLandingPage() {
                 boxShadow: "0 8px 24px rgba(29, 78, 216, 0.32)",
               }}
             >
-              <span>Submit Brief &amp; Receive Candidate Dossiers</span>
+              <span>Submit an Open Position &amp; Get Redacted Resumes</span>
               <span className="hidden-mobile" aria-hidden="true">↑</span>
             </a>
           </div>

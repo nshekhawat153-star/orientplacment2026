@@ -80,11 +80,11 @@ export function HomeStickyBar() {
         }
       `}</style>
       <Link className="hsb-primary" href="/find-candidates" tabIndex={show ? 0 : -1}>
-        <span>See candidates</span>
+        <span>Request candidates</span>
         <span aria-hidden="true">→</span>
       </Link>
       <Link className="hsb-secondary" href="/submit-job" tabIndex={show ? 0 : -1}>
-        <span>Post your job</span>
+        <span>Submit a position</span>
       </Link>
     </div>
   );

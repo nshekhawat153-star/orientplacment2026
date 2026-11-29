@@ -6,9 +6,9 @@ import { HomeReviews } from "@/components/HomeReviews";
 import { PkHero, PkSection, PkSteps, PkTerms, PkFaq, PkCards, PkCallCard, PkStats, PkArrow } from "@/components/PageKit";
 
 export const metadata: Metadata = {
-  title: "Hire attorneys and paralegals for your firm | Orion",
+  title: "Attorney Recruiter for Law Firms | Orion Placement",
   description:
-    "For small and mid-size law firms: see screened, anonymised candidates first, check pay against the market, and pay a fee only if you hire.",
+    "Law firm recruiter for attorneys and paralegals. Submit an open position, see redacted resumes first, and pay only if you hire. No upfront fees.",
   alternates: {
     canonical: "https://www.orionplacement.com/employers/",
   },
@@ -17,35 +17,35 @@ export const metadata: Metadata = {
 const WAYS = [
   {
     meta: "2 minutes",
-    title: "Find candidates now",
-    text: "Describe the seat in one sentence and see screened, available profiles with their pay.",
+    title: "Request candidates now",
+    text: "Describe your open role in one sentence and see matching candidates with their pay.",
     href: "/find-candidates",
   },
   {
     meta: "Free to post",
-    title: "Submit a job",
-    text: "Paste your posting. Justin checks the pay against the market and sends matched profiles.",
+    title: "Submit an open position",
+    text: "Paste your posting. We check the pay against the market and send matching candidates as redacted resumes.",
     href: "/submit-job",
   },
   {
     meta: "15 minutes",
     title: "Talk to Justin",
-    text: "Talk the seat through with the founder who runs it: who’s realistic, at what pay, and how fast.",
+    text: "Talk your open role through with Justin, the owner: who is realistic, and at what pay.",
     href: trust.calendly,
   },
 ];
 
 const STEPS = [
-  { t: "Tell us the seat", d: "Role, market, years, pay and must-haves. Two minutes online or fifteen with Justin.", tag: "Day 0" },
-  { t: "See the shortlist", d: "Screened candidates with pay, bar standing and notice period. You pick who to interview.", tag: "Days 1–5" },
-  { t: "Hire, then pay", d: "One contingency fee, invoiced on the start date and due in 15 days. 90-day replacement.", tag: "Start date" },
+  { t: "Submit your open position", d: "Role, market, years, pay and must-haves. Two minutes online, or a 15-minute chat with Justin.", tag: "First step" },
+  { t: "Review redacted resumes", d: "Jon sends candidate submissions with pay, bar standing and notice period. Once the fee agreement is signed, we release details with the candidate’s approval.", tag: "Soon after" },
+  { t: "Hire, then pay", d: "One contingency fee, invoiced on the first day of employment and due in 15 days. 90-day replacement guarantee.", tag: "Start date" },
 ];
 
 const TERMS = [
-  { k: "$0", v: "Upfront or retainer" },
-  { k: "Non-exclusive", v: "Keep your other recruiters" },
+  { k: "$0", v: "Upfront fees" },
+  { k: "Non-exclusive", v: "Post your role anywhere" },
   { k: "90 days", v: "Free replacement" },
-  { k: "Net 15", v: "Invoiced on start date" },
+  { k: "Net 15", v: "Invoiced on first day" },
 ];
 
 const TOOLS = [
@@ -58,26 +58,27 @@ const TOOLS = [
 const FAQ = [
   {
     q: "Do we pay anything before we hire?",
-    a: "No. There is no retainer and no fee to see profiles. The contingency fee is due only if you hire someone Orion introduced, invoiced on their first day and payable within 15 days.",
+    a: "No. We work on a contingency basis with no upfront fees, and it is free to see redacted resumes. You only pay if you hire our candidate and they start working for you. We invoice on their first day of employment, due in 15 days.",
   },
   {
-    q: "Can we keep posting the job and using other recruiters?",
-    a: "Yes. Orion is non-exclusive. Keep your posting live and work with anyone else. You owe a fee only for a candidate Orion introduced.",
+    q: "Is the fee agreement exclusive?",
+    a: "No. Our fee agreement is non-exclusive, so you can keep your own posting live. You owe a fee only for a candidate we introduced who starts working for you.",
   },
   {
     q: "Where do your candidates come from?",
-    a: "Attorneys and paralegals who have spoken with Jon in recent weeks and agreed to be shown anonymously. For a new seat, Orion also reaches into its wider boutique network.",
+    a: "Attorneys and paralegals who have spoken with our team in recent weeks and agreed to be shown confidentially. For a new open role, we also reach out to our wider network.",
   },
   {
     q: "What if the hire leaves in the first months?",
-    a: "If they leave or are let go within 90 days of starting, Orion searches again and sends replacements at no extra fee.",
+    a: "If they leave or are let go within 90 days of starting, we search again and send replacements at no extra fee under our 90-day replacement guarantee.",
   },
   {
-    q: "Do you fill paralegal and legal assistant seats too?",
+    q: "Do you fill paralegal and legal assistant roles too?",
     a: (
       <>
-        Yes. Orion places attorneys, paralegals and legal assistants for small and mid-size firms across the US. For other
-        legal staff, <a href={trust.calendly}>ask Justin</a>.
+        Yes. We are an attorney recruiter and law firm recruiter for direct hire (permanent placement). We place
+        associate attorneys, of counsel, partners, in-house counsel, paralegals, legal assistants and legal secretaries
+        for small and mid-size firms across the US. For other legal staff, <a href={trust.calendly}>ask Justin</a>.
       </>
     ),
   },
@@ -98,12 +99,12 @@ export default function EmployersPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <PkHero
-        eyebrow="For law firms · Fee only if you hire"
+        eyebrow="For law firms · No upfront fees"
         title="Hire attorneys and paralegals,"
-        accent="pay only when you hire."
-        lead="Screened lateral attorneys and legal staff, sent straight to your inbox. No upfront fee, non-exclusive, and a 90-day replacement. You pay 15 days after your hire starts."
-        primary={{ label: "Find candidates for my seat", href: "/find-candidates" }}
-        secondary={{ label: "Book 15 min with Justin", href: trust.calendly }}
+        accent="pay only if you hire."
+        lead="We are a legal recruiter for small and mid-size law firms. We work on a contingency basis with no upfront fees, non-exclusive, and a 90-day replacement guarantee. You only pay if you hire our candidate and they start working for you."
+        primary={{ label: "Submit an open position", href: "/find-candidates" }}
+        secondary={{ label: "Book a call with Justin", href: trust.calendly }}
       >
         <PkStats
           items={[
@@ -123,12 +124,12 @@ export default function EmployersPage() {
         tone="dark"
         id="how-it-works"
         kicker="How it works"
-        title="From open seat to shortlist"
-        accent="in days."
-        lead="Describe the seat once. Orion sends screened candidates who match. You only pay when your hire starts."
+        title="From open position to"
+        accent="candidates."
+        lead="Share your open role once. We send a redacted resume for each candidate who fits. You only pay if you hire our candidate and they start working for you."
       >
         <PkSteps steps={STEPS} />
-        <PkTerms items={TERMS} link={{ label: "Fees & terms", href: "/fees" }} />
+        <PkTerms items={TERMS} link={{ label: "How our fee works", href: "/fees" }} />
       </PkSection>
 
       <PkSection
@@ -155,7 +156,7 @@ export default function EmployersPage() {
               What firms <em>ask first.</em>
             </h2>
             <p className="pk-sec-lead">
-              Simple terms and a 90-day replacement. <Link href="/fees">See the full fee schedule</Link>.
+              A clear fee and a 90-day replacement guarantee. <Link href="/fees">Read how our fee works</Link>.
             </p>
             <p className="pk-sec-lead emp-cand-note">
               Looking for a role yourself?{" "}
@@ -169,9 +170,9 @@ export default function EmployersPage() {
         <div style={{ marginTop: 64 }}>
           <PkCallCard
             title="See candidates for"
-            accentWords="your open seat."
-            text="Fifteen minutes with Justin, or go straight to screened profiles."
-            secondary={{ label: "Find candidates", href: "/find-candidates" }}
+            accentWords="your open position."
+            text="Fifteen minutes with Justin, or go straight to the request form."
+            secondary={{ label: "Request candidates", href: "/find-candidates" }}
           />
         </div>
       </PkSection>
@@ -179,7 +180,7 @@ export default function EmployersPage() {
       {/* Mobile sticky bar (kept) */}
       <div className="mbar">
         <Link className="btn btn-primary" href="/find-candidates">
-          Find candidates
+          Request candidates
         </Link>
       </div>
     </>

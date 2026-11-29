@@ -24,13 +24,13 @@
 | **01** | `/` | `src/app/page.tsx` | Static | All (Homepage) | ✅ **Redesigned & Live** |
 | **02** | `/employers` | `src/app/employers/page.tsx` | Static | Law Firm Partners & Hiring Chairs | ✅ **Redesigned & Live** |
 | **03** | `/hire-attorneys` | `src/app/hire-attorneys/page.tsx` | Static | Law Firm Decision Makers | ✅ **Redesigned & Live** |
-| **04** | `/submit-job` | `src/app/submit-job/page.tsx` | Static | Law Firms (Direct Mandate Intake) | ✅ **Redesigned & Live** |
+| **04** | `/submit-job` | `src/app/submit-job/page.tsx` | Static | Law Firms (Open Role Intake) | ✅ **Redesigned & Live** |
 | **05** | `/find-candidates` | `src/app/find-candidates/page.tsx` | Static | Law Firms (Talent Discovery) | ✅ **Redesigned & Live** |
 | **06** | `/fees` | `src/app/fees/page.tsx` | Static | Law Firms (Fee Schedule & Guarantee) | ✅ **Redesigned & Live** |
 | **07** | `/candidates` | `src/app/candidates/page.tsx` | Static | Attorneys & Paralegals | ✅ **Redesigned & Live** |
 | **08** | `/jobs` | `src/app/jobs/page.tsx` | Static | Active Job Seekers | ✅ **Redesigned & Live** |
 | **09** | `/upload-resume` | `src/app/upload-resume/page.tsx` | Static | Candidates (Confidential Upload) | ✅ **Redesigned & Live** |
-| **10** | `/candidate/[slug]` | `src/app/candidate/[slug]/page.tsx` | Dynamic | Law Firms & Candidates (Profile Dossier) | ✅ **Redesigned & Live** |
+| **10** | `/candidate/[slug]` | `src/app/candidate/[slug]/page.tsx` | Dynamic | Law Firms & Candidates (Redacted Resume) | ✅ **Redesigned & Live** |
 | **11** | `/jobs/[role]/[city]` | `src/app/jobs/[role]/[city]/page.tsx` | Dynamic | Targeted Practice Area Job Seekers | ✅ **Redesigned & Live** |
 | **12** | `/salary-check` | `src/app/salary-check/page.tsx` | Static | Market Compensation Check Tool | ✅ **Redesigned & Live** |
 | **13** | `/salaries/[role]/[city]` | `src/app/salaries/[role]/[city]/page.tsx` | Dynamic | Compensation Benchmarks by Role & City | ✅ **Redesigned & Live** |
@@ -48,11 +48,11 @@
 ## 📂 Detailed Categorization & Breakdown
 
 ### Category 1: Law Firm / Employer Funnel (Clients)
-Pages specifically engineered to convert law firm partners, managing partners, and hiring committees into submitting job mandates or requesting candidate interviews.
+Pages specifically engineered to convert law firm partners, managing partners, and hiring committees into submitting open roles or requesting candidate interviews.
 
 1. **`/employers`** — `src/app/employers/page.tsx`
    - **Headline:** *Hire attorneys and paralegals for your firm*
-   - **Description:** Comprehensive overview of Orion's 23% contingency model, 90-day replacement warranty, candidate vetting standards, and direct access to founder Justin.
+   - **Description:** Comprehensive overview of Orion's contingency basis (no upfront fees), 90-day replacement guarantee, candidate vetting standards, and direct access to founder Justin.
    - **Components Used:** `Header`, `Breadcrumb`, `TermsTiles`, `ProcessSteps`, `ResourceCards`, `ReviewCard`, `ResumeSheet`, `CtaBand`, `Footer`.
 
 2. **`/hire-attorneys`** — `src/app/hire-attorneys/page.tsx`
@@ -61,17 +61,17 @@ Pages specifically engineered to convert law firm partners, managing partners, a
 
 3. **`/submit-job`** — `src/app/submit-job/page.tsx`
    - **Headline:** *Paste your job posting, see who fits*
-   - **Description:** Frictionless direct intake page where firm administrators can paste an existing job description or mandate details without upfront commitment.
+   - **Description:** Frictionless direct intake page where firm administrators can paste an existing job description or open role details without upfront commitment.
    - **Components Used:** `GateForm`, `CandidateCard`, `SalaryBand`, `Rating`, `Breadcrumb`.
 
 4. **`/find-candidates`** — `src/app/find-candidates/page.tsx`
-   - **Headline:** *Find candidates for your open seat*
-   - **Description:** Interactive searchable candidate gallery where employers can filter screened candidates by practice area, years of experience, and notice period, opening full dossiers.
+   - **Headline:** *Find candidates for your open role*
+   - **Description:** Interactive searchable candidate gallery where employers can filter screened candidates by practice area, years of experience, and notice period, opening full redacted resumes.
    - **Components Used:** `CandidateCard`, `CandidateDetailPane`, `GateForm`, `TermsTiles`, `CtaBand`, `Rating`.
 
 5. **`/fees`** — `src/app/fees/page.tsx`
    - **Headline:** *One fee, only if you hire*
-   - **Description:** Full transparency fee schedule explaining the 23% contingency fee (due 15 days after first day), non-exclusive agreement, and 90-day free replacement policy.
+   - **Description:** Full transparency fee schedule explaining the contingency basis with no upfront fees (invoiced on the first day of employment, due in 15 days), the non-exclusive fee agreement, and the 90-day replacement guarantee. No fee percentage is published on the site.
    - **Components Used:** `GateForm`, `TermsTiles`, `Rating`, `Breadcrumb`, `CtaBand`.
 
 ---
@@ -81,7 +81,7 @@ Pages dedicated to lateral attorneys, senior associates, paralegals, and legal a
 
 1. **`/candidates`** — `src/app/candidates/page.tsx`
    - **Headline:** *Confidential legal jobs with the pay shown*
-   - **Description:** Core candidate value proposition: 100% free representation, salary & bonus disclosed before interview, absolute anonymity (no firm sees candidate name without prior consent).
+   - **Description:** Core candidate value proposition: 100% free representation, salary & bonus disclosed before interview, full confidentiality (no firm sees the candidate name without the candidate's approval).
    - **Components Used:** `Header`, `ProcessSteps`, `GateForm`, `ResumeSheet`, `ReviewCard`, `CtaBand`, `Footer`.
 
 2. **`/jobs`** — `src/app/jobs/page.tsx`
@@ -94,7 +94,7 @@ Pages dedicated to lateral attorneys, senior associates, paralegals, and legal a
    - **Components Used:** `GateForm`, `JobCard`, `ResumeSheet`, `ReviewCard`, `Breadcrumb`.
 
 4. **`/candidate/[slug]`** — `src/app/candidate/[slug]/page.tsx` (e.g. `/candidate/ep-tx-0412`)
-   - **Headline:** *Confidential Candidate Profile Dossier*
+   - **Headline:** *Confidential Redacted Resume*
    - **Description:** Dynamic redacted profile highlighting bar standing, lateral experience, practice distribution, and recruiter vetting notes, with a CTA for firms to request an introduction.
    - **Components Used:** `CandidateCard`, `ResumeSheet`, `SenderCard`, `GateForm`, `SalaryBand`, `TermsTiles`.
 

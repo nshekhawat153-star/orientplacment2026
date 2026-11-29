@@ -87,7 +87,7 @@ export function CandidateCard({
           <i />
         </div>
         <p className="lock-note">
-          Experience, pay and practice mix come with the full profiles.
+          Experience, pay and practice mix come with the redacted resumes.
         </p>
       </article>
     );
@@ -118,7 +118,7 @@ export function CandidateCard({
           data-profile={c.id}
           onClick={handleRequest}
         >
-          <span>Request profile</span>
+          <span>Request redacted resume</span>
           <BtnArrow />
         </button>
       </div>
@@ -420,7 +420,7 @@ export function CandidateCard({
             </svg>
             100% Confidential
           </span>
-          <span style={{ color: "#1D4ED8", fontWeight: 600 }}>Screened by Justin · View Dossier →</span>
+          <span style={{ color: "#1D4ED8", fontWeight: 600 }}>Screened by our team · View redacted resume →</span>
         </div>
       </article>
     );

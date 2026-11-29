@@ -330,7 +330,7 @@ export function HeroLeadForm({
               marginBottom: 12,
             }}
           >
-            BRIEF REGISTERED · RADAR ACTIVE
+            GOT IT · WE&apos;RE ON IT
           </span>
 
           <h3
@@ -354,7 +354,7 @@ export function HeroLeadForm({
               margin: "0 0 20px",
             }}
           >
-            We are curating pre-screened Texas lateral attorney dossiers for <b>{firmName}</b> ({practiceArea} · {location}). Pre-screened candidate profiles will be sent directly to <b>{email}</b> within 48–72 hours.
+            We&apos;re looking for lateral attorney candidates for <b>{firmName}</b> ({practiceArea} · {location}). We&apos;ll send redacted resumes to <b>{email}</b> soon. Justin, the owner, will send a fee agreement before we release any candidate&apos;s details.
           </p>
 
           {/* Optional Direct Briefing with Justin (Post-submission upsell, not competing on page) */}
@@ -369,7 +369,7 @@ export function HeroLeadForm({
             }}
           >
             <div style={{ fontSize: 13, color: "#08142A", fontWeight: 600, marginBottom: 8 }}>
-              Want to align on candidate parameters directly?
+              Want to talk through your open role?
             </div>
             <a
               href="https://calendly.com/orionplacement/call-with-justin"
@@ -383,11 +383,11 @@ export function HeroLeadForm({
                 padding: "10px 16px",
               }}
             >
-              <span>Book Optional 15-Min Call with Justin</span>
+              <span>Book an Optional Call with Justin</span>
               <span aria-hidden="true">→</span>
             </a>
             <span style={{ display: "block", fontSize: 11.5, color: "#64748B", marginTop: 6 }}>
-              Central Time (CT) · Justin Sofman, Managing Partner
+              Central Time (CT) · Justin Sofman, Co-Founder &amp; Owner
             </span>
           </div>
 
@@ -424,7 +424,7 @@ export function HeroLeadForm({
               cursor: "pointer",
             }}
           >
-            Submit another attorney seat request
+            Submit another open position
           </button>
         </div>
       ) : (
@@ -443,13 +443,13 @@ export function HeroLeadForm({
                   letterSpacing: "-0.015em",
                 }}
               >
-                {step === 1 ? "Where should we send candidate profiles?" : "Who are you looking to hire?"}
+                {step === 1 ? "Where should we send redacted resumes?" : "Submit your open position"}
               </h3>
 
               <p style={{ fontSize: 12.5, color: "#64748B", margin: 0, lineHeight: 1.4 }}>
                 {step === 1
-                  ? "Screened attorneys matched to your brief, sent to your inbox."
-                  : "Tell us the seat and we'll match attorneys to your brief."}
+                  ? "Candidates matched to your open position, sent to your inbox."
+                  : "Tell us about your open position and we'll match attorneys to it."}
               </p>
             </div>
           )}
@@ -457,7 +457,7 @@ export function HeroLeadForm({
           {/* STEP PROGRESS INDICATOR */}
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "var(--mono)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#08142A", marginBottom: 7 }}>
-              <span>Step {step} of 2: {step === 1 ? "Contact Details" : "Candidate Brief"}</span>
+              <span>Step {step} of 2: {step === 1 ? "Contact Details" : "Your Open Position"}</span>
               <span style={{ color: "#1D4ED8" }}>{step === 1 ? "50%" : "100%"}</span>
             </div>
             <div style={{ width: "100%", height: 6, background: "#E2E8F0", borderRadius: 999, overflow: "hidden" }}>
@@ -654,7 +654,7 @@ export function HeroLeadForm({
                   ← Back
                 </button>
                 <button type="submit" disabled={isSubmitting} className="ha-form-submit-btn" style={{ flex: 1, width: "auto" }}>
-                  <span>{isSubmitting ? "Dispatching Brief…" : "Get Candidate Dossiers"}</span>
+                  <span>{isSubmitting ? "Sending…" : "Get Redacted Resumes"}</span>
                   <span aria-hidden="true" style={{ fontSize: 16 }}>→</span>
                 </button>
               </div>
@@ -678,7 +678,7 @@ export function HeroLeadForm({
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
-              <span>100% Confidential · Zero upfront retainer · Pay only if you hire</span>
+              <span>Confidential · No upfront fees · Pay only if you hire</span>
             </div>
             </div>
           </form>

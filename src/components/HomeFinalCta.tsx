@@ -5,10 +5,10 @@ import { trust } from "@/data";
 
 /* ------------------------------------------------------------------
    Homepage closing section: one door for law firms, one for candidates.
-   Replaces the two separate water-video bands ("Post your open seat today,
+   Replaces the two separate water-video bands ("Post your open role today,
    free." and "Confidential roles with the pay shown.").
    Background matches the hero. Facts follow the client questionnaire:
-   no upfront fee, non-exclusive, first candidate usually within a week,
+   no upfront fee, non-exclusive, we reply quickly,
    90-day replacement, direct hire only; always free for candidates.
    ------------------------------------------------------------------ */
 
@@ -34,7 +34,7 @@ export function HomeFinalCta() {
             Get started
           </p>
           <h2 id="hfc-h" className="hfc-h2">
-            Hiring, or ready for a move? <em>Start free today.</em>
+            Hiring, or ready for a move? <em>We&rsquo;d be glad to help.</em>
           </h2>
         </header>
 
@@ -42,16 +42,16 @@ export function HomeFinalCta() {
           {/* Law firms */}
           <article className="hfc-door is-firm">
             <p className="hfc-k">For law firms</p>
-            <h3 className="hfc-title">Post your open seat, free.</h3>
+            <h3 className="hfc-title">Submit your open position.</h3>
             <p className="hfc-copy">
-              Describe the seat in two minutes. Nothing to pay unless you hire someone we introduced.
+              Tell us about the open position. You only pay if you hire our candidate and they start.
             </p>
             <ul className="hfc-facts">
               <li>
-                <Check /> No retainer, no exclusivity
+                <Check /> No upfront fees, non-exclusive
               </li>
               <li>
-                <Check /> First candidates usually within a week
+                <Check /> We reply quickly
               </li>
               <li>
                 <Check /> 90-day replacement guarantee
@@ -59,14 +59,14 @@ export function HomeFinalCta() {
             </ul>
             <div className="hfc-actions">
               <Link href="/submit-job" className="hfc-btn is-primary">
-                Submit a job, free <ArrowIcon />
+                Submit an open position <ArrowIcon />
               </Link>
               <Link href="/find-candidates" className="hfc-btn is-ghost">
-                See candidates
+                Request candidates
               </Link>
             </div>
             <a className="hfc-aside" href={trust.calendly} target="_blank" rel="noopener noreferrer">
-              Prefer to talk first? Book 15 min with Justin <ArrowIcon />
+              Prefer to talk first? Book a call with Justin <ArrowIcon />
             </a>
           </article>
 
@@ -93,7 +93,7 @@ export function HomeFinalCta() {
                 See open jobs <ArrowIcon />
               </Link>
               <Link href="/upload-resume" className="hfc-btn is-ghost">
-                Send resume privately
+                Submit your resume
               </Link>
             </div>
             <p className="hfc-aside is-text">Free for candidates. Always.</p>

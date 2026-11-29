@@ -11,14 +11,14 @@ const STEPS = [
   {
     n: "01",
     t: "Request a profile",
-    d: "Pick the candidates you like. It’s free and the candidate stays anonymous until you ask.",
+    d: "Pick the candidates you like. It’s free and the candidate’s name stays private until the fee agreement is signed and they approve.",
     tag: "No fee to look",
   },
   {
     n: "02",
     t: "Get the full resume",
-    d: "Name, resume and Justin’s screening notes land in your inbox, usually within the hour.",
-    tag: "About 1 hour",
+    d: "Once the fee agreement is signed and the candidate approves, the name, resume and Justin’s screening notes land in your inbox soon after.",
+    tag: "After you ask",
   },
   {
     n: "03",
@@ -35,7 +35,7 @@ const STEPS = [
 ];
 
 const TERMS = [
-  { k: "$0", v: "Upfront or retainer" },
+  { k: "$0", v: "Upfront fees" },
   { k: "Non-exclusive", v: "Keep your other channels" },
   { k: "90 days", v: "Free replacement" },
   { k: "Net 15", v: "Invoiced on start date" },
@@ -44,6 +44,12 @@ const TERMS = [
 const Arrow = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 );
 
@@ -62,7 +68,7 @@ export function FcProcess() {
             <h2 id="fcp-h" className="fcp-h2">
               From profile to start date, <em>in four steps.</em>
             </h2>
-            <p className="fcp-lead">No retainer, no lock-in. You only pay when someone starts.</p>
+            <p className="fcp-lead">No upfront fees, no lock-in. You only pay when someone starts.</p>
           </div>
 
           <ol className="fcp-steps">
@@ -75,47 +81,47 @@ export function FcProcess() {
               </li>
             ))}
           </ol>
-
-          <div className="fcp-terms">
-            <ul>
-              {TERMS.map((t) => (
-                <li key={t.k}>
-                  <strong>{t.k}</strong>
-                  <span>{t.v}</span>
-                </li>
-              ))}
-            </ul>
-            <Link href="/fees" className="fcp-terms-link">
-              Fees &amp; terms <Arrow />
-            </Link>
-          </div>
         </div>
       </section>
 
       <section className="fcc" aria-labelledby="fcc-h">
         <div className="fcc-wrap">
-          <div className="fcc-card">
-            <div className="fcc-person">
-              <Image src={justin.photo} alt={justin.name} width={88} height={88} className="fcc-photo" />
-              <div>
-                <strong>{justin.name}</strong>
-                <span>{justin.title}</span>
-              </div>
-            </div>
-            <div className="fcc-copy">
+          <div className="fcz-panel">
+            <div className="fcz-copy">
+              <span className="fcz-eyebrow">
+                <i aria-hidden="true" />
+                Talk it through
+              </span>
               <h2 id="fcc-h">
-                Rather talk the seat <em>through first?</em>
+                Rather talk your open position <em>through first?</em>
               </h2>
-              <p>Fifteen minutes with Justin. He’ll tell you who’s realistic for the seat and the pay.</p>
+              <p>Fifteen minutes with Justin, the owner. He’ll tell you who’s realistic for the open position and the pay.</p>
+              <div className="fcz-actions">
+                <a href={trust.calendly} target="_blank" rel="noopener noreferrer" className="fcz-btn is-primary">
+                  Book a call with Justin <Arrow />
+                </a>
+                <Link href="/submit-job" className="fcz-btn is-ghost">
+                  Submit an open position
+                </Link>
+              </div>
+              <ul className="fcz-points">
+                <li>
+                  <CheckIcon /> No upfront fees
+                </li>
+                <li>
+                  <CheckIcon /> Non-exclusive fee agreement
+                </li>
+                <li>
+                  <CheckIcon /> 90-day replacement guarantee
+                </li>
+              </ul>
             </div>
-            <div className="fcc-actions">
-              <a href={trust.calendly} target="_blank" rel="noopener noreferrer" className="fcc-btn is-primary">
-                Book 15 min with Justin <Arrow />
-              </a>
-              <Link href="/submit-job" className="fcc-btn is-ghost">
-                Submit a job
-              </Link>
-            </div>
+            <aside className="fcz-person" aria-label="Your contact">
+              <Image src={justin.photo} alt={justin.name} width={104} height={104} className="fcz-photo" />
+              <strong>{justin.name}</strong>
+              <span className="fcz-role">{justin.title}</span>
+              <p>{justin.does}</p>
+            </aside>
           </div>
         </div>
       </section>

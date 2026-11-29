@@ -22,10 +22,10 @@ export interface ParsedSeat {
 
 export const TERMS_DATA = {
   fee: "On hire",
-  feeLong: "One contingency fee, only if you hire",
+  feeLong: "One fee, only if you hire",
   guarantee: "90 days",
   payment: "Net 15 days from start",
-  excl: "Zero",
+  excl: "Non-exclusive",
 };
 
 // Known sample details for candidate identities
@@ -318,6 +318,24 @@ export function matchEnrichedCandidates(seat: ParsedSeat): CandidateMatchResult[
       return { candidate: c, notes, warn };
     })
     .sort((a, b) => Number(a.warn) - Number(b.warn));
+}
+
+/**
+ * Find-candidates results: every filter that is set narrows the list; filters left on
+ * "any" are ignored, so no filters = everyone and one filter = just that filter.
+ * (matchEnrichedCandidates stays soft for the other pages that rank by fit.)
+ */
+export function filterEnrichedCandidates(seat: ParsedSeat): CandidateMatchResult[] {
+  return matchEnrichedCandidates(seat)
+    .filter(({ candidate: c }) => {
+      if (seat.years === "1-3" && c.years > 3) return false;
+      if (seat.years === "3-6" && (c.years < 3 || c.years > 6)) return false;
+      if (seat.years === "6+" && c.years < 6) return false;
+      if (seat.pay && c.pay[0] > seat.pay) return false;
+      if ((seat.mode === "on-site" || seat.mode === "hybrid") && !c.modes.includes(seat.mode)) return false;
+      return true;
+    })
+    .map((r) => ({ ...r, notes: [], warn: false }));
 }
 
 // Q&A simulated answer patterns

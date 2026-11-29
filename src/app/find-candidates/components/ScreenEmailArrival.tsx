@@ -36,7 +36,7 @@ export function ScreenEmailArrival({
             }}
           >
             <div>
-              From: <b style={{ color: "#08142A" }}>Justin Sofman</b> &lt;justin@orionplacement.com&gt;
+              From: <b style={{ color: "#08142A" }}>Jon Missirlian</b> &lt;jon@orionplacement.com&gt;
             </div>
             <div>9:12 AM CT</div>
           </div>
@@ -54,16 +54,16 @@ export function ScreenEmailArrival({
               margin: "0 0 16px",
             }}
           >
-            Estate planning associate, 5 yrs, for your Houston seat
+            Estate planning associate, 5 yrs, for your Houston open role
           </h3>
 
           <div style={{ fontSize: 15, color: "#334155", lineHeight: 1.6, marginBottom: 20 }}>
             <p style={{ margin: "0 0 12px" }}>Hi Dana,</p>
             <p style={{ margin: "0 0 12px" }}>
-              I saw your firm&apos;s open associate posting for Whitfield &amp; Lowe. One of our pre-screened lateral candidates fits it very closely: 5 years experience, active Texas bar, routinely runs independent trust administrations, and is open to an in-office seat in Houston.
+              I saw your firm&apos;s open associate posting at Whitfield &amp; Lowe. One of our pre-screened lateral candidates looks like a close fit: 5 years of experience, active Texas bar, runs independent trust administrations, and is open to an in-office role in Houston.
             </p>
             <p style={{ margin: "0 0 20px" }}>
-              I have prepared their complete redacted dossier here for you to review—no login or sign-up needed:
+              I&apos;ve put together their redacted resume for you to look over. No login or sign-up needed:
             </p>
 
             <button
@@ -85,20 +85,19 @@ export function ScreenEmailArrival({
                 gap: 8,
               }}
             >
-              <span>View the candidate dossier (EP-TX-0412)</span>
+              <span>View the redacted resume (EP-TX-0412)</span>
               <span>→</span>
             </button>
           </div>
 
           <div style={{ borderTop: "1px solid #F1F5F9", paddingTop: 14, fontSize: 13, color: "#64748B" }}>
-            Best regards,<br />
-            <b>Justin Sofman</b> · Founder, Orion Placement<br />
-            Direct: (713) 555-0192 · Houston, Texas
+            Happy to chat anytime.<br />
+            <b>Jon Missirlian</b> · Co-Founder, Orion Placement
           </div>
         </div>
 
         <p style={{ fontSize: 12.5, color: "#64748B", textAlign: "center", marginTop: 16 }}>
-          In production, this link contains a personalized secure token that identifies the firm and unlocks the full dossier in one click.
+          In production, this link contains a personal secure token that identifies the firm and opens the full resume in one click.
         </p>
       </div>
     </section>

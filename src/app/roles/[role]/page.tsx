@@ -41,11 +41,18 @@ function national(roleSlug: string) {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { role: slug } = await params;
   const role = findRole(slug);
-  if (!role) return {};
-  const { med } = national(role.slug);
+  if (!role) {
+    return { title: "Legal recruiter roles | Orion Placement" };
+  }
+  const lower = role.name.toLowerCase();
+  const article = /^[aeiou]/i.test(role.name) ? "an" : "a";
   return {
-    title: `${role.name}: Salary, Hiring and Jobs | Orion Placement`,
-    description: `${role.name} base salary by city and experience (national median $${med}k), how firms structure pay, and screened candidates open to a move.`,
+    title: `${role.name} recruiter | Pay & Hiring`,
+    description: [
+      `${role.name} recruiter: hire ${article} ${lower} with pay data, templates and pre-screened candidates. Contingency basis, no upfront fees.`,
+      `${role.name} recruiter: hire ${article} ${lower} with pay data and pre-screened candidates. Contingency basis, no upfront fees.`,
+      `${role.name} recruiter: hire ${article} ${lower} with pre-screened candidates. Contingency basis, no upfront fees.`,
+    ].find((d) => d.length <= 155) as string,
     alternates: { canonical: `https://www.orionplacement.com/roles/${role.slug}` },
   };
 }
@@ -61,7 +68,8 @@ export default async function RolePage({ params }: PageProps) {
     .map((c) => ({ c, b: findBand(c.slug, role.slug) }))
     .filter((m) => m.b) as Array<{ c: (typeof cities)[number]; b: NonNullable<ReturnType<typeof findBand>> }>;
   const candidates = matchEnrichedCandidates({ role: role.slug, city: "any", years: "any", mode: "any", pay: null }).slice(0, 3);
-  const openSeats = jobs.filter((j) => j.role === role.slug).length;
+  const openPositions = jobs.filter((j) => j.role === role.slug).length;
+  const hasPay = med > 0 && metros.length > 0;
   const plural = `${role.name.toLowerCase()}s`;
 
   return (
@@ -70,26 +78,34 @@ export default async function RolePage({ params }: PageProps) {
         eyebrow={`Role guide · ${role.name}`}
         title={role.name}
         accent="salary, hiring and jobs."
-        lead={`What ${plural} earn across ${metros.length} US markets, how firms structure their pay, and who is open to a move right now.`}
+        lead={
+          hasPay
+            ? `What ${plural} earn across ${metros.length} US markets, how firms structure their pay, and who is open to a move right now.`
+            : `How firms hire ${plural}, and who is open to a move right now.`
+        }
         side={
           <div className="rl-hero-card">
-            <span className="rl-k">National median base</span>
-            <p className="rl-median">{fmt.k(med)}</p>
-            <ul>
-              {expBands.map((e) => (
-                <li key={e.key}>
-                  <span>{e.label}</span>
-                  <b>{fmt.range(nat[e.key])}</b>
-                </li>
-              ))}
-            </ul>
+            {hasPay && (
+              <>
+                <span className="rl-k">National median base</span>
+                <p className="rl-median">{fmt.k(med)}</p>
+                <ul>
+                  {expBands.map((e) => (
+                    <li key={e.key}>
+                      <span>{e.label}</span>
+                      <b>{fmt.range(nat[e.key])}</b>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <div className="rl-hero-actions">
               <Link href={`/find-candidates?q=${encodeURIComponent(role.name)}`} className="pk-btn is-primary">
                 See candidates <PkArrow />
               </Link>
-              {openSeats > 0 && (
+              {openPositions > 0 && (
                 <Link href={`/jobs?q=${encodeURIComponent(role.short || role.name)}`} className="rl-hero-link">
-                  {openSeats} open {openSeats === 1 ? "seat" : "seats"} →
+                  {openPositions} open {openPositions === 1 ? "position" : "positions"} →
                 </Link>
               )}
             </div>
@@ -97,6 +113,7 @@ export default async function RolePage({ params }: PageProps) {
         }
       />
 
+      {hasPay && (
       <PkSection
         tone="light"
         id="metros"
@@ -126,6 +143,7 @@ export default async function RolePage({ params }: PageProps) {
           ))}
         </div>
       </PkSection>
+      )}
 
       {models.length > 0 && (
         <PkSection
@@ -162,7 +180,7 @@ export default async function RolePage({ params }: PageProps) {
         kicker="Open to a move"
         title={`${role.name}s`}
         accent="you can meet now."
-        lead="Screened, anonymous profiles. Names unlock when you request the profile."
+        lead="Screened candidates, shown as redacted resumes (also called blind resumes). Names are released with the candidate's approval."
       >
         {candidates.length > 0 ? (
           <div className="rl-cands">
@@ -178,7 +196,7 @@ export default async function RolePage({ params }: PageProps) {
             ))}
           </div>
         ) : (
-          <p className="pk-sec-lead">Justin sources this role on request. Send the seat and he’ll come back within a business day.</p>
+          <p className="pk-sec-lead">Justin, the owner, takes your open position and sends the fee agreement. We reply quickly.</p>
         )}
         <div className="rl-cand-foot">
           <Link href={`/find-candidates?q=${encodeURIComponent(role.name)}`} className="pk-btn is-dark">
@@ -192,9 +210,9 @@ export default async function RolePage({ params }: PageProps) {
         <div className="rl-call">
           <PkCallCard
             title={`Hiring ${a(role.name)} ${role.name.toLowerCase()}?`}
-            accentWords="Send it to Justin."
-            text="Free to post, non-exclusive, and no fee unless you hire."
-            secondary={{ label: "Submit a job", href: "/submit-job" }}
+            accentWords="Submit an open position."
+            text="Free to post, non-exclusive, on a contingency basis with no upfront fees."
+            secondary={{ label: "Submit an open position", href: "/submit-job" }}
           />
         </div>
       </PkSection>
