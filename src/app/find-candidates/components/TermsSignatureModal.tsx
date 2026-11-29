@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from "react";
 import "./fc-modals.css";
 import { EnrichedCandidate, generateSlotDates } from "../candidateData";
+import type { CandidateSummary } from "./candidateSummary";
 import { buildSampleResume } from "./sampleResumes";
 import { AGREEMENT_SECTIONS, AGREEMENT_TITLE } from "./feeAgreement";
 
 interface TermsSignatureModalProps {
-  candidate: EnrichedCandidate | null;
+  candidate: CandidateSummary | null;
   readOnly?: boolean;
   initialLead?: { name?: string; title?: string; firm?: string; email?: string } | null;
   onClose: () => void;
@@ -140,11 +141,13 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
           {candidate && (
             <div className="fm-cand">
               <b>{candidate.headline}</b>
-              <span className="fm-cand-loc">{buildSampleResume(candidate).location}</span>
+              <span className="fm-cand-loc">{candidate.location ?? buildSampleResume(candidate as EnrichedCandidate).location}</span>
               <ul>
-                <li>{candidate.years} {candidate.years === 1 ? "year" : "years"}</li>
-                <li>${candidate.pay[0]}k–${candidate.pay[1]}k base</li>
-                <li>{candidate.modes.join(" / ").replace(/^./, (m) => m.toUpperCase())}</li>
+                {candidate.years != null && <li>{candidate.years} {candidate.years === 1 ? "year" : "years"}</li>}
+                {candidate.pay && <li>${candidate.pay[0]}k–${candidate.pay[1]}k base</li>}
+                {candidate.modes && candidate.modes.length > 0 && (
+                  <li>{candidate.modes.join(" / ").replace(/^./, (m) => m.toUpperCase())}</li>
+                )}
               </ul>
             </div>
           )}
