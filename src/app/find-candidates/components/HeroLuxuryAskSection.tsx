@@ -49,7 +49,7 @@ export function HeroLuxuryAskSection({
         }}
       >
         {/* Eyebrow Badge Capsule */}
-        <div className="fc-eyebrow-wrap" style={{ marginBottom: 18 }}>
+        <div className="fc-eyebrow-wrap">
           <div className="hero-eyebrow-capsule">
             <span className="hero-eyebrow-dot" aria-hidden="true" />
             <span>PRE-SCREENED TALENT<span className="eyebrow-sep"> · </span><br className="eyebrow-break" />CONTINGENCY BASIS</span>
