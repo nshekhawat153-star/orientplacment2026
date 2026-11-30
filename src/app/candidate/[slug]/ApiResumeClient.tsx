@@ -17,7 +17,6 @@ import {
   friendlyError,
   parseCachedUnlock,
   parseTeasers,
-  pdfUrl,
   unlockCacheKey,
   unlockTeaser,
   type UnlockResponse,
@@ -118,7 +117,6 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
           isSigned={signed}
           lead={activeLead}
           resumeDoc={{ title: resume.resume.title, location: resume.resume.location, sections: resume.resume.sections ?? [] }}
-          pdfs={(resume.pdfs ?? []).map((p) => ({ design: p.design, name: p.name, href: pdfUrl(p) }))}
           onBackToResults={() => router.push(backHref)}
           onOpenTermsModal={() => setTermsOpen(true)}
           hideBack
