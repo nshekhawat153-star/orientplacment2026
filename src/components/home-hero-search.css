@@ -988,8 +988,7 @@
 }
 
 @media (max-width: 640px) {
-  /* Fewer things on screen: no eyebrow, no proof pill (the ticker below carries the proof) */
-  .hero-cinematic .hhs .hero-eyebrow-capsule,
+  /* Fewer things on screen: no proof pill (the ticker below carries the proof) */
   .hero-cinematic .hhs-proof,
   .hero-cinematic .hhs-lead-extra,
   .hero-cinematic .hhs-hint {
@@ -1141,6 +1140,18 @@
 /* ---------- Phones under 425px: smaller prompt text ---------- */
 @media (max-width: 424px) {
   .hero-cinematic .hhs-box textarea.hhs-input { font-size: 14px !important; min-height: 56px !important; }
-  .hero-cinematic .hhs-head .hero-eyebrow-capsule { display: none !important; }
+
   .hero-cinematic .hhs-box textarea.hhs-input::placeholder { font-size: 14px; }
+}
+
+/* ---------- Eyebrow hides only on very small phones (375px and below) ---------- */
+@media (max-width: 375px) {
+  .hero-cinematic .hhs-head .hero-eyebrow-capsule { display: none !important; }
+}
+/* ---------- Prompt box is two lines tall up to 640px ---------- */
+@media (max-width: 640px) {
+  .hero-cinematic .hhs-box textarea.hhs-input { min-height: 62px !important; }
+}
+@media (max-width: 424px) {
+  .hero-cinematic .hhs-box textarea.hhs-input { min-height: 56px !important; }
 }

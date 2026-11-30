@@ -49,10 +49,10 @@ export function HeroLuxuryAskSection({
         }}
       >
         {/* Eyebrow Badge Capsule */}
-        <div className="fc-eyebrow-wrap" style={{ marginBottom: 18 }}>
+        <div className="fc-eyebrow-wrap">
           <div className="hero-eyebrow-capsule">
             <span className="hero-eyebrow-dot" aria-hidden="true" />
-            <span>PRE-SCREENED TALENT<span className="eyebrow-sep"> · </span><br className="eyebrow-break" />CONTINGENCY BASIS</span>
+            <span>PRE-SCREENED CANDIDATES</span>
           </div>
         </div>
 
@@ -123,7 +123,7 @@ export function HeroLuxuryAskSection({
             margin: "0 auto 24px",
           }}
         >
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <div className="fc-rm-m" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg
               viewBox="0 0 16 16"
               width="14"
@@ -139,7 +139,7 @@ export function HeroLuxuryAskSection({
             </svg>
             <span>No upfront fees</span>
           </div>
-          <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
+          <span className="fc-rm-m" style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg
               viewBox="0 0 16 16"
@@ -157,7 +157,7 @@ export function HeroLuxuryAskSection({
             <span>You only pay if you hire</span>
           </div>
           <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <div className="fc-rm-m" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg
               viewBox="0 0 16 16"
               width="14"
@@ -173,7 +173,7 @@ export function HeroLuxuryAskSection({
             </svg>
             <span>90-day replacement guarantee</span>
           </div>
-          <span style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
+          <span className="fc-rm-m" style={{ color: "rgba(255,255,255,0.2)" }}>·</span>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
             <svg
               viewBox="0 0 16 16"
