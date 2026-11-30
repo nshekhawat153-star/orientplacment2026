@@ -1109,3 +1109,38 @@
   .hero-cinematic .hhs-box { padding: 10px 10px 10px 16px; }
   .hero-cinematic .hhs-box textarea.hhs-input { min-height: 38px; padding: 6px 48px 6px 2px; }
 }
+
+/* ---------- Hero text sizing follows /hire-attorneys: same breakpoints (<=640 phones, 641-1023 tablets) ---------- */
+@media (max-width: 640px) {
+  .hero-cinematic .hhs-h1 {
+    font-size: 50px !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 auto 14px !important;
+  }
+  .hero-cinematic .hhs-lead {
+    font-size: 18px;
+    line-height: 1.6;
+    margin: 0 auto 20px;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .hero-cinematic .hhs-h1 {
+    font-size: clamp(42px, 5vw, 64px) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 auto 14px !important;
+  }
+  .hero-cinematic .hhs-lead {
+    font-size: clamp(18px, 1.9vw, 21px);
+    line-height: 1.7;
+    margin: 0 auto 22px;
+  }
+}
+
+/* ---------- Phones under 425px: smaller prompt text ---------- */
+@media (max-width: 424px) {
+  .hero-cinematic .hhs-box textarea.hhs-input { font-size: 14px !important; min-height: 56px !important; }
+  .hero-cinematic .hhs-head .hero-eyebrow-capsule { display: none !important; }
+  .hero-cinematic .hhs-box textarea.hhs-input::placeholder { font-size: 14px; }
+}

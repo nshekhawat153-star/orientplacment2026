@@ -34,7 +34,6 @@ export function TeaserCard({
   const s = teaserToSummary(teaser);
   const skills = clean(teaser.top_skills).slice(0, 3);
   const bars = clean(teaser.bar_admissions);
-  const area = teaser.practice_area?.trim();
   const actionLabel = unlocked ? "Open resume" : "Show full resume";
   const linkClass = `cdc-link${unlocked ? " is-quiet" : ""}`;
 
@@ -60,10 +59,9 @@ export function TeaserCard({
         </p>
       )}
 
-      {(area || bars.length > 0) && (
+      {bars.length > 0 && (
         <div className="fc-api-chips">
-          {area && <span className="fc-api-chip">{area}</span>}
-          {bars.length > 0 && <span className="fc-api-chip is-bar">Bar: {bars.join(", ")}</span>}
+          <span className="fc-api-chip is-bar">Bar: {bars.join(", ")}</span>
         </div>
       )}
 

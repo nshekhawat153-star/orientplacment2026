@@ -286,9 +286,11 @@ export function HomeHeroSearch() {
   }, [text]);
 
   // Put the cursor in the box when the page opens (and again when Back returns to it),
-  // without scrolling the page. Skipped for links that jump to a section (#how-it-works etc.).
+  // without scrolling the page. Skipped on phones and for links that jump to a section (#how-it-works etc.).
   useEffect(() => {
     if (window.location.hash) return;
+    // Phones: no auto-focus, so the keyboard doesn't pop up and cover the hero on load
+    if (window.matchMedia("(max-width: 640px)").matches) return;
     textareaRef.current?.focus({ preventScroll: true });
   }, []);
 

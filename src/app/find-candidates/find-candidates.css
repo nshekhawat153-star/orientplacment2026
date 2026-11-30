@@ -1568,3 +1568,126 @@ html.fc-q #results { display: none !important; }
   .fc-skel-pills .fc-skel-bar { width: 120px; }
 }
 @media (prefers-reduced-motion: reduce) { .fc-skel-bar { animation: none; } }
+
+/* ---------------- Hero text: exactly the homepage's responsive sizing (heading, subheading, widths) ---------------- */
+.fc-luxury-hero-sec.emp-luxury-hero-sec > .wrap { max-width: 1128px !important; }
+@media (max-width: 640px) {
+  .fc-luxury-hero-sec.emp-luxury-hero-sec > .wrap { padding: 0 16px !important; }
+  /* #fc-hero-h1: a global mobile rule targets the id, so match it to win */
+  .fc-luxury-hero-sec.emp-luxury-hero-sec #fc-hero-h1 {
+    font-size: 30px !important;
+    line-height: 1.15 !important;
+    margin: 0 auto 12px !important;
+  }
+  .fc-luxury-hero-sec.emp-luxury-hero-sec p.fc-hero-lead {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+    margin: 0 auto 22px !important;
+  }
+}
+
+/* ---------------- Hero text sizing follows /hire-attorneys: same breakpoints (<=640 phones, 641-1023 tablets) ---------------- */
+@media (max-width: 640px) {
+  .fc-luxury-hero-sec.emp-luxury-hero-sec #fc-hero-h1 {
+    font-size: 50px !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 auto 14px !important;
+  }
+  .fc-luxury-hero-sec.emp-luxury-hero-sec p.fc-hero-lead {
+    font-size: 18px !important;
+    line-height: 1.6 !important;
+    margin: 0 auto 20px !important;
+  }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .fc-luxury-hero-sec.emp-luxury-hero-sec #fc-hero-h1 {
+    font-size: clamp(42px, 5vw, 64px) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 auto 14px !important;
+  }
+  .fc-luxury-hero-sec.emp-luxury-hero-sec p.fc-hero-lead {
+    font-size: clamp(18px, 1.9vw, 21px) !important;
+    line-height: 1.7 !important;
+    margin: 0 auto 22px !important;
+  }
+}
+
+/* ---------------- Phones under 425px ---------------- */
+@media (max-width: 424px) {
+  .fc-luxury-hero-sec .fc-eyebrow-wrap,
+  .fc-luxury-hero-sec .fc-reassure { display: none !important; }
+  /* two lines tall: 2 x (14px * 1.55) + 6px top/bottom padding */
+  .fc-box textarea.fc-box-input {
+    font-size: 14px !important;
+    min-height: 56px;
+  }
+  .fc-box textarea.fc-box-input::placeholder { font-size: 14px; }
+}
+
+/* ---------------- Candidate resume page ---------------- */
+/* Desktop: narrower right-hand panel */
+@media (min-width: 901px) {
+  .fc-profile-layout { grid-template-columns: minmax(0, 1fr) 380px; }
+}
+
+/* "Want to meet this candidate?" stands out: dark panel */
+.fc-meet-box {
+  background: linear-gradient(145deg, #0E2247 0%, #08142A 100%);
+  border-color: #1E3A6B;
+  box-shadow: 0 18px 40px -22px rgba(8, 20, 42, 0.7);
+}
+.fc-meet-h { font-family: var(--display); font-size: 22px; font-weight: 500; color: #FFFFFF; margin: 0 0 8px; }
+.fc-meet-p { color: #CBD5E1; font-size: 14.5px; line-height: 1.6; margin: 0 0 18px; }
+.fc-meet-p b { color: #FFFFFF; font-weight: 600; }
+.fc-meet-box .fc-side-cta.is-primary { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
+.fc-meet-box .fc-side-cta.is-outline {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
+}
+.fc-meet-box .fc-side-cta.is-outline:hover { background: rgba(255, 255, 255, 0.1); border-color: #FFFFFF; color: #FFFFFF; }
+
+/* "Ask our team about this candidate": compact, low emphasis */
+.fc-ask-box { padding: 14px 16px; }
+.fc-ask-h { font-family: var(--display); font-size: 16px; font-weight: 500; color: #08142A; margin: 0 0 2px; }
+.fc-ask-sub { color: #64748B; font-size: 12px; margin: 0 0 10px; }
+.fc-ask-box .fc-qa-stream { margin: 8px 0; max-height: 180px; }
+.fc-ask-input {
+  display: block;
+  width: 100%;
+  min-height: 38px;
+  height: 38px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: 400 13px/1.4 var(--body, inherit);
+  color: #08142A;
+  resize: none;
+  outline: none;
+  box-sizing: border-box;
+}
+.fc-ask-input:focus { border-color: #1D4ED8; }
+.fc-ask-send {
+  width: 100%;
+  height: 34px;
+  margin-top: 8px;
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 7px;
+  font: 600 12.5px/1 var(--body, inherit);
+  color: #08142A;
+  cursor: pointer;
+}
+.fc-ask-send:hover { background: #EFF6FF; border-color: #93B4F5; }
+
+/* Cards under "Others for this open role" match the search cards: location on the right, no fixed title height */
+.fc-profile-screen .cdc .cdc-top { justify-content: flex-end; }
+.fc-profile-screen .cdc .cdc-title { min-height: 0; }
+
+/* Phones under 425px: tighter gutters, no extra section padding */
+@media (max-width: 424px) {
+  .fc-profile-screen { padding: 0 0 32px !important; }
+  .fc-profile-screen > .wrap { padding-left: 16px !important; padding-right: 16px !important; }
+}
