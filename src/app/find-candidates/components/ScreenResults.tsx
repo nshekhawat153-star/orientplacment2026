@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import "./fc-redesign.css";
 import { ParsedSeat } from "../candidateData";
 import Link from "next/link";
@@ -8,7 +8,11 @@ import { roles, cities } from "@/data";
 import type { Teaser } from "@/lib/orion-api";
 import { TeaserCard } from "./TeaserCard";
 
+const PAGE_SIZE = 6;
+
 interface ScreenResultsProps {
+  /** The list is the default selection: no search typed and no filters set */
+  browsing: boolean;
   seat: ParsedSeat;
   teasers: Teaser[];
   totalMatches: number;
@@ -38,6 +42,7 @@ const MODE_OPTIONS: Array<{ id: ParsedSeat["mode"]; label: string }> = [
 ];
 
 export function ScreenResults({
+  browsing,
   seat,
   teasers,
   totalMatches,
@@ -54,6 +59,16 @@ export function ScreenResults({
   const cityActive = !!seat.city && seat.city !== "any";
   const noMatches = status === "done" && teasers.length === 0;
   const total = Math.max(totalMatches || 0, teasers.length);
+
+  // Pagination over the (at most 10) teasers a search returns. A new search starts on page 1.
+  const [pg, setPg] = useState<{ page: number; list: Teaser[] }>({ page: 1, list: teasers });
+  const pages = Math.max(1, Math.ceil(teasers.length / PAGE_SIZE));
+  const page = pg.list === teasers ? Math.min(pg.page, pages) : 1;
+  const visible = teasers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const goTo = (p: number) => {
+    setPg({ page: p, list: teasers });
+    document.getElementById("fcr-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <section className="fcr" aria-labelledby="fcr-title">
@@ -75,6 +90,10 @@ export function ScreenResults({
             <>
               No <em>candidates</em> found
             </>
+          ) : browsing ? (
+            <>
+              All <em>candidates</em>
+            </>
           ) : (
             <>
               {total} <em>{total === 1 ? "candidate" : "candidates"}</em>{" "}
@@ -83,7 +102,7 @@ export function ScreenResults({
           )}
         </h2>
 
-        {status === "done" && understood && (
+        {status === "done" && understood && !browsing && (
           <p className="fc-api-note">
             Showing: <b>{understood}</b>
           </p>
@@ -95,6 +114,9 @@ export function ScreenResults({
         )}
         {status === "idle" && (
           <p className="fc-api-note">Describe the role above and we&apos;ll show the closest candidates.</p>
+        )}
+        {status === "done" && browsing && teasers.length > 0 && (
+          <p className="fc-api-note">A selection of our candidates. Describe your role above, or use the filters, to narrow it down.</p>
         )}
 
         {/* "WHAT WE UNDERSTOOD" LIVE TAG PILLS RAIL */}
@@ -213,7 +235,7 @@ export function ScreenResults({
 
         {status === "done" && teasers.length > 0 && (
           <div className="fc-cards-grid fcr-grid">
-            {teasers.map((t) => (
+            {visible.map((t) => (
               <TeaserCard
                 key={t.teaser_id}
                 teaser={t}
@@ -222,6 +244,32 @@ export function ScreenResults({
               />
             ))}
           </div>
+        )}
+
+        {status === "done" && pages > 1 && (
+          <nav className="fcr-pager" aria-label="More candidates">
+            <button type="button" className="fcr-pager-btn" onClick={() => goTo(page - 1)} disabled={page === 1} aria-label="Previous page">
+              ← Prev
+            </button>
+            <ol className="fcr-pager-list">
+              {Array.from({ length: pages }).map((_, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    className={`fcr-pager-num${page === i + 1 ? " is-current" : ""}`}
+                    onClick={() => goTo(i + 1)}
+                    aria-label={`Page ${i + 1}`}
+                    aria-current={page === i + 1 ? "page" : undefined}
+                  >
+                    {i + 1}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button type="button" className="fcr-pager-btn" onClick={() => goTo(page + 1)} disabled={page === pages} aria-label="Next page">
+              Next →
+            </button>
+          </nav>
         )}
       </div>
     </section>

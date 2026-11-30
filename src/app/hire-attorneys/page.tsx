@@ -970,8 +970,7 @@ export default function HireAttorneysLandingPage() {
                   textShadow: "0 1px 8px rgba(0, 0, 0, 0.4)",
                 }}
               >
-                Looking to hire an attorney? We&apos;re a law firm recruiter for direct hire (permanent placement) of associate attorneys, of counsel, partners and in-house counsel, matched to your practice, and <b className="ha-hl">we reply quickly</b>.{" "}
-                <b className="ha-hl">Contingency basis, no upfront fees</b>: you only pay if you hire, we&apos;re non-exclusive, and there&apos;s a{" "}
+                <b className="ha-hl">Pay nothing until you hire</b>: no retainer, no exclusivity, and a{" "}
                 <b className="ha-hl">90-day replacement guarantee</b>.
               </p>
 

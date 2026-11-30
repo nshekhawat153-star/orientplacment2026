@@ -129,7 +129,7 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
                   Others for this open role
                 </h3>
                 <div className="fc-cards-grid fcr-grid">
-                  {others.map((t) => (
+                  {others.slice(0, 6).map((t) => (
                     <TeaserCard key={t.teaser_id} teaser={t} unlocked={false} onOpen={() => void openOther(t.teaser_id)} />
                   ))}
                 </div>

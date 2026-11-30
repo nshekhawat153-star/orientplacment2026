@@ -49,7 +49,7 @@ export function HeroLuxuryAskSection({
         }}
       >
         {/* Eyebrow Badge Capsule */}
-        <div style={{ marginBottom: 18 }}>
+        <div className="fc-eyebrow-wrap" style={{ marginBottom: 18 }}>
           <div className="hero-eyebrow-capsule">
             <span className="hero-eyebrow-dot" aria-hidden="true" />
             <span>PRE-SCREENED TALENT<span className="eyebrow-sep"> · </span><br className="eyebrow-break" />CONTINGENCY BASIS</span>
@@ -58,9 +58,9 @@ export function HeroLuxuryAskSection({
 
         {/* Main Title */}
         <h1 id="fc-hero-h1" className="hero-display-h1 fc-hero-h1">
-          Meet the people ready for{" "}
+          Your next attorney or paralegal hire could be{" "}
           <span className="hero-accent-serif">
-            your open role
+            one search away
           </span>
         </h1>
 
@@ -68,7 +68,7 @@ export function HeroLuxuryAskSection({
         <p
           className="hero-lead-p fc-hero-lead"
         >
-          Tell us who you&rsquo;re looking for, and we&rsquo;ll show you the candidates who match.
+          Tell us the practice area, city and years of experience you&rsquo;re after, and we&rsquo;ll bring up candidates who fit.
         </p>
 
         {/* Prompt box: one clean line that grows only when the text wraps */}
@@ -111,6 +111,7 @@ export function HeroLuxuryAskSection({
 
         {/* MICRO REASSURANCES */}
         <div
+          className="fc-reassure"
           style={{
             display: "flex",
             flexWrap: "wrap",

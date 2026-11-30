@@ -757,3 +757,87 @@
   .fm-gate .fm-main > form { flex: 0 0 auto; }
   .fm-gate .fm-main > .fm-fine:last-child { margin-top: auto; padding-top: 18px; }
 }
+
+/* ---------- Fee agreement popup: wrappers (invisible on desktop and tablet) ---------- */
+.fm-terms-scroll { display: contents; }
+.fm-terms-cta { display: none; }
+@media (min-width: 901px) {
+  .fm-terms-split .fm-terms-formwrap { margin-top: auto; }
+}
+
+/* ---------- Phones under 468px: heading, then the whole agreement, then the form; sticky CTA ---------- */
+@media (max-width: 467px) {
+  .fm-overlay { padding: 12px; place-items: center; }
+  .fm-terms.fm-terms-split {
+    display: flex;
+    flex-direction: column;
+    height: 90vh;
+    height: 90dvh;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow: hidden;
+    border-radius: 20px;
+    animation-name: fm-in;
+  }
+  /* the cross: visible on the white card, always reachable */
+  .fm-terms-split > .fm-close {
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    color: #08142A;
+    box-shadow: 0 2px 8px rgba(8, 20, 42, 0.12);
+  }
+  .fm-terms-split .fm-terms-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  /* order: agreement -> heading + lead + candidate -> form */
+  .fm-terms-split .fm-terms-side { display: contents; }
+  /* plain white agreement on phones: no dark backdrop, no card shadow */
+  .fm-terms-split .fm-doc {
+    order: 1;
+    overflow: visible;
+    max-height: none;
+    padding: 56px 18px 24px;
+    border: 0;
+    border-bottom: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    background-image: none;
+  }
+  .fm-terms-split .fm-paper { padding: 0; border-radius: 0; box-shadow: none; }
+  .fm-terms-split .fm-terms-intro { order: 2; padding: 36px 18px 4px; background: #FFFFFF; }
+  .fm-terms-split .fm-terms-intro .fm-h2 { margin: 0 0 8px; font-size: 25px; }
+  .fm-terms-split .fm-paper { font-size: 13px; }
+  .fm-terms-split .fm-terms-formwrap { order: 3; padding: 20px 18px 24px; background: #FFFFFF; }
+  .fm-terms-split .fm-terms-formwrap .fm-fields { margin-top: 0; padding-top: 0; }
+
+  /* sticky CTA, steps aside when the form is on screen */
+  .fm-terms-cta {
+    display: block;
+    flex: 0 0 auto;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: #FFFFFF;
+    border-top: 1px solid #E2E8F0;
+    box-shadow: 0 -8px 20px -14px rgba(8, 20, 42, 0.35);
+  }
+  .fm-terms-cta.is-away { display: none; }
+  .fm-terms-cta .fm-btn { width: 100%; }
+}
+
+/* Bigger "Orion Placement Fee Agreement" title */
+.fm-terms-split .fm-paper h3.fm-agr-title {
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  margin-bottom: 22px;
+}
+@media (max-width: 467px) {
+  .fm-terms-split .fm-paper h3.fm-agr-title { font-size: 20px; margin-bottom: 20px; }
+}

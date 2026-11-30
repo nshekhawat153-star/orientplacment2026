@@ -39,6 +39,8 @@ import { TeaserCard } from "./components/TeaserCard";
 import { teaserToSummary, type CandidateSummary } from "./components/candidateSummary";
 
 const EMPTY_SEAT: ParsedSeat = { role: null, city: null, years: "any", mode: "any", pay: null };
+const isEmptySeat = (s: ParsedSeat) =>
+  !s.role && (!s.city || s.city === "any") && s.years === "any" && s.mode === "any" && !s.pay;
 const PILL_DEBOUNCE_MS = 700;
 const UNLOCK_FAIL_MSG = "We couldn't open that resume just now. Please try again.";
 
@@ -71,6 +73,8 @@ export function FindCandidatesClient() {
   const [search, setSearch] = useState<SearchResponse | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "done">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // True while the list is the default one (no search typed, no filters set)
+  const [browsing, setBrowsing] = useState(false);
   const [unlocked, setUnlocked] = useState<Record<string, UnlockResponse>>({});
   const [activeTeaserId, setActiveTeaserId] = useState<string | null>(null);
   const [signedTeaserId, setSignedTeaserId] = useState<string | null>(null);
@@ -115,10 +119,12 @@ export function FindCandidatesClient() {
     const q = text.trim().slice(0, 300);
     const id = ++reqId.current;
     lastQueryRef.current = q;
+    const browse = q === composeQuery(EMPTY_SEAT) && !heroTextRef.current;
+    setBrowsing(browse);
     setViewMode("stream");
     setStatus("loading");
     setErrorMessage(null);
-    if (q) {
+    if (q && !browse) {
       writeStorage(LAST_QUERY_KEY, q);
       try {
         window.history.replaceState(null, "", `/find-candidates?q=${encodeURIComponent(q)}`);
@@ -174,11 +180,13 @@ export function FindCandidatesClient() {
     if (deepLinkDone.current) return;
     const sp = new URLSearchParams(window.location.search);
     const q = sp.get("q")?.trim();
+    deepLinkDone.current = true;
     if (!q) {
       document.documentElement.classList.remove("fc-q");
+      // No search yet: still show a selection of candidates instead of an empty list
+      void runSearch(composeQuery(EMPTY_SEAT));
       return;
     }
-    deepLinkDone.current = true;
     const text = q.slice(0, 300);
     heroTextRef.current = text;
     setPromptText(text);
@@ -213,9 +221,7 @@ export function FindCandidatesClient() {
     if (hero) {
       void runSearch(hero);
     } else {
-      reqId.current++;
-      setSearch(null);
-      setStatus("idle");
+      void runSearch(composeQuery(EMPTY_SEAT));
     }
   };
 
@@ -345,6 +351,7 @@ export function FindCandidatesClient() {
           />
         ) : (
           <ScreenResults
+            browsing={browsing}
             seat={seat}
             teasers={search?.teasers ?? []}
             totalMatches={search?.total_matches ?? 0}

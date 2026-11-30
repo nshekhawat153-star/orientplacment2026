@@ -65,6 +65,19 @@ export function HomeStickyBar() {
             text-decoration: none;
             white-space: nowrap;
           }
+          .home-sticky-bar a { min-width: 0; }
+          /* Narrow phones (<=380px): both buttons share the row without being cut off */
+          @media (max-width: 380px) {
+            .home-sticky-bar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+            .home-sticky-bar a {
+              padding: 12px 8px;
+              font-size: 13.5px;
+              white-space: normal;
+              text-align: center;
+              gap: 6px;
+            }
+            .home-sticky-bar .hsb-primary span[aria-hidden="true"] { display: none; }
+          }
           .home-sticky-bar .hsb-primary {
             flex: 1.25 1 0;
             background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);

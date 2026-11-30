@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import "./fc-modals.css";
 import { EnrichedCandidate, generateSlotDates } from "../candidateData";
 import type { CandidateSummary } from "./candidateSummary";
@@ -35,6 +35,29 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
   const [callMode, setCallMode] = useState(false);
   const [bookedSlot, setBookedSlot] = useState<string | null>(null);
   const slots = generateSlotDates().slice(0, 3);
+
+  // Phones (<468px): a sticky "Sign the fee agreement" button scrolls down to the form,
+  // and steps aside once the form is on screen.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const [formInView, setFormInView] = useState(false);
+  useEffect(() => {
+    const root = scrollRef.current;
+    const target = formRef.current;
+    if (!root || !target || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setFormInView(e.isIntersecting), { root, threshold: 0.25 });
+    io.observe(target);
+    return () => io.disconnect();
+  }, [readOnly]);
+  // Sticky CTA: land on the "Meet this candidate." heading; the form follows right below it
+  const jumpToForm = () => {
+    const el = scrollRef.current;
+    const intro = introRef.current;
+    if (!el || !intro) return;
+    const top = el.scrollTop + intro.getBoundingClientRect().top - el.getBoundingClientRect().top;
+    el.scrollTo({ top: Math.max(top, 0), behavior: "smooth" });
+  };
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -80,6 +103,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
           </svg>
         </button>
 
+        <div className="fm-terms-scroll" ref={scrollRef}>
         <div className="fm-doc" role="region" aria-label="Full fee agreement text" tabIndex={0}>
           <article className="fm-paper">
             <h3 className="fm-agr-title">{AGREEMENT_TITLE}</h3>
@@ -124,6 +148,7 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
         </div>
 
         <div className="fm-terms-side">
+          <div className="fm-terms-intro" ref={introRef}>
           <h2 id="terms-modal-title" className="fm-h2">
             {candidate ? (
               <>
@@ -152,6 +177,9 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
             </div>
           )}
 
+          </div>
+
+          <div className="fm-terms-formwrap" ref={formRef}>
           {readOnly ? (
             <button type="button" className="fm-btn fc-card-cta-btn" onClick={onClose}>
               Close
@@ -265,7 +293,17 @@ export function TermsSignatureModal({ candidate, readOnly = false, initialLead, 
               )}
             </>
           )}
+          </div>
         </div>
+        </div>
+
+        {!readOnly && (
+          <div className={`fm-terms-cta${formInView ? " is-away" : ""}`}>
+            <button type="button" className="fm-btn fc-card-cta-btn" onClick={jumpToForm}>
+              Sign the fee agreement
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

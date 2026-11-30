@@ -181,20 +181,10 @@ export function ScreenProfile({
               </div>
             ) : (
               /* PRE-SIGNING TERMS & MEET PANEL */
-              <div className="fc-panel-box">
-                <h3
-                  style={{
-                    fontFamily: "var(--display)",
-                    fontSize: 22,
-                    fontWeight: 500,
-                    color: "#08142A",
-                    margin: "0 0 6px",
-                  }}
-                >
-                  Want to meet this candidate?
-                </h3>
-                <p style={{ color: "#475569", fontSize: 14.5, margin: "0 0 18px", lineHeight: 1.6 }}>
-                  You&apos;re reading a <b style={{ color: "#08142A" }}>redacted resume</b>. To meet this candidate, sign our short fee agreement.
+              <div className="fc-panel-box fc-meet-box">
+                <h3 className="fc-meet-h">Want to meet this candidate?</h3>
+                <p className="fc-meet-p">
+                  You&apos;re reading a <b>redacted resume</b>. To meet this candidate, sign our short fee agreement.
                   Once it&apos;s signed and the candidate approves, we share their name and contact details.
                 </p>
 
@@ -205,13 +195,9 @@ export function ScreenProfile({
               </div>
             )}
 
-            <div className="fc-panel-box">
-              <h4 style={{ fontFamily: "var(--display)", fontSize: 18, color: "#08142A", margin: "0 0 4px" }}>
-                Ask our team about this candidate
-              </h4>
-              <p style={{ color: "#64748B", fontSize: 12.5, margin: "0 0 12px" }}>
-                Your questions stay private. We reply quickly. Happy to chat anytime.
-              </p>
+            <div className="fc-panel-box fc-ask-box">
+              <h4 className="fc-ask-h">Ask our team about this candidate</h4>
+              <p className="fc-ask-sub">Your questions stay private. We reply quickly.</p>
 
               {qaList.length > 0 && (
                 <div className="fc-qa-stream">
@@ -229,36 +215,14 @@ export function ScreenProfile({
 
               <form onSubmit={handleAskSubmit}>
                 <textarea
-                  rows={2}
-                  placeholder="e.g. Which firms has she worked at? Would she take $120k?"
+                  className="fc-ask-input"
+                  rows={1}
+                  placeholder="e.g. Which firms has she worked at?"
                   value={questionInput}
                   onChange={(e) => setQuestionInput(e.target.value)}
-                  style={{
-                    width: "100%",
-                    border: "1.5px solid #CBD5E1",
-                    borderRadius: 8,
-                    padding: "8px 10px",
-                    fontSize: 13.5,
-                    resize: "vertical",
-                    outline: "none",
-                  }}
                 />
-                <button
-                  type="submit"
-                  style={{
-                    width: "100%",
-                    height: 38,
-                    marginTop: 8,
-                    background: "#F8FAFC",
-                    border: "1.5px solid #CBD5E1",
-                    borderRadius: 7,
-                    fontWeight: 600,
-                    fontSize: 13,
-                    color: "#08142A",
-                    cursor: "pointer",
-                  }}
-                >
-                  Send question to our team →
+                <button type="submit" className="fc-ask-send">
+                  Send question →
                 </button>
               </form>
             </div>
