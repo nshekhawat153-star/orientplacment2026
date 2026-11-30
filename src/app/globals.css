@@ -20392,3 +20392,6 @@ body.mnav-open .home-sticky-bar {
   .rating-lg .gmark { width: 22px; height: 22px; }
   .rating-lg .stars svg { width: 12px; height: 12px; }
 }
+
+/* No header CTA on /find-candidates: keep the hamburger on the right, not next to the logo */
+.site-header .menu-btn.menu-btn-solo { margin-left: auto; }

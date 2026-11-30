@@ -1157,8 +1157,8 @@
   overflow: hidden !important;
   color: #FFFFFF !important;
   text-align: center;
-  min-height: calc(100vh) !important;
-  min-height: calc(100dvh) !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
@@ -1189,8 +1189,8 @@
 }
 @media (max-width: 640px) {
   .fc-luxury-hero-sec.emp-luxury-hero-sec {
-    min-height: calc(100vh - 80px) !important;
-    min-height: calc(100dvh - 80px) !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
     padding: 92px 0 20px !important;
   }
   .fc-luxury-hero-sec h1.fc-hero-h1 { font-size: 32px !important; line-height: 1.14 !important; margin-bottom: 14px !important; }
@@ -1616,9 +1616,7 @@ html.fc-q #results { display: none !important; }
 
 /* ---------------- Phones under 425px ---------------- */
 @media (max-width: 424px) {
-  .fc-luxury-hero-sec .fc-eyebrow-wrap,
-  .fc-luxury-hero-sec .fc-reassure { display: none !important; }
-  /* two lines tall: 2 x (14px * 1.55) + 6px top/bottom padding */
+  /* 14px text, still two lines tall: 2 x (14px * 1.55) + 6px top/bottom padding */
   .fc-box textarea.fc-box-input {
     font-size: 14px !important;
     min-height: 56px;
@@ -1690,4 +1688,22 @@ html.fc-q #results { display: none !important; }
 @media (max-width: 424px) {
   .fc-profile-screen { padding: 0 0 32px !important; }
   .fc-profile-screen > .wrap { padding-left: 16px !important; padding-right: 16px !important; }
+}
+
+/* ---------------- Eyebrow hides only on very small phones (375px and below) ---------------- */
+@media (max-width: 375px) {
+  .fc-luxury-hero-sec .fc-eyebrow-wrap { display: none !important; }
+}
+/* ---------------- Prompt box is two lines tall up to 640px (16px text: 2 x 24.8px + 12px padding) ---------------- */
+@media (max-width: 640px) {
+  .fc-box textarea.fc-box-input { min-height: 62px; }
+}
+@media (max-width: 424px) {
+  .fc-box textarea.fc-box-input { min-height: 56px; }
+}
+
+/* ---------------- Phones (640px and below): eyebrow reads just "PRE-SCREENED TALENT"; two of the four badges go ---------------- */
+@media (max-width: 640px) {
+  .fc-luxury-hero-sec .fc-eb-extra { display: none !important; }
+  .fc-luxury-hero-sec .fc-rm-m { display: none !important; }
 }

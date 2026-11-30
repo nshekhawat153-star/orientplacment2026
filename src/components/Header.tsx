@@ -450,7 +450,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           )}
 
           {/* Header CTA for standard pages */}
-          {!isHireAttorneys && (
+          {!isHireAttorneys && pathname !== "/find-candidates" && (
             <Link className={`btn btn-primary btn-sm header-cta${pathname === "/" ? " header-cta-home" : ""}`} href={cta.href}>
               {cta.label}
             </Link>
@@ -462,7 +462,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           {!isHireAttorneys && (
             <button
               type="button"
-              className="menu-btn"
+              className={`menu-btn${pathname === "/find-candidates" ? " menu-btn-solo" : ""}`}
               aria-expanded={mobileOpen}
               aria-controls="mnav"
               aria-label="Open navigation menu"

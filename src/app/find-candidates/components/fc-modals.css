@@ -841,3 +841,37 @@
 @media (max-width: 467px) {
   .fm-terms-split .fm-paper h3.fm-agr-title { font-size: 20px; margin-bottom: 20px; }
 }
+
+/* ---------- "Get the full resume" popup on phones: 95% tall, fits without scrolling ---------- */
+@media (max-width: 760px) {
+  .fm-card.fm-gate {
+    display: flex;
+    flex-direction: column;
+    height: 95vh;
+    height: 95dvh;
+    max-height: 95vh;
+    max-height: 95dvh;
+    overflow-y: auto; /* only a safety net, e.g. when the keyboard is open */
+  }
+  .fm-gate .fm-side { flex: 0 0 auto; padding: 18px 20px 14px; }
+  .fm-gate .fm-side-title { font-size: 20px; line-height: 1.25; }
+  .fm-gate .fm-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  }
+  .fm-gate .fm-h2 { font-size: 24px; margin-bottom: 10px; }
+  /* tighter rhythm between label, input and the next field */
+  .fm-gate form .fm-label { margin: 10px 0 5px; }
+  .fm-gate form .fm-label:first-child { margin-top: 0; }
+  .fm-gate .fm-input { height: 44px; }
+  .fm-gate .fm-msg { margin: 6px 0 0; }
+  .fm-gate form .fm-btn { margin-top: 14px; }
+  .fm-gate .fm-main > .fm-fine:last-child { margin-top: auto; padding-top: 12px; }
+}
+@media (max-width: 760px) and (max-height: 620px) {
+  /* very short phones: drop the chips row so the form still fits without scrolling */
+  .fm-gate .fm-side-chips { display: none; }
+  .fm-gate .fm-side { padding: 14px 20px 10px; }
+}

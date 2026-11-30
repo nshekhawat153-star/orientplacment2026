@@ -96,8 +96,7 @@ export function ScreenResults({
             </>
           ) : (
             <>
-              {total} <em>{total === 1 ? "candidate" : "candidates"}</em>{" "}
-              {total > teasers.length ? `match, showing the top ${teasers.length}` : "match"}
+              {total.toLocaleString("en-US")} <em>{total === 1 ? "candidate" : "candidates"}</em> match
             </>
           )}
         </h2>
