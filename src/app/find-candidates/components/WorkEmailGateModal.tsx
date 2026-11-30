@@ -207,6 +207,7 @@ export function WorkEmailGateModal({ candidate, onClose, onSuccess }: WorkEmailG
               <h2 id="gate-modal-title" className="fm-h2">
                 Get the <em>full resume.</em>
               </h2>
+              <p className="fm-sub-lead">Tell us who you are and we&apos;ll email a 6-digit code to unlock this candidate&apos;s redacted resume.</p>
               <form onSubmit={handleSubmit} noValidate>
                 <label htmlFor="fc-gate-name" className="fm-label">
                   Name

@@ -110,6 +110,8 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
 
   const isCandidatePage = CANDIDATE_PATHS.some((p) => pathname.startsWith(p));
   const isHireAttorneys = pathname.startsWith("/hire-attorneys");
+  // Pages where the visitor is already in the candidate flow: no "Request candidates" button in the header
+  const hideHeaderCta = pathname === "/find-candidates" || pathname.startsWith("/candidate/");
   const cta = isCandidatePage
     ? { label: "Submit resume", href: "/upload-resume" }
     : { label: "Request candidates", href: "/find-candidates" };
@@ -450,7 +452,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           )}
 
           {/* Header CTA for standard pages */}
-          {!isHireAttorneys && pathname !== "/find-candidates" && (
+          {!isHireAttorneys && !hideHeaderCta && (
             <Link className={`btn btn-primary btn-sm header-cta${pathname === "/" ? " header-cta-home" : ""}`} href={cta.href}>
               {cta.label}
             </Link>
@@ -462,7 +464,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           {!isHireAttorneys && (
             <button
               type="button"
-              className={`menu-btn${pathname === "/find-candidates" ? " menu-btn-solo" : ""}`}
+              className={`menu-btn${hideHeaderCta ? " menu-btn-solo" : ""}`}
               aria-expanded={mobileOpen}
               aria-controls="mnav"
               aria-label="Open navigation menu"

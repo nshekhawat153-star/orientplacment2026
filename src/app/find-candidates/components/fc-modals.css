@@ -842,36 +842,51 @@
   .fm-terms-split .fm-paper h3.fm-agr-title { font-size: 20px; margin-bottom: 20px; }
 }
 
-/* ---------- "Get the full resume" popup on phones: 95% tall, fits without scrolling ---------- */
+/* ---------- "Get the full resume" popup ---------- */
+.fm-gate .fm-sub-lead { margin: -8px 0 20px; font-size: 14.5px; line-height: 1.55; color: #475569; }
+
+/* Phones: a bottom sheet sized to its content (never taller than 95%), with an even rhythm and no dead space */
 @media (max-width: 760px) {
   .fm-card.fm-gate {
     display: flex;
     flex-direction: column;
-    height: 95vh;
-    height: 95dvh;
+    height: auto;
     max-height: 95vh;
     max-height: 95dvh;
     overflow-y: auto; /* only a safety net, e.g. when the keyboard is open */
   }
-  .fm-gate .fm-side { flex: 0 0 auto; padding: 18px 20px 14px; }
-  .fm-gate .fm-side-title { font-size: 20px; line-height: 1.25; }
-  .fm-gate .fm-main {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-  }
-  .fm-gate .fm-h2 { font-size: 24px; margin-bottom: 10px; }
-  /* tighter rhythm between label, input and the next field */
-  .fm-gate form .fm-label { margin: 10px 0 5px; }
+  /* candidate strip: compact, leaves room for the close button */
+  .fm-gate .fm-side { flex: 0 0 auto; padding: 18px 64px 16px 20px; }
+  .fm-gate .fm-side-title { font-size: 19px; line-height: 1.25; margin: 4px 0 6px; padding-right: 0; }
+  .fm-gate .fm-side-pay { margin: 0 0 10px; font-size: 20px; }
+  .fm-gate .fm-side-chips { margin: 0; }
+  /* form area */
+  .fm-gate .fm-main { flex: 0 0 auto; display: block; padding: 24px 20px calc(22px + env(safe-area-inset-bottom)); }
+  .fm-gate .fm-h2 { font-size: 27px; line-height: 1.15; margin: 0 0 8px; }
+  .fm-gate .fm-sub-lead { margin: 0 0 22px; font-size: 14.5px; }
+  .fm-gate form .fm-label { margin: 16px 0 6px; font-size: 13.5px; }
+  .fm-gate form .fm-label:first-child { margin-top: 0; }
+  .fm-gate .fm-input { height: 48px; }
+  .fm-gate .fm-msg { margin: 8px 0 0; }
+  .fm-gate form .fm-btn { margin-top: 22px; height: 52px; }
+  .fm-gate .fm-main > .fm-fine:last-child { margin-top: 16px; padding-top: 0; text-align: center; }
+}
+/* Short phones (up to 700px tall): a slimmer candidate strip and tighter form so everything still fits without scrolling */
+@media (max-width: 760px) and (max-height: 700px) {
+  .fm-gate .fm-side-chips { display: none; }
+  .fm-gate .fm-side { padding: 14px 64px 12px 20px; }
+  .fm-gate .fm-side-pay { margin-bottom: 0; }
+  .fm-gate .fm-main { padding: 18px 20px calc(16px + env(safe-area-inset-bottom)); }
+  .fm-gate .fm-h2 { font-size: 24px; }
+  .fm-gate .fm-sub-lead { margin-bottom: 14px; font-size: 14px; }
+  .fm-gate form .fm-label { margin: 11px 0 5px; }
   .fm-gate form .fm-label:first-child { margin-top: 0; }
   .fm-gate .fm-input { height: 44px; }
-  .fm-gate .fm-msg { margin: 6px 0 0; }
-  .fm-gate form .fm-btn { margin-top: 14px; }
-  .fm-gate .fm-main > .fm-fine:last-child { margin-top: auto; padding-top: 12px; }
+  .fm-gate form .fm-btn { margin-top: 16px; height: 48px; }
+  .fm-gate .fm-main > .fm-fine:last-child { margin-top: 12px; }
 }
-@media (max-width: 760px) and (max-height: 620px) {
-  /* very short phones: drop the chips row so the form still fits without scrolling */
-  .fm-gate .fm-side-chips { display: none; }
-  .fm-gate .fm-side { padding: 14px 20px 10px; }
+/* Very short phones (600px tall or less, e.g. 320x568): drop the intro line and the pay line so the form fits */
+@media (max-width: 760px) and (max-height: 600px) {
+  .fm-gate .fm-sub-lead,
+  .fm-gate .fm-side-pay { display: none; }
 }

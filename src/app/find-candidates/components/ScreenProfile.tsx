@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   EnrichedCandidate,
   RECRUITER_QA_PATTERNS,
@@ -44,13 +44,26 @@ export function ScreenProfile({
   onOpenTermsModal,
   onSelectOtherCandidate,
   resumeDoc: apiDoc,
-  pdfs,
   others,
   hideBack = false,
 }: ScreenProfileProps) {
   // Q&A state
   const [qaList, setQaList] = useState<Array<{ q: string; a: string | null }>>([]);
   const [questionInput, setQuestionInput] = useState("");
+
+  // Sticky "Meet this candidate" bar (tablet and phone): appears once the visitor has scrolled
+  // about 30% of the screen height (never less than 100px)
+  const [showSticky, setShowSticky] = useState(false);
+  useEffect(() => {
+    const update = () => setShowSticky(window.scrollY >= Math.max(100, window.innerHeight * 0.3));
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   const handleAskSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,13 +115,6 @@ export function ScreenProfile({
     : matchEnrichedCandidates(seat)
         .filter((r) => r.candidate.id !== c.id)
         .slice(0, 6);
-
-  const pdfPrimary = pdfs && pdfs.length > 0 ? (pdfs.find((p) => p.design === "original") ?? pdfs[0]) : null;
-  const pdfCta = pdfPrimary ? (
-    <a className="fc-side-cta is-outline" href={pdfPrimary.href} target="_blank" rel="noopener">
-      Download this resume as PDF
-    </a>
-  ) : null;
 
   return (
     <section className="fc-profile-screen" style={{ padding: "20px 0 80px" }}>
@@ -177,7 +183,6 @@ export function ScreenProfile({
                 <p style={{ color: "#475569", fontSize: 14.5, margin: 0, lineHeight: 1.6 }}>
                   Thank you, {lead?.firm || "your firm"}. We will ask the candidate to approve, then email you their name and contact details.
                 </p>
-                {pdfCta}
               </div>
             ) : (
               /* PRE-SIGNING TERMS & MEET PANEL */
@@ -191,7 +196,6 @@ export function ScreenProfile({
                 <button type="button" className="fc-side-cta is-primary" onClick={() => onOpenTermsModal(c)}>
                   Sign the fee agreement →
                 </button>
-                {pdfCta}
               </div>
             )}
 
@@ -259,6 +263,14 @@ export function ScreenProfile({
           </div>
         )}
       </div>
+
+      {!isSigned && (
+        <div className={`fc-meet-sticky${showSticky ? " is-visible" : ""}`} aria-hidden={!showSticky}>
+          <button type="button" tabIndex={showSticky ? 0 : -1} onClick={() => onOpenTermsModal(c)}>
+            Meet this candidate
+          </button>
+        </div>
+      )}
     </section>
   );
 }
