@@ -12,7 +12,7 @@ import { GMark } from "./icons";
 // Footer columns. Every link points at a page that exists.
 const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
-    title: "For law firms",
+    title: "For employers",
     links: [
       ["Request candidates", "/find-candidates"],
       ["Submit an open position", "/submit-job"],
@@ -21,12 +21,23 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
     ],
   },
   {
+    title: "Industries",
+    links: [
+      ["Legal", "/industries/legal"],
+      ["Finance", "/industries/finance"],
+      ["Executives", "/industries/executives"],
+    ],
+  },
+  {
     title: "Hiring resources",
     links: [
-      ["Salary guides", "/salaries/estate-planning-attorney/houston-tx"],
-      ["Hiring kits", "/hiring-kit/estate-planning-attorney"],
-      ["Where to post a job", "/where-to-post/houston-tx"],
-      ["Where to hire from", "/where-to-hire/houston-tx"],
+      ["Salary guides", "/salaries"],
+      ["Hiring kits", "/hiring-kit"],
+      ["Where to post a job", "/where-to-post-a-job"],
+      ["Where to hire from", "/where-to-hire-from"],
+      ["Resources", "/resources"],
+      ["Practice areas", "/practice-areas"],
+      ["Cities", "/cities"],
     ],
   },
   {
@@ -35,7 +46,7 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
       ["Open jobs", "/jobs"],
       ["Submit your resume", "/upload-resume"],
       ["Check your salary", "/salary-check"],
-      ["Best firms to work for", "/best-law-firms/houston-tx"],
+      ["Best firms to work for", "/best-law-firms"],
     ],
   },
   {

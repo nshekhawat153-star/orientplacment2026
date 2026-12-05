@@ -45,25 +45,25 @@ export const HOME_FAQS: Array<{ q: string; a: string }> = [
 
 const TOOLS = [
   {
-    href: "/salaries/estate-planning-attorney/houston-tx",
+    href: "/salaries",
     icon: "chart",
     title: "Salary guides",
     line: "Pay bands by practice, city and years",
   },
   {
-    href: "/hiring-kit/estate-planning-attorney",
+    href: "/hiring-kit",
     icon: "doc",
     title: "Hiring kits",
     line: "Job description, interview questions, scorecard",
   },
   {
-    href: "/where-to-post/houston-tx",
+    href: "/where-to-post-a-job",
     icon: "post",
     title: "Where to post a job",
-    line: "Legal job boards compared on cost and speed",
+    line: "Legal job boards compared, with real prices",
   },
   {
-    href: "/where-to-hire/houston-tx",
+    href: "/where-to-hire-from",
     icon: "school",
     title: "Where to hire from",
     line: "Law schools, paralegal programs and bar groups",

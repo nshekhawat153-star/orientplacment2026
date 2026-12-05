@@ -193,7 +193,7 @@ export function SalaryCheckClient() {
                 <p>Your result appears here.</p>
               </>
             )}
-            <Link href={`/salaries/${role}/${city}`} className="slc-guide">
+            <Link href={`/salaries?role=${role}&city=${city}`} className="slc-guide">
               Full {cityObj.name} salary guide <PkArrow size={14} />
             </Link>
           </div>

@@ -131,7 +131,7 @@ export default async function RolePage({ params }: PageProps) {
             <span>Median</span>
           </div>
           {metros.map(({ c, b }) => (
-            <Link key={c.slug} href={`/salaries/${role.slug}/${c.slug}`} className="rl-tr">
+            <Link key={c.slug} href={`/salaries?role=${role.slug}&city=${c.slug}`} className="rl-tr">
               <span className="rl-city">
                 {c.name}, {c.state}
               </span>
@@ -202,7 +202,7 @@ export default async function RolePage({ params }: PageProps) {
           <Link href={`/find-candidates?q=${encodeURIComponent(role.name)}`} className="pk-btn is-dark">
             See all {role.name.toLowerCase()} candidates
           </Link>
-          <Link href={`/hiring-kit/${role.slug}`} className="rl-kit">
+          <Link href={`/hiring-kit?role=${role.slug}`} className="rl-kit">
             Hiring kit: job post, interview questions, scorecard →
           </Link>
         </div>

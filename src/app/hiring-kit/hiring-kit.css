@@ -1,0 +1,47 @@
+/* /hiring-kit specifics. Shared tool styles live in src/components/leadtool/leadtool.css. */
+.lt-note-box { grid-column: 1 / -1; margin: 0; padding: 14px 16px; border-radius: 10px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #08142A; font-size: 15px; line-height: 1.55; }
+.lt-tip { margin-top: 24px; }
+
+.kit-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 28px; max-width: 920px; }
+.kit-bar p { margin: 0; font-size: 16px; line-height: 1.6; color: #334155; }
+.kit-sec { margin: 0 0 28px; max-width: 920px; background: #FFFFFF; border: 1px solid #E5E0D5; border-radius: 18px; padding: 26px 28px; }
+.kit-sec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.kit-hint { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: #475569; }
+.kit-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+.kit-edit {
+  display: block; width: 100%; min-height: 160px; resize: vertical; box-sizing: border-box; padding: 16px 18px; border-radius: 12px;
+  border: 1px solid #64748B; background: #FAF9F5; color: #08142A; font: 400 15.5px/1.65 var(--body); white-space: pre-wrap;
+}
+.kit-edit:focus-visible { outline: 3px solid #60A5FA; outline-offset: 2px; border-color: #1D4ED8; }
+.kit-print { display: none; }
+.kit-warn { margin-top: 20px; padding: 20px 22px; border-radius: 12px; background: #FFF7ED; border: 1px solid #FDBA74; color: #431407; }
+.kit-warn h4 { margin: 0 0 10px; font: 600 16px/1.3 var(--body); color: #431407; }
+.kit-warn ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.6; }
+.kit-warn p { margin: 0; font-size: 14.5px; line-height: 1.6; }
+.kit-warn a, .kit-attrib a { color: #1D4ED8; text-decoration: underline; text-underline-offset: 3px; }
+.kit-score { margin-bottom: 8px; }
+.kit-table td { padding: 10px 12px; }
+.kit-table tbody th { width: 34%; }
+.kit-sub { display: block; margin-top: 2px; font-weight: 400; font-size: 13.5px; color: #475569; }
+.kit-num { width: 84px; min-height: 44px; }
+.kit-total { margin: 14px 0 0; font-size: 15.5px; color: #08142A; font-weight: 600; }
+.kit-attrib { margin: 0 0 16px; max-width: 920px; font-size: 13.5px; line-height: 1.7; color: #475569; }
+
+@media (max-width: 700px) {
+  .kit-bar, .kit-sec-head { flex-direction: column; align-items: stretch; }
+  .kit-sec { padding: 20px 16px; }
+  .kit-table { min-width: 640px; }
+}
+
+@media print {
+  header, footer, .lt-hero, .guide-sec, .guide-foot, .lt-noprint, .rs-closing { display: none !important; }
+  body, .lt-result { background: #FFFFFF !important; }
+  .lt-result { padding: 0 !important; }
+  .kit-edit { display: none !important; }
+  .kit-print { display: block; white-space: pre-wrap; font: 400 12pt/1.5 var(--body); color: #000; }
+  .kit-sec { border: 0; padding: 0; margin: 0 0 18pt; break-inside: auto; }
+  .kit-warn { break-inside: avoid; }
+  .lt-scroll { border: 0; overflow: visible; }
+  .lt-table thead th { background: #FFFFFF; color: #000; border-bottom: 1px solid #000; }
+  .lt-input { border: 0; padding: 0; min-height: 0; background: none; appearance: none; }
+}

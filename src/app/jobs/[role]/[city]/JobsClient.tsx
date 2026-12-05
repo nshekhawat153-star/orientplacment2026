@@ -627,7 +627,7 @@ export function JobsClient({
               </h2>
             </div>
             <Link
-              href={`/salaries/${role.slug}/${city.slug}`}
+              href={`/salaries?role=${role.slug}&city=${city.slug}`}
               style={{ fontSize: 14, fontWeight: 600, color: "#1D4ED8", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}
             >
               <span>View full {city.name} salary guide</span>
@@ -875,7 +875,7 @@ export function JobsClient({
               <span aria-hidden="true">→</span>
             </Link>
             <Link
-              href={`/salaries/${role.slug}/${city.slug}`}
+              href={`/salaries?role=${role.slug}&city=${city.slug}`}
               className="btn-emp-ghost"
               style={{
                 display: "inline-flex",

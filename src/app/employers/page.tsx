@@ -49,10 +49,10 @@ const TERMS = [
 ];
 
 const TOOLS = [
-  { meta: "Compensation", title: "Salary guides", text: "Base pay bands by role, city and years of experience.", href: "/salaries/estate-planning-attorney/houston-tx" },
-  { meta: "Interview kit", title: "Hiring kits", text: "Job descriptions, interview questions and scoring rubrics.", href: "/hiring-kit/estate-planning-attorney" },
-  { meta: "Job boards", title: "Where to post a job", text: "Legal boards compared on cost, reach and first applicant.", href: "/where-to-post/houston-tx" },
-  { meta: "Talent sources", title: "Where to hire from", text: "Which firms and courts your next hire is likely coming from.", href: "/where-to-hire/houston-tx" },
+  { meta: "Compensation", title: "Salary guides", text: "Base pay bands by role, city and years of experience.", href: "/salaries" },
+  { meta: "Interview kit", title: "Hiring kits", text: "Job descriptions, interview questions and scoring rubrics.", href: "/hiring-kit" },
+  { meta: "Job boards", title: "Where to post a job", text: "Legal job boards compared, with the published prices we could confirm.", href: "/where-to-post-a-job" },
+  { meta: "Talent sources", title: "Where to hire from", text: "Law schools, paralegal programs and bar groups, and how to reach each.", href: "/where-to-hire-from" },
 ];
 
 const FAQ = [

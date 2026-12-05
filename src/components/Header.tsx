@@ -5,9 +5,10 @@ import "./header-nav.css";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { cities, roles, people } from "@/data";
+import { people } from "@/data";
 import { RatingBadge } from "./Rating";
 import { Chevron } from "./icons";
+import { FIRM_HIRE, INDUSTRY_LINKS, CAND_LINKS } from "@/data/navLinks";
 
 const CANDIDATE_PATHS = [
   "/candidates",
@@ -17,31 +18,7 @@ const CANDIDATE_PATHS = [
   "/jobs",
 ];
 
-// ---- Menu content. Every link points at a page that exists. ----
-type NavLink = { label: string; href: string; desc?: string; icon?: string };
-
-const FIRM_HIRE: NavLink[] = [
-  { label: "Request candidates", href: "/find-candidates", desc: "Describe your open position, see candidates", icon: "search" },
-  { label: "Submit an open position", href: "/submit-job", desc: "Paste your posting. No upfront fees", icon: "post" },
-  { label: "Fees and guarantee", href: "/fees", desc: "No upfront fees, 90-day replacement guarantee", icon: "shield" },
-  { label: "Legal recruiting for firms", href: "/employers", desc: "How Orion works for law firms", icon: "users" },
-];
-
-const FIRM_TOOLS: NavLink[] = [
-  { label: "Salary guides", href: "/salaries/estate-planning-attorney/houston-tx", desc: "Pay bands by practice, city and years", icon: "chart" },
-  { label: "Hiring kits", href: "/hiring-kit/estate-planning-attorney", desc: "Job description, questions, scorecard", icon: "doc" },
-  { label: "Where to post a job", href: "/where-to-post/houston-tx", desc: "Legal job boards compared", icon: "megaphone" },
-  { label: "Where to hire from", href: "/where-to-hire/houston-tx", desc: "Law schools, programs and bar groups", icon: "school" },
-];
-
-const CAND_LINKS: NavLink[] = [
-  { label: "Open jobs", href: "/jobs", desc: "Confidential roles, pay on every listing", icon: "briefcase" },
-  { label: "Submit your resume", href: "/upload-resume", desc: "See matching roles, in confidence", icon: "doc" },
-  { label: "Check your salary", href: "/salary-check", desc: "Your base against your city and level", icon: "chart" },
-  { label: "Best firms to work for", href: "/best-law-firms/houston-tx", desc: "Firms that publish their pay", icon: "star" },
-  { label: "Candidates overview", href: "/candidates", desc: "Free and confidential, from the first call", icon: "users" },
-];
-
+// ---- Menu content lives in @/data/navLinks. Every link points at a page that exists. ----
 const NV_ICONS: Record<string, React.ReactNode> = {
   search: (<><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></>),
   post: (<><rect x="4" y="3.5" width="16" height="17" rx="2.5" /><path d="M8 8.5h8M8 12h8M8 15.5h5" /></>),
@@ -84,13 +61,17 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
     pathname === "/upload-resume" ||
     pathname === "/salary-check" ||
     pathname.startsWith("/candidate/") ||
-    pathname.startsWith("/salaries/") ||
+    pathname === "/salaries" ||
     pathname.startsWith("/locations/") ||
     pathname.startsWith("/roles/") ||
-    pathname.startsWith("/best-law-firms/") ||
-    pathname.startsWith("/where-to-hire/") ||
-    pathname.startsWith("/where-to-post/") ||
-    pathname.startsWith("/hiring-kit/") ||
+    pathname === "/best-law-firms" ||
+    pathname === "/where-to-post-a-job" ||
+    pathname === "/where-to-hire-from" ||
+    pathname === "/hiring-kit" ||
+    pathname === "/resources" ||
+    pathname === "/practice-areas" ||
+    pathname === "/cities" ||
+    pathname.startsWith("/industries/") ||
     pathname === "/about" ||
     pathname === "/design-concept";
   const [isScrolled, setIsScrolled] = useState(false);
@@ -188,6 +169,8 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   };
 
   const isActive = (href: string) => pathname === href.split("#")[0];
+  const RESOURCE_PREFIXES = ["/resources", "/practice-areas", "/cities", "/salaries", "/hiring-kit", "/where-to-post-a-job", "/where-to-hire-from", "/roles", "/locations"];
+  const resourcesCurrent = RESOURCE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   return (
     <>
@@ -260,7 +243,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           {!isHireAttorneys && (
             <nav className="nav nv" aria-label="Main">
               <ul className="nv-list">
-                {/* For law firms */}
+                {/* For employers */}
                 <li
                   className="nv-item"
                   onMouseEnter={() => setActiveGroup("emp")}
@@ -273,7 +256,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                     aria-controls="np-emp"
                     onClick={() => setActiveGroup(activeGroup === "emp" ? null : "emp")}
                   >
-                    For law firms <Chevron />
+                    For employers <Chevron />
                   </button>
                   <div className="nv-panel is-wide" id="np-emp" hidden={activeGroup !== "emp"}>
                     <div className="nv-panel-in">
@@ -294,9 +277,9 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                         </ul>
                       </div>
                       <div className="nv-col nv-col-tools">
-                        <p className="nv-k">Free hiring tools</p>
+                        <p className="nv-k">Industries</p>
                         <ul className="nv-rich">
-                          {FIRM_TOOLS.map((l) => (
+                          {INDUSTRY_LINKS.map((l) => (
                             <li key={l.href}>
                               <Link href={l.href} className={`nv-rich-a${isActive(l.href) ? " is-current" : ""}`} onClick={closeAll}>
                                 <span className="nv-ico">{l.icon && <NvIcon name={l.icon} />}</span>
@@ -318,15 +301,6 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                         <Link className="nv-feature-btn is-ghost" href="/submit-job" onClick={closeAll}>
                           Submit an open position <NvArrow />
                         </Link>
-                        <div className="nv-feature-talk">
-                          <Image src={justin.photo} alt="" width={80} height={80} className="nv-feature-photo" />
-                          <span>
-                            Prefer to talk?{" "}
-                            <a href={justin.calendly} target="_blank" rel="noopener noreferrer" onClick={closeAll}>
-                              Book a call with Justin
-                            </a>
-                          </span>
-                        </div>
                         <span className="nv-feature-rating">
                           <RatingBadge size="sm" dark />
                         </span>
@@ -386,65 +360,16 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                   </div>
                 </li>
 
-                {/* Salary guides */}
-                <li
-                  className="nv-item"
-                  onMouseEnter={() => setActiveGroup("sal")}
-                  onMouseLeave={() => setActiveGroup(null)}
-                >
-                  <button
-                    type="button"
-                    className="nv-top"
-                    aria-expanded={activeGroup === "sal"}
-                    aria-controls="np-sal"
-                    onClick={() => setActiveGroup(activeGroup === "sal" ? null : "sal")}
+                {/* Resources: plain link, no panel */}
+                <li className="nv-item">
+                  <Link
+                    href="/resources"
+                    className={`nv-top nv-top-link${resourcesCurrent ? " is-current" : ""}`}
+                    aria-current={pathname === "/resources" ? "page" : undefined}
+                    onClick={closeAll}
                   >
-                    Salary guides <Chevron />
-                  </button>
-                  <div className="nv-panel is-wide" id="np-sal" hidden={activeGroup !== "sal"}>
-                    <div className="nv-panel-in is-sal">
-                      <Link
-                        href="/salaries/estate-planning-attorney/houston-tx"
-                        className="nv-bench"
-                        onClick={closeAll}
-                      >
-                        <span className="nv-feature-k">Featured guide</span>
-                        <span className="nv-bench-t">Estate planning attorney pay in Houston</span>
-                        <span className="nv-bench-s">Pay bands by years of practice, with the median.</span>
-                        <span className="nv-bench-go">
-                          Read the guide <NvArrow />
-                        </span>
-                      </Link>
-                      <div className="nv-col">
-                        <p className="nv-k">By practice area</p>
-                        <ul className="nv-plain is-2col">
-                          {roles.map((r) => (
-                            <li key={r.slug}>
-                              <Link href={`/roles/${r.slug}`} className={isActive(`/roles/${r.slug}`) ? "is-current" : undefined} onClick={closeAll}>
-                                {r.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="nv-col">
-                        <p className="nv-k">By city</p>
-                        <ul className="nv-plain is-2col">
-                          {cities.map((c) => (
-                            <li key={c.slug}>
-                              <Link
-                                href={`/locations/${c.stateSlug}/${c.citySlug}#pay`}
-                                className={isActive(`/locations/${c.stateSlug}/${c.citySlug}`) ? "is-current" : undefined}
-                                onClick={closeAll}
-                              >
-                                {c.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
+                    Resources
+                  </Link>
                 </li>
 
               </ul>
@@ -575,21 +500,15 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
 
           {/* Sections */}
           {[
-            { key: "emp", title: "For law firms", links: [...FIRM_HIRE, ...FIRM_TOOLS] },
-            { key: "cand", title: "For candidates", links: [...CAND_LINKS, { label: "Candidates overview", href: "/candidates" }] },
             {
-              key: "sal",
-              title: "Salary guides",
+              key: "emp",
+              title: "For employers",
               links: [
-                { label: "Estate planning attorney pay, Houston", href: "/salaries/estate-planning-attorney/houston-tx" },
-                ...roles.map((r) => ({ label: r.name, href: `/roles/${r.slug}` })),
+                ...FIRM_HIRE.map((l) => ({ label: l.label, href: l.href })),
+                ...INDUSTRY_LINKS.map((l) => ({ label: l.label, href: l.href })),
               ],
             },
-            {
-              key: "city",
-              title: "Cities",
-              links: cities.map((c) => ({ label: `${c.name}, ${c.state}`, href: `/locations/${c.stateSlug}/${c.citySlug}` })),
-            },
+            { key: "cand", title: "For candidates", links: CAND_LINKS.map((l) => ({ label: l.label, href: l.href })) },
           ].map((sec) => (
             <div className="mn-sec" key={sec.key}>
               <button
@@ -613,6 +532,18 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               </ul>
             </div>
           ))}
+
+          {/* Resources: plain link row */}
+          <div className="mn-sec">
+            <Link
+              href="/resources"
+              className={`mn-row-link${resourcesCurrent ? " is-current" : ""}`}
+              aria-current={pathname === "/resources" ? "page" : undefined}
+              onClick={closeAll}
+            >
+              Resources
+            </Link>
+          </div>
 
           {/* Talk to Justin */}
           <div className="mn-call">

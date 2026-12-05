@@ -280,7 +280,7 @@ export function SubmitJobClient() {
                 ) : (
                   <p className="sj-verdict">Add your pay range in the form to see where it sits.</p>
                 )}
-                <Link href={`/salaries/${previewSeat.role}/${previewSeat.city}`} className="sj-market-link">
+                <Link href={`/salaries?role=${previewSeat.role}&city=${previewSeat.city}`} className="sj-market-link">
                   Full salary guide <PkArrow size={14} />
                 </Link>
               </>
@@ -341,7 +341,7 @@ export function SubmitJobClient() {
               Before you <em>submit.</em>
             </h2>
             <p className="pk-sec-lead">
-              No posting written yet? Start from a <Link href="/hiring-kit/estate-planning-attorney">hiring kit</Link> or talk
+              No posting written yet? Start from a <Link href="/hiring-kit">hiring kit</Link> or talk
               it through with Justin, our owner. Happy to chat anytime.
             </p>
           </div>

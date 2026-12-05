@@ -137,7 +137,7 @@ export default function JobsClient({ roleParam, cityParam }: { roleParam: string
         </div>
         {band && (
           <p className="rc-guide">
-            <Link href={`/salaries/${roleSlug}/${citySlug}`}>
+            <Link href={`/salaries?role=${roleSlug}&city=${citySlug}`}>
               {city.name} {role.name.toLowerCase()} salary guide <PkArrow size={14} />
             </Link>
           </p>

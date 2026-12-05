@@ -228,7 +228,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
           <section className="js-sec">
             <div className="js-sec-head">
               <h3 className="js-h3">How the pay compares</h3>
-              <Link href={`/salaries/${job.role}/${job.city}`} className="js-link">
+              <Link href={`/salaries?role=${job.role}&city=${job.city}`} className="js-link">
                 {cityName} salary guide <Arrow />
               </Link>
             </div>

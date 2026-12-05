@@ -68,21 +68,21 @@ export default async function CityLocationPage({ params }: PageProps) {
   const tools = [
     {
       meta: "Job boards",
-      title: `Where to post in ${city.name}`,
-      text: "Legal boards compared on cost, reach and time to first applicant.",
-      href: `/where-to-post/${city.slug}`,
+      title: "Where to post a job",
+      text: "Legal job boards compared, with the published prices we could confirm.",
+      href: "/where-to-post-a-job",
     },
     {
       meta: "Talent sources",
-      title: `Where ${city.name} hires come from`,
-      text: "The firms, courts and programmes your next hire is likely to come from.",
-      href: `/where-to-hire/${city.slug}`,
+      title: "Where to hire from",
+      text: "Law schools, paralegal programs and bar groups, and how to reach each.",
+      href: "/where-to-hire-from",
     },
     {
       meta: "Interview kit",
       title: "Hiring kits",
       text: "Job post template, interview questions and a scorecard for each role.",
-      href: "/hiring-kit/estate-planning-attorney",
+      href: "/hiring-kit",
     },
   ];
 
@@ -159,7 +159,7 @@ export default async function CityLocationPage({ params }: PageProps) {
             <span>Median</span>
           </div>
           {rows.map(({ r, b }) => (
-            <Link key={r.slug} href={`/salaries/${r.slug}/${city.slug}`} className="rl-tr">
+            <Link key={r.slug} href={`/salaries?role=${r.slug}&city=${city.slug}`} className="rl-tr">
               <span className="rl-city">{r.name}</span>
               <span data-l="1–3 yrs">{fmt.range(b.b1)}</span>
               <span data-l="4–7 yrs">{fmt.range(b.b2)}</span>
