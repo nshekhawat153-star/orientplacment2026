@@ -83,7 +83,6 @@ export function FindCandidatesClient() {
   const [browsing, setBrowsing] = useState(false);
   const [unlocked, setUnlocked] = useState<Record<string, UnlockResponse>>({});
   const [activeTeaserId, setActiveTeaserId] = useState<string | null>(null);
-  const [signedTeaserId, setSignedTeaserId] = useState<string | null>(null);
   const [gateTeaser, setGateTeaser] = useState<Teaser | null>(null);
 
   const [lead, setLead] = useState<{ name: string; title: string; firm: string; email: string } | null>(null);
@@ -415,32 +414,19 @@ export function FindCandidatesClient() {
     void doUnlock(t, info.email);
   };
 
-  const handleTermsSign = (signedInfo: { name: string; title: string; firm: string }) => {
-    if (termsModal.candidate) {
-      const signerEmail = lead?.email || parseLead(readStorage(LEAD_KEY))?.email || "";
-      if (signerEmail) {
-        void sendLeadToCrm({
-          form: "fee_agreement",
-          email: signerEmail,
-          company: signedInfo.firm,
-          name: signedInfo.name,
-          title: signedInfo.title,
-          search_query: lastQueryRef.current || heroTextRef.current,
-          message: `Signed the fee agreement for candidate ${termsModal.candidate.id}`,
-        });
-      }
-      setSignedTeaserId(termsModal.candidate.id);
-      setLead((prev) => ({
-        name: signedInfo.name,
-        title: signedInfo.title,
-        firm: signedInfo.firm,
-        email: prev?.email || "",
-      }));
-      setTermsModal({ open: false, candidate: null });
-      setViewMode("profile");
-      setToastMessage(`Thanks, ${signedInfo.firm}. The fee agreement is signed, so the candidate's details are open to you.`);
-      scrollToResults(true);
-    }
+  // "Sign the fee agreement" opens the signing page in a new tab. Record that the firm started signing.
+  const handleSignClick = () => {
+    if (!termsModal.candidate) return;
+    const known = lead || parseLead(readStorage(LEAD_KEY));
+    if (!known?.email) return;
+    void sendLeadToCrm({
+      form: "fee_agreement",
+      email: known.email,
+      company: known.firm,
+      name: known.name,
+      search_query: lastQueryRef.current || heroTextRef.current,
+      message: `Opened the fee agreement signing page for candidate ${termsModal.candidate.id}`,
+    });
   };
 
   const active = activeTeaserId ? unlocked[activeTeaserId] : undefined;
@@ -464,7 +450,7 @@ export function FindCandidatesClient() {
             candidate={teaserToSummary(active)}
             seat={seat}
             isUnlocked
-            isSigned={signedTeaserId === active.teaser_id}
+            isSigned={false}
             lead={lead}
             resumeDoc={{
               title: active.resume.title,
@@ -534,9 +520,8 @@ export function FindCandidatesClient() {
       {termsModal.open && (
         <TermsSignatureModal
           candidate={termsModal.candidate}
-          initialLead={lead}
           onClose={() => setTermsModal({ open: false, candidate: null })}
-          onSign={handleTermsSign}
+          onSignClick={handleSignClick}
         />
       )}
 

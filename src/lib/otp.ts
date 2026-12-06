@@ -1,4 +1,7 @@
 import crypto from "crypto";
+import { EMAIL_COLORS, EMAIL_FONTS, wrapEmail } from "./email-template";
+
+const EMAIL_FONTS_AND_COLORS = { ...EMAIL_FONTS, ...EMAIL_COLORS };
 
 /**
  * Email OTP helpers: stateless signed tokens, code generation, in-memory rate
@@ -240,21 +243,41 @@ export async function sendResendEmail(p: EmailPayload): Promise<boolean> {
 }
 
 export function buildOtpEmail(from: string, to: string, name: string, code: string): EmailPayload {
-  const n = escapeHtml(name);
+  const n = escapeHtml(name || "there");
+  const c = escapeHtml(code);
+  const minutes = Math.round(OTP_TTL_MS / 60000);
+  const { SANS, SERIF, MONO, NAVY, BLUE, MUTED } = EMAIL_FONTS_AND_COLORS;
+
+  const content =
+    `<h1 class="oe-h1" style="margin:0 0 14px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:normal;color:${NAVY};letter-spacing:-0.01em;">Hi ${n},</h1>` +
+    `<p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#334155;">` +
+    `Thanks for taking a look at our candidates. Enter this code to open the redacted resume. It only takes a moment.</p>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px;">` +
+    `<tr><td align="center" style="padding:26px 16px;background-color:#F4F7FD;border:1px solid #DBE5FF;border-radius:12px;">` +
+    `<p style="margin:0 0 10px;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:${BLUE};">Your verification code</p>` +
+    `<p class="oe-code" style="margin:0;font-family:${MONO};font-size:42px;line-height:1.1;font-weight:700;letter-spacing:10px;color:${NAVY};">${c}</p>` +
+    `</td></tr></table>` +
+    `<p style="margin:0 0 28px;text-align:center;font-family:${SANS};font-size:13px;color:${MUTED};">This code expires in ${minutes} minutes.</p>` +
+    `<p style="margin:0 0 22px;padding:14px 16px;border-left:3px solid ${BLUE};background-color:#FAF9F5;font-family:${SANS};font-size:14px;line-height:1.6;color:#475569;">` +
+    `Didn&rsquo;t ask for this? No worries, you can ignore this email. Nothing opens without the code.</p>` +
+    `<p style="margin:0;font-family:${SANS};font-size:15px;line-height:1.6;color:#334155;">Warmly,<br/><strong style="color:${NAVY};">The Orion Placement team</strong></p>`;
+
   return {
     from,
     to,
     subject: `Your Orion Placement code: ${code}`,
-    html:
-      `<p>Hi ${n},</p>` +
-      `<p>Thanks for your interest in our candidates. Your code is:</p>` +
-      `<p style="font-size:28px;font-weight:700;letter-spacing:4px">${escapeHtml(code)}</p>` +
-      `<p>It expires in 10 minutes. If you didn't request this, you can safely ignore this email.</p>` +
-      `<p>Warmly,<br/>The Orion Placement team</p>`,
+    html: wrapEmail(content, {
+      preheader: `Your Orion Placement code is ${c}. It expires in ${minutes} minutes.`,
+    }),
     text:
-      `Hi ${name},\n\nThanks for your interest in our candidates. Your code is: ${code}\n\n` +
-      `It expires in 10 minutes. If you didn't request this, you can safely ignore this email.\n\n` +
-      `Warmly,\nThe Orion Placement team`,
+      `Hi ${name || "there"},\n\n` +
+      `Thanks for taking a look at our candidates. Enter this code to open the redacted resume:\n\n` +
+      `    ${code}\n\n` +
+      `This code expires in ${minutes} minutes.\n\n` +
+      `Didn't ask for this? No worries, you can ignore this email. Nothing opens without the code.\n\n` +
+      `Warmly,\nThe Orion Placement team\n\n` +
+      `Orion Placement LLC, 510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301\n` +
+      `Questions? Just reply to this email.`,
   };
 }
 
