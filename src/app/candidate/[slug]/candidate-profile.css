@@ -369,3 +369,10 @@
   outline: 2px solid #93C5FD;
   outline-offset: 3px;
 }
+.cr-stats { display: grid; grid-template-columns: 1fr 1fr; max-width: 420px; margin: 0 0 16px; background: #F4F7FD; border-radius: 12px; }
+.cr-stat { margin: 0; padding: 13px 16px 14px; display: flex; flex-direction: column; gap: 4px; }
+.cr-stat + .cr-stat { border-left: 1px solid #E1E8F5; }
+.cr-stat span { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
+.cr-stat strong { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.1; color: #08142A; white-space: nowrap; }
+.cr-stat.is-years strong { color: #1D4ED8; }
+.cr-stat strong small { font-family: var(--body); font-size: 14px; font-weight: 500; color: #64748B; margin-left: 4px; }

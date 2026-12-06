@@ -6,7 +6,7 @@ const ITEMS = [
   { num: "Net 15", label: "Due 15 days after start" },
   { num: "90 days", label: "Replacement guarantee" },
   { num: "$0", label: "No upfront fees" },
-  { num: "Quick", label: "We reply quickly" },
+  { num: "24 hrs", label: "We reply within 24 hours" },
 ];
 
 // Each half of the track holds the items several times so it is always wider than the screen,
@@ -69,7 +69,7 @@ export function TermsTicker() {
         }
         .ha-tk-lbl {
           font-family: var(--mono);
-          font-size: 13px;
+          font-size: 15px;
           font-weight: 500;
           letter-spacing: 0.12em;
           text-transform: uppercase;
@@ -85,7 +85,7 @@ export function TermsTicker() {
           .ha-tk-item { padding: 0 36px; gap: 12px; }
           .ha-tk-item::after { height: 26px; }
           .ha-tk-num { font-size: 32px; }
-          .ha-tk-lbl { font-size: 13px; letter-spacing: 0.1em; }
+          .ha-tk-lbl { font-size: 15px; letter-spacing: 0.1em; }
         }
         @media (prefers-reduced-motion: reduce) {
           .ha-tk-track { animation: none; }

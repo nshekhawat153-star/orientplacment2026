@@ -267,7 +267,7 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
           <div className="benchmark-head">
             <h3 className="clean-subhead">Market Compensation Benchmark</h3>
             <Link
-              href={`/salaries/${job.role}/${job.city}`}
+              href={`/salaries?role=${job.role}&city=${job.city}`}
               className="benchmark-link"
             >
               See {cityObj?.name} salary guide →

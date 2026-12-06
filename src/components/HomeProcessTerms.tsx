@@ -21,13 +21,13 @@ const STEPS = [
     n: "01",
     when: "Start here",
     title: "Tell us about your open position",
-    body: "Justin takes the details: practice, market, years and pay. We reply quickly.",
+    body: "We take the details: the role, market, years of experience and pay. We reply quickly.",
   },
   {
     n: "02",
     when: "No commitment",
     title: "Review a redacted resume",
-    body: `For each submission from a ${trust.activePool} legal pool, Jon sends a redacted resume (also called a blind resume) with our notes and pay expectations. Justin sends the fee agreement before details, which follow with the candidate's approval.`,
+    body: `For each submission from our pool of ${trust.activePool} active candidates, we send a redacted resume (also called a blind resume) with our notes and pay expectations. The fee agreement comes before details, which follow with the candidate's approval.`,
   },
   {
     n: "03",

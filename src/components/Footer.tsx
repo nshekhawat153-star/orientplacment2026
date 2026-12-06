@@ -5,28 +5,37 @@ import "./footer.css";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { orionLine, cities, roles, trust } from "@/data";
+import { orionLine, trust } from "@/data";
 import { RatingBadge } from "./Rating";
 import { GMark } from "./icons";
 
 // Footer columns. Every link points at a page that exists.
 const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
-    title: "For law firms",
+    title: "For employers",
     links: [
       ["Request candidates", "/find-candidates"],
-      ["Submit an open position", "/submit-job"],
+      ["Post a free job", "/submit-job"],
       ["Fees and guarantee", "/fees"],
-      ["Legal recruiting for firms", "/employers"],
+      ["Recruiting for employers", "/employers"],
+    ],
+  },
+  {
+    title: "Industries",
+    links: [
+      ["Legal", "/industries/legal"],
+      ["Finance", "/industries/finance"],
+      ["Executives", "/industries/executives"],
     ],
   },
   {
     title: "Hiring resources",
     links: [
-      ["Salary guides", "/salaries/estate-planning-attorney/houston-tx"],
-      ["Hiring kits", "/hiring-kit/estate-planning-attorney"],
-      ["Where to post a job", "/where-to-post/houston-tx"],
-      ["Where to hire from", "/where-to-hire/houston-tx"],
+      ["Salary guides", "/salaries"],
+      ["Hiring kits", "/hiring-kit"],
+      ["Where to post a job", "/where-to-post-a-job"],
+      ["Where to hire from", "/where-to-hire-from"],
+      ["Resources", "/resources"],
     ],
   },
   {
@@ -35,7 +44,7 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
       ["Open jobs", "/jobs"],
       ["Submit your resume", "/upload-resume"],
       ["Check your salary", "/salary-check"],
-      ["Best firms to work for", "/best-law-firms/houston-tx"],
+      ["Best firms to work for", "/best-law-firms"],
     ],
   },
   {
@@ -236,9 +245,6 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
           </div>
           <div className="ft-top-side">
             <RatingBadge size="sm" dark link />
-            <a className="ft-call" href={trust.calendly} target="_blank" rel="noopener noreferrer">
-              Book a call with our team <FtArrow />
-            </a>
           </div>
         </div>
 
@@ -257,30 +263,6 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
             </div>
           ))}
         </nav>
-
-        {/* Directory: practice areas and cities as compact inline lists */}
-        <div className="ft-dir">
-          <div className="ft-dir-row">
-            <h3>Practice areas</h3>
-            <ul>
-              {roles.map((r) => (
-                <li key={r.slug}>
-                  <Link href={`/roles/${r.slug}`}>{r.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="ft-dir-row">
-            <h3>Cities</h3>
-            <ul>
-              {cities.map((c) => (
-                <li key={c.slug}>
-                  <Link href={`/locations/${c.stateSlug}/${c.citySlug}`}>{c.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
 
         {/* Base */}
         <div className="ft-base">

@@ -20,9 +20,23 @@ interface FounderView {
   id: "justin" | "jon";
   /** Two facts the client confirmed in the questionnaire */
   stats: Array<{ value: string; label: string }>;
-  link: { label: string; href: string; external?: boolean };
+  link?: { label: string; href: string; external?: boolean };
+  /** Phrases from the bio to highlight (must appear word for word in the bio) */
+  marks: string[];
   /** Where the face sits in the photo, so both crops line up */
   focus: string;
+}
+
+/** Wraps the listed phrases in <mark>. Phrases not found in the text are ignored. */
+function Highlighted({ text, marks }: { text: string; marks: string[] }) {
+  if (!marks.length) return <>{text}</>;
+  const esc = marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const parts = text.split(new RegExp(`(${esc.join("|")})`, "g"));
+  return (
+    <>
+      {parts.map((part, i) => (marks.includes(part) ? <mark key={i}>{part}</mark> : <React.Fragment key={i}>{part}</React.Fragment>))}
+    </>
+  );
 }
 
 const FOUNDERS: FounderView[] = [
@@ -30,9 +44,9 @@ const FOUNDERS: FounderView[] = [
     id: "justin",
     stats: [
       { value: "11 yrs", label: "in recruiting" },
-      { value: trust.clientFirms, label: "signed law firms" },
+      { value: trust.clientFirms, label: "signed clients" },
     ],
-    link: { label: "Book a call with Justin", href: trust.calendly, external: true },
+    marks: ["strategic hires", "land the roles"],
     focus: "50% 30%",
   },
   {
@@ -41,7 +55,7 @@ const FOUNDERS: FounderView[] = [
       { value: "20 yrs", label: "in recruiting" },
       { value: trust.placements, label: "placements made" },
     ],
-    link: { label: "Read the reviews", href: "#reviews" },
+    marks: ["senior executives and influential leaders", "the right people"],
     focus: "68% 22%",
   },
 ];
@@ -49,8 +63,7 @@ const FOUNDERS: FounderView[] = [
 export function PersonCard({ pid }: { pid: "justin" | "jon"; row?: boolean }) {
   const p = people.find((x) => x.id === pid) || people[0];
   const v = FOUNDERS.find((f) => f.id === pid) || FOUNDERS[0];
-  const href = pid === "justin" ? p.calendly || v.link.href : v.link.href;
-
+  
   return (
     <article className="fdr-card" id={`founder-${pid}`}>
       <div className="fdr-photo">
@@ -72,7 +85,9 @@ export function PersonCard({ pid }: { pid: "justin" | "jon"; row?: boolean }) {
       <div className="fdr-body">
         <h3 className="fdr-name">{p.name}</h3>
         <p className="fdr-title">{p.title}</p>
-        <p className="fdr-does">{p.does}</p>
+        <p className="fdr-does">
+          <Highlighted text={p.does} marks={v.marks} />
+        </p>
 
         <dl className="fdr-stats">
           {v.stats.map((st) => (
@@ -83,12 +98,8 @@ export function PersonCard({ pid }: { pid: "justin" | "jon"; row?: boolean }) {
           ))}
         </dl>
 
-        {v.link.external ? (
-          <a className="fdr-link" href={href} target="_blank" rel="noopener noreferrer">
-            {v.link.label} <ArrowIcon />
-          </a>
-        ) : (
-          <a className="fdr-link" href={href}>
+        {v.link && (
+          <a className="fdr-link" href={v.link.href}>
             {v.link.label} <ArrowIcon />
           </a>
         )}
@@ -103,7 +114,7 @@ export function FounderCta({ className = "" }: { className?: string }) {
     <p className={`fdr-cta ${className}`.trim()}>
       Have an open position to fill?{" "}
       <Link href="/hire-attorneys">
-        Submit Now <ArrowIcon />
+        Post a free job <ArrowIcon />
       </Link>
     </p>
   );

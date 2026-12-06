@@ -1,20 +1,18 @@
 import React from "react";
-import { Job, fmt, findCity } from "@/data";
-import { practiceLabel, modeLabel } from "./jobUtils";
+import { payText, postedLabel, type JobView } from "@/lib/job-view";
 
 /* Compact job card for the /jobs list (left column).
-   Shows only what a candidate scans for: practice, title, firm, pay,
+   Shows only what a candidate scans for: practice, title, employer, pay,
    experience, office and where. Full detail lives in the side pane. */
 
 interface JobListCardProps {
-  job: Job;
+  job: JobView;
   selected: boolean;
-  onSelect: (job: Job) => void;
+  onSelect: (job: JobView) => void;
 }
 
 export function JobListCard({ job: j, selected, onSelect }: JobListCardProps) {
-  const city = findCity(j.city);
-
+  const posted = postedLabel(j);
   return (
     <button
       type="button"
@@ -24,36 +22,31 @@ export function JobListCard({ job: j, selected, onSelect }: JobListCardProps) {
       data-id={j.id}
     >
       <span className="jl-top">
-        <span className="jl-practice">{practiceLabel(j.role)}</span>
-        {j.urgentlyHiring && (
+        <span className="jl-practice">{j.practice}</span>
+        {(j.isNew || j.urgent) && (
           <span className="jl-urgent">
             <span aria-hidden="true" />
-            Hiring now
+            {j.isNew ? "New" : "Hiring now"}
           </span>
         )}
       </span>
 
       <span className="jl-title">{j.title}</span>
-      <span className="jl-firm">
-        {j.firmType} · {j.firmSize}
-      </span>
+      <span className="jl-firm">{j.employer}</span>
 
       <span className="jl-pay">
-        {fmt.range(j.band)}
-        <small>base</small>
+        {payText(j.pay)}
+        {j.pay && j.pay.period === "year" && <small>base</small>}
       </span>
 
       <span className="jl-facts">
-        <span>{j.years}</span>
-        <span>{modeLabel(j.mode)}</span>
-        <span>
-          {j.area}
-          {city && !j.area.includes(city.name) ? `, ${city.name}` : ""}
-        </span>
+        {j.years && <span>{j.years}</span>}
+        <span>{j.mode}</span>
+        <span>{j.location}</span>
       </span>
 
       <span className="jl-foot">
-        <span>Posted {fmt.date(j.posted)}</span>
+        <span>{posted ? `Posted ${posted}` : "Recently posted"}</span>
         <span className="jl-view" aria-hidden="true">
           View open position
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">

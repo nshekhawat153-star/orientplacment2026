@@ -2,12 +2,40 @@
 
 import React, { useState } from "react";
 import { PkCheck, PkArrow } from "@/components/PageKit";
+import { sendLeadToCrmDetailed, leadFailureMessage, isLeadEmail } from "@/lib/crm-lead";
 
 /* Request the full profile for one candidate (work email + firm). */
 export function RequestProfile({ headline }: { headline: string }) {
   const [email, setEmail] = useState("");
   const [firm, setFirm] = useState("");
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [honey, setHoney] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    if (!isLeadEmail(email)) {
+      setProblem("Please enter a valid work email.");
+      return;
+    }
+    setBusy(true);
+    setProblem("");
+    const res = await sendLeadToCrmDetailed(
+      {
+        form: "request_profile",
+        email,
+        company: firm,
+        message: `Requested the full profile: ${headline}`,
+        honeypot: honey,
+      },
+      { dedupe: false },
+    );
+    setBusy(false);
+    if (res.status === "failed") setProblem(leadFailureMessage(res, "We couldn't send your request. Please try again."));
+    else setSent(true);
+  }
 
   if (sent) {
     return (
@@ -25,12 +53,7 @@ export function RequestProfile({ headline }: { headline: string }) {
   }
 
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (email.trim()) setSent(true);
-      }}
-    >
+    <form onSubmit={submit} noValidate>
       <span className="pk-form-k">Free · no commitment</span>
       <h2 className="pk-form-h">Get the full profile</h2>
       <p className="cp-form-sub">{headline}</p>
@@ -57,8 +80,14 @@ export function RequestProfile({ headline }: { headline: string }) {
           <input type="text" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Firm name" autoComplete="organization" />
         </label>
       </div>
-      <button type="submit" className="pk-btn is-primary cp-send">
-        Request the redacted resume <PkArrow />
+      <input type="text" name="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honey} onChange={(e) => setHoney(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+      {problem && (
+        <p role="alert" style={{ color: "#B42318", fontSize: 14, margin: "0 0 12px" }}>
+          {problem}
+        </p>
+      )}
+      <button type="submit" className="pk-btn is-primary cp-send" disabled={busy} aria-busy={busy}>
+        {busy ? "Sending..." : "Request the redacted resume"} {!busy && <PkArrow />}
       </button>
       <p className="pk-form-fine">The candidate’s current employer is never contacted.</p>
     </form>

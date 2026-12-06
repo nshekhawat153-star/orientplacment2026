@@ -8,6 +8,19 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   cacheComponents: true,
+  // The old per-city "where to post" / "where to hire" pages were replaced by two national guides.
+  // `:path*` also matches the bare path, and never matches /where-to-post-a-job (different segment).
+  async redirects() {
+    return [
+      { source: "/where-to-post/:path*", destination: "/where-to-post-a-job", permanent: true },
+      { source: "/where-to-hire/:path*", destination: "/where-to-hire-from", permanent: true },
+      // Salary guides, hiring kits and best firms are now single lead-magnet pages. `:path+` needs at least one
+      // segment, so the main pages themselves are NOT redirected.
+      { source: "/salaries/:path+", destination: "/salaries", permanent: true },
+      { source: "/hiring-kit/:path+", destination: "/hiring-kit", permanent: true },
+      { source: "/best-law-firms/:path+", destination: "/best-law-firms", permanent: true },
+    ];
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

@@ -29,7 +29,7 @@ export function CityPayTable({ citySlug }: { citySlug: string }) {
       return (
         <tr key={r.slug} className={r.built ? "here" : ""}>
           <td data-label="Role">
-            <Link href={`/salaries/${r.slug}/${citySlug}`}>{r.name}</Link>
+            <Link href={`/salaries?role=${r.slug}&city=${citySlug}`}>{r.name}</Link>
           </td>
           <td className="r" data-label="Base range">
             <Mark>{range}</Mark>
@@ -93,7 +93,7 @@ export function RolePayTable({
       return (
         <tr key={c.slug} className={c.slug === hereCitySlug ? "here" : ""}>
           <td data-label="City">
-            <Link href={`/salaries/${roleSlug}/${c.slug}`}>
+            <Link href={`/salaries?role=${roleSlug}&city=${c.slug}`}>
               {c.name}, {c.state}
             </Link>
           </td>
@@ -147,7 +147,7 @@ export function Neighbours({
     .filter((x) => x.slug !== roleSlug && cityBands[x.slug])
     .map((x) => (
       <li key={x.slug}>
-        <Link href={`/salaries/${x.slug}/${citySlug}`}>
+        <Link href={`/salaries?role=${x.slug}&city=${citySlug}`}>
           <span>{x.name}</span>
           <span className="v">median <Mark>{fmt.k(cityBands[x.slug].median)}</Mark></span>
         </Link>
@@ -160,7 +160,7 @@ export function Neighbours({
       const b = findBand(x.slug, roleSlug)!;
       return (
         <li key={x.slug}>
-          <Link href={`/salaries/${roleSlug}/${x.slug}`}>
+          <Link href={`/salaries?role=${roleSlug}&city=${x.slug}`}>
             <span>
               {x.name}, {x.state}
             </span>

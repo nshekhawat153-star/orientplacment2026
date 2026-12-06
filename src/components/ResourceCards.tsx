@@ -19,7 +19,7 @@ export function ResourceCards({
     { href: string; icon: string; tag: string; title: string; desc: string; get: string }
   > = {
     leaf: {
-      href: "/salaries/estate-planning-attorney/houston-tx",
+      href: "/salaries",
       icon: "chart",
       tag: "COMPENSATION",
       title: "Salary guides",
@@ -27,7 +27,7 @@ export function ResourceCards({
       get: "Market bands, median base pay, and bonus structures",
     },
     kit: {
-      href: "/hiring-kit/estate-planning-attorney",
+      href: "/hiring-kit",
       icon: "doc",
       tag: "INTERVIEW KIT",
       title: "Hiring kits",
@@ -35,20 +35,20 @@ export function ResourceCards({
       get: "Job posting template, screening questions, rubric",
     },
     post: {
-      href: "/where-to-post/houston-tx",
+      href: "/where-to-post-a-job",
       icon: "post",
       tag: "JOB BOARDS",
       title: "Where to post a job",
-      desc: "Legal job boards compared on candidate quality, cost-per-applicant, and fill speed.",
-      get: "Board cost comparisons & time-to-first-applicant",
+      desc: "Legal job boards compared, with real published prices where we could confirm them.",
+      get: "Bar association rates, free options and which board fits which role",
     },
     hire: {
-      href: "/where-to-hire/houston-tx",
+      href: "/where-to-hire-from",
       icon: "school",
       tag: "TALENT POOLS",
       title: "Where to hire from",
-      desc: "Accredited law schools, clerkship programs, and regional legal bar associations.",
-      get: "Direct placement contacts & recruitment calendar",
+      desc: "Law schools, paralegal programs, bar associations and lateral sources, and how to reach each.",
+      get: "Where each source fits and when it works best",
     },
     fees: {
       href: "/fees",
@@ -70,8 +70,8 @@ export function ResourceCards({
   const list = keys.map((k) => {
     const item = { ...all[k] };
     if (set === "city") {
-      if (k === "post") item.title = "Where to post in Houston";
-      if (k === "hire") item.title = "Where Houston hires come from";
+      if (k === "post") item.title = "Where to post a job";
+      if (k === "hire") item.title = "Where to hire from";
       if (k === "kit") item.title = "Hiring kits";
     }
     return item;

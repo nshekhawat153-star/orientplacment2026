@@ -3,9 +3,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { TrustTicker, RatingBadge } from "@/components/Rating";
 import { HomeReviews } from "@/components/HomeReviews";
+import { HomeIndustries } from "@/components/HomeIndustries";
+import { HomeMission } from "@/components/HomeMission";
 import { HomeProcessTerms } from "@/components/HomeProcessTerms";
 import { PeopleSection, FounderCta } from "@/components/PeopleSection";
-import { HomeFaqTools, HOME_FAQS } from "@/components/HomeFaqTools";
+import { HomeFaqTools, HomeResources, HOME_FAQS } from "@/components/HomeFaqTools";
 import { HomeStickyBar } from "@/components/HomeStickyBar";
 import { ScrollRevealProvider } from "@/components/ScrollRevealProvider";
 import { HomeFinalCta } from "@/components/HomeFinalCta";
@@ -46,7 +48,7 @@ export default function HomePage() {
         },
         areaServed: "US",
         description:
-          "Contingency legal recruiting for small and mid-size law firms: attorneys, paralegals and legal assistants.",
+          "Contingency recruiting for employers hiring in legal, finance and executive search: attorneys, paralegals, finance and accounting professionals and senior leaders.",
       },
       {
         "@type": "FAQPage",
@@ -131,8 +133,14 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* 3b. Industries we serve, right under the founders */}
+        <HomeIndustries />
+
         {/* 4. Google Reviews — shown before candidates so visitors trust the cards */}
         <HomeReviews />
+
+        {/* 4b. Our mission, right under the reviews */}
+        <HomeMission />
 
         {/* 6. How it works + what it costs (one light section) */}
         <HomeProcessTerms />
@@ -144,11 +152,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 8. FAQ + free hiring tools (one section) */}
+        {/* 9. FAQ (full width) with the "still have a question?" card under it */}
         <HomeFaqTools />
+
 
         {/* 11. Closing section: law firms and candidates (hero background, no video) */}
         <HomeFinalCta />
+        {/* 8. Free hiring resources, their own section above the FAQ */}
+        <HomeResources />
       <div className="mbar">
         <Link className="btn btn-primary" href="/find-candidates">
           Request candidates

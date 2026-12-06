@@ -4,7 +4,7 @@ export * from "./types";
 
 export const asOf = "October 2026";
 export const source = "Orion placement and verified market records";
-export const orionLine = "Orion Placement is a legal recruiting firm in Fort Lauderdale that has placed attorneys and paralegals with law firms across the US since 2022.";
+export const orionLine = "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance and accounting professionals and senior leaders with employers across the US since 2022.";
 export const sendingDomains: string[] = ["orionplacement.com"];
 
 export const terms = {
@@ -46,7 +46,8 @@ export const people: Person[] = [
     "title": "Co-Founder & Owner",
     "email": "justin@orionplacement.com",
     "note": "11 years of recruiting industry experience, including recruitment consulting for SMBs and enterprise talent acquisition.",
-    "does": "Spent several years consulting enterprise clients at the world's largest tech recruiting firm before co-founding Orion Placement.",
+    "does": "Knows how stressful an open position can be. Justin helps firms and companies make strategic hires that support their growth, and helps candidates land the roles they've been working toward.",
+    "linkedin": "https://www.linkedin.com/in/justin-sofman-b9a32a65",
     "photo": "/justin-sofman.png",
     "calendly": "https://calendly.com/orionplacement/call-with-justin"
   },
@@ -57,7 +58,8 @@ export const people: Person[] = [
     "title": "Co-Founder",
     "email": "jon@orionplacement.com",
     "note": "Approximately 20 years of recruiting experience, bringing extensive expertise in talent acquisition and recruiting operations.",
-    "does": "Two decades of recruiting, with strong relationships among senior leaders and decision-makers across industries.",
+    "does": "Focuses on senior leadership hires. Jon builds relationships with senior executives and influential leaders across industries, so you meet the right people without the guesswork.",
+    "linkedin": "https://www.linkedin.com/in/jonmissirlian/",
     "photo": "/images/founders/jon-missirlian.jpg"
   }
 ];
@@ -2004,122 +2006,6 @@ export const snapshots: Record<string, { firmsHiring: number; shortlistDays: str
     "onsiteShare": "7 in 10"
   }
 };
-export const placesToPost: Record<string, Array<{ name: string; cost: string; reach: string; firstApplicant: string; bestFor: string }>> = {
-  "houston-tx": [
-    {
-      "name": "Houston Bar Association career centre",
-      "cost": "$250 per 30 days",
-      "reach": "Houston attorneys",
-      "firstApplicant": "3–5 days",
-      "bestFor": "Houston attorney roles"
-    },
-    {
-      "name": "State Bar of Texas career centre",
-      "cost": "$300 per 30 days",
-      "reach": "Texas-licensed attorneys",
-      "firstApplicant": "3–7 days",
-      "bestFor": "Licensed attorneys statewide"
-    },
-    {
-      "name": "Law school job boards (UH, South Texas, Thurgood Marshall)",
-      "cost": "Free",
-      "reach": "Students and recent graduates",
-      "firstApplicant": "1–2 weeks",
-      "bestFor": "Law clerks and first-year associates"
-    },
-    {
-      "name": "LinkedIn Jobs",
-      "cost": "$10–$40 per day promoted",
-      "reach": "Broad, all levels",
-      "firstApplicant": "1–2 days",
-      "bestFor": "Volume; mid-level attorneys"
-    },
-    {
-      "name": "Indeed",
-      "cost": "Free or $5–$25 per day sponsored",
-      "reach": "Broad, staff roles",
-      "firstApplicant": "Same day",
-      "bestFor": "Legal assistants and paralegals"
-    },
-    {
-      "name": "Your firm's own careers page",
-      "cost": "Free",
-      "reach": "People who already know you",
-      "firstApplicant": "Varies",
-      "bestFor": "Referrals and returning staff"
-    }
-  ]
-};
-export const placesToHire: Record<string, Array<{ name: string; kind: string; contact: string; cycle: string }>> = {
-  "houston-tx": [
-    {
-      "name": "University of Houston Law Center",
-      "kind": "Law school",
-      "contact": "Career development office",
-      "cycle": "On-campus interviews in August; spring postings from January"
-    },
-    {
-      "name": "South Texas College of Law Houston",
-      "kind": "Law school",
-      "contact": "Career resources office",
-      "cycle": "Fall interview programme; clerk postings year-round"
-    },
-    {
-      "name": "Thurgood Marshall School of Law",
-      "kind": "Law school",
-      "contact": "Career services office",
-      "cycle": "Fall and spring recruiting; summer clerkships from February"
-    },
-    {
-      "name": "Houston Community College paralegal programme",
-      "kind": "Paralegal programme",
-      "contact": "Programme coordinator",
-      "cycle": "Graduates in May and December"
-    },
-    {
-      "name": "San Jacinto College paralegal programme",
-      "kind": "Paralegal programme",
-      "contact": "Programme coordinator",
-      "cycle": "Graduates in May and December"
-    },
-    {
-      "name": "Houston Bar Association sections",
-      "kind": "Bar association",
-      "contact": "Section chairs and newsletters",
-      "cycle": "Monthly section meetings"
-    },
-    {
-      "name": "Houston Paralegal Association",
-      "kind": "Professional association",
-      "contact": "Job bank",
-      "cycle": "Postings year-round"
-    }
-  ]
-};
-export const lateralSources: Record<string, Array<[string, number]>> = {
-  "houston-tx": [
-    [
-      "Other small firms",
-      46
-    ],
-    [
-      "Mid-size firms",
-      24
-    ],
-    [
-      "Solo practices",
-      12
-    ],
-    [
-      "Large firms",
-      10
-    ],
-    [
-      "In-house or government",
-      8
-    ]
-  ]
-};
 export const employerTools = [
   {
     "key": "findCandidates",
@@ -2148,20 +2034,6 @@ export const employerTools = [
     "get": "A posting template, interview questions, a scorecard, an offer-letter outline and pay models.",
     "time": "Ready to copy",
     "cta": "Open the kit"
-  },
-  {
-    "key": "whereToPost",
-    "title": "Where to post in Houston",
-    "get": "Every place to post a legal job in Houston, with cost and time to the first applicant.",
-    "time": "About 3 minutes",
-    "cta": "Compare places to post"
-  },
-  {
-    "key": "whereToHire",
-    "title": "Where to hire in Houston",
-    "get": "Law schools, paralegal programmes and bar groups, who to contact and when they hire.",
-    "time": "About 3 minutes",
-    "cta": "See the sources"
   }
 ];
 export const samplePosting: string = "Estate Planning Associate Attorney – Houston, TX\n\nOur 8-attorney firm in the Galleria area is hiring an estate planning associate with 4+ years of experience. You will meet clients, draft wills and revocable trusts, and run trust administrations and probate matters with paralegal support.\n\nRequirements:\n- Licensed in Texas and in good standing\n- 4 to 7 years of estate planning practice\n- Comfortable leading client meetings on your own\n- Estate tax experience a plus; Spanish a plus\n\nSalary: $120,000 – $140,000 depending on experience, plus bonus.\nThis is an on-site position, Monday to Friday.\n\nSend your resume to hiring@examplefirm.com.";
@@ -2488,55 +2360,6 @@ export const recruiterQuestions: Array<{ q: string; why: string; term?: string; 
     "text": "No. Candidates see a description of the open role until you say yes."
   }
 ];
-export const placesToPostFit: Record<string, string[][]> = {
-  "houston-tx": [
-    [
-      "attorney"
-    ],
-    [
-      "attorney"
-    ],
-    [
-      "clerk"
-    ],
-    [
-      "attorney",
-      "paralegal"
-    ],
-    [
-      "paralegal",
-      "staff"
-    ],
-    [
-      "attorney",
-      "paralegal",
-      "staff",
-      "clerk"
-    ]
-  ]
-};
-export const placesToHireExtra: Record<string, Array<{ name: string; kind: string; contact: string; cycle: string }>> = {
-  "houston-tx": [
-    {
-      "name": "State Bar of Texas Real Estate, Probate and Trust Law Section",
-      "kind": "Bar association",
-      "contact": "Section events and newsletter",
-      "cycle": "Annual meeting and CLE through the year"
-    },
-    {
-      "name": "Houston Young Lawyers Association",
-      "kind": "Bar association",
-      "contact": "Committees and events",
-      "cycle": "Monthly events"
-    },
-    {
-      "name": "Houston Lawyers Association",
-      "kind": "Bar association",
-      "contact": "Events and member network",
-      "cycle": "Events through the year"
-    }
-  ]
-};
 export const jobTags: Record<string, string[]> = {
   "J-HOU-EP-01": [
     "Texas bar",
@@ -2648,92 +2471,6 @@ export const bestFirmsCriteria: Array<[string, string]> = [
     "4.5 or more on average, employee and client reviews."
   ]
 ];
-export const bestFirms: Record<string, Array<{ practice: string; desc: string; size: string; area: string; pay: string; mode: string; reviews: string }>> = {
-  "houston-tx": [
-    {
-      "practice": "Estate planning",
-      "desc": "Estate planning boutique",
-      "size": "8 attorneys",
-      "area": "Galleria",
-      "pay": "$120k–$145k",
-      "mode": "On-site",
-      "reviews": "4.8 of 5"
-    },
-    {
-      "practice": "Estate planning",
-      "desc": "Tax and estates firm",
-      "size": "18 attorneys",
-      "area": "Downtown",
-      "pay": "$140k–$190k",
-      "mode": "Hybrid",
-      "reviews": "4.6 of 5"
-    },
-    {
-      "practice": "Estate planning",
-      "desc": "Family and estates firm",
-      "size": "10 attorneys",
-      "area": "Katy",
-      "pay": "$110k–$135k",
-      "mode": "On-site or hybrid",
-      "reviews": "4.7 of 5"
-    },
-    {
-      "practice": "Litigation",
-      "desc": "Business litigation firm",
-      "size": "20 attorneys",
-      "area": "Galleria",
-      "pay": "$130k–$175k",
-      "mode": "On-site",
-      "reviews": "4.5 of 5"
-    },
-    {
-      "practice": "Litigation",
-      "desc": "Insurance defense firm",
-      "size": "14 attorneys",
-      "area": "Downtown",
-      "pay": "$105k–$135k",
-      "mode": "Hybrid",
-      "reviews": "4.6 of 5"
-    },
-    {
-      "practice": "Personal injury",
-      "desc": "Plaintiff personal injury firm",
-      "size": "9 attorneys",
-      "area": "Midtown",
-      "pay": "$100k–$125k",
-      "mode": "On-site",
-      "reviews": "4.9 of 5"
-    },
-    {
-      "practice": "Family law",
-      "desc": "Family law firm",
-      "size": "7 attorneys",
-      "area": "Memorial",
-      "pay": "$95k–$125k",
-      "mode": "On-site or hybrid",
-      "reviews": "4.7 of 5"
-    },
-    {
-      "practice": "Real estate",
-      "desc": "Commercial real estate firm",
-      "size": "9 attorneys",
-      "area": "Memorial",
-      "pay": "$118k–$140k",
-      "mode": "Hybrid",
-      "reviews": "4.5 of 5"
-    },
-    {
-      "practice": "Employment",
-      "desc": "Employment law firm",
-      "size": "6 attorneys",
-      "area": "Greenway Plaza",
-      "pay": "$115k–$140k",
-      "mode": "Hybrid",
-      "reviews": "4.8 of 5"
-    }
-  ]
-};
-
 // Lookups
 export function findCity(slug: string): City | undefined {
   return cities.find((c) => c.slug === slug);
@@ -2797,10 +2534,6 @@ export function matchCandidates(brief: {
     .sort((a, b) => {
       return (b.met / (b.total || 1)) - (a.met / (a.total || 1)) || (Number(b.inCity) - Number(a.inCity)) || (b.met - a.met);
     });
-}
-
-export function inBandCandidates(role: string, city: string, pay: number) {
-  return matchCandidates({ role, city }).filter((r) => r.c.pay[0] <= pay * 1.05 && r.c.pay[1] >= pay * 0.92);
 }
 
 export function salaryPosition(city: string, role: string, expKey: string, val: number) {
@@ -3042,13 +2775,8 @@ export const DATA = {
   payDrivers,
   payLevers,
   snapshots,
-  placesToPost,
-  placesToPostFit,
-  placesToHire,
-  placesToHireExtra,
   hiringKit,
   bonusNorms,
-  bestFirms,
   mustHaves,
   jobTags,
   roleIntro,
@@ -3060,6 +2788,5 @@ export const DATA = {
   samplePosting,
   sampleResume,
   resumeRules,
-  lateralSources,
   bestFirmsCriteria,
 };

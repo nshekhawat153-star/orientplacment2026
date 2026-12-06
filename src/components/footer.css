@@ -174,7 +174,7 @@
 /* ---------- Columns ---------- */
 .ft .ft-cols {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 32px;
   padding: 44px 0 40px;
 }

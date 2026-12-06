@@ -59,13 +59,13 @@ const REVIEWS: ReviewItem[] = [
     initials: "JO",
   },
   {
-    id: "vanessa-silva",
-    name: "Vanessa Silva",
+    id: "lainie-james",
+    name: "Lainie James",
     byline: "Employer client · Google review",
     quote:
-      "I worked with Orion Placement to help me hire a great engineer. I was having no luck myself using the job boards. They were able to find me a great candidate in 2 weeks! Great company. Highly recommended.",
-    highlights: ["find me a great candidate in 2 weeks", "no luck myself using the job boards"],
-    initials: "VS",
+      "Jon Missirlian has been a trusted recruiter for MS&A for quite some time, consistently delivering high-quality candidates. Beyond his professional expertise, he is always respectful and kind. Working with him has been a pleasure, and I know I can always rely on him to find top-tier talent.",
+    highlights: ["consistently delivering high-quality candidates", "I can always rely on him to find top-tier talent"],
+    initials: "LJ",
   },
 ];
 
@@ -108,10 +108,10 @@ export function ReviewCards() {
           padding: 32px 30px 26px;
           box-shadow: 0 2px 10px rgba(8, 20, 42, 0.04);
         }
-        .ha-rv-stars { color: #F59E0B; font-size: 17px; letter-spacing: 2px; margin-bottom: 18px; }
+        .ha-rv-stars { color: #F59E0B; font-size: 19px; letter-spacing: 2px; margin-bottom: 18px; }
         .ha-rv-quote {
           margin: 0 0 22px;
-          font-size: 16px;
+          font-size: 18px;
           line-height: 1.7;
           color: #1E293B;
         }
@@ -131,8 +131,8 @@ export function ReviewCards() {
           font-family: var(--mono); font-size: 12px; font-weight: 700;
           color: #1D4ED8; background: #EFF6FF; border: 1px solid #DBEAFE;
         }
-        .ha-rv-name { font-size: 15px; font-weight: 600; color: #08142A; line-height: 1.3; }
-        .ha-rv-byline { font-size: 13px; color: #64748B; line-height: 1.4; }
+        .ha-rv-name { font-size: 17px; font-weight: 600; color: #08142A; line-height: 1.3; }
+        .ha-rv-byline { font-size: 15px; color: #64748B; line-height: 1.4; }
         .ha-rv-g { margin-left: auto; flex: 0 0 auto; display: inline-flex; }
         .ha-rv-g svg { width: 22px; height: 22px; }
         @media (max-width: 1024px) {
@@ -142,7 +142,7 @@ export function ReviewCards() {
           /* phones: only the first three reviews */
           .ha-rv-card:nth-of-type(n + 4) { display: none; }
           .ha-rv-card { padding: 24px 20px 20px; }
-          .ha-rv-quote { font-size: 15.5px; }
+          .ha-rv-quote { font-size: 17px; }
         }
       `}</style>
 

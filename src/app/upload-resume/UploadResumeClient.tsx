@@ -5,8 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import "@/app/jobs/jobs-redesign.css";
 import "./upload-resume.css";
-import { roles, cities, jobs, findRole, findCity, parseResume, matchJobs, Job } from "@/data";
+import { roles, cities, jobs, findRole, findCity, parseResume, Job } from "@/data";
 import { JobListCard } from "@/app/jobs/components/JobListCard";
+import { useLiveJobs } from "@/app/jobs/components/useLiveJobs";
+import { roleCityQuery } from "@/lib/job-view";
+import { OrionApiError, friendlyError, isValidResumeFile, postApplication, type JobsQuery } from "@/lib/orion-api";
+import { isLeadEmail } from "@/lib/crm-lead";
 import { CandidatePrivacy } from "@/components/CandidatePrivacy";
 import { PkHero, PkSection, PkFaq, PkCallCard, PkCheck, PkArrow } from "@/components/PageKit";
 
@@ -36,6 +40,9 @@ export function UploadResumeClient() {
   const router = useRouter();
 
   const [fileName, setFileName] = useState("");
+  // The file that will be sent (PDF, DOC or DOCX). A .txt only prefills the basics and can't be sent.
+  const [attach, setAttach] = useState<File | null>(null);
+  const [fileNote, setFileNote] = useState("");
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasteText, setPasteText] = useState("");
   const [ready, setReady] = useState(false); // something was uploaded or pasted
@@ -51,6 +58,9 @@ export function UploadResumeClient() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  const [honeypot, setHoneypot] = useState("");
 
   // Links from job cards arrive as /upload-resume#role=...&city=...&job=...
   useEffect(() => {
@@ -81,14 +91,36 @@ export function UploadResumeClient() {
 
   const onFile = (file?: File) => {
     if (!file) return;
+    const isText = /\.txt$/i.test(file.name) || file.type === "text/plain";
+    if (isValidResumeFile(file)) {
+      setAttach(file);
+      setFileNote("");
+    } else if (isText) {
+      setAttach(null);
+      setFileNote("We read the basics from that text file. To send your resume, please attach it as a PDF, DOC or DOCX.");
+    } else {
+      setFileNote("Please choose a PDF, DOC or DOCX under 10 MB.");
+      return;
+    }
     setFileName(file.name);
     setReady(true);
-    if (/\.txt$/i.test(file.name) || file.type === "text/plain") {
+    if (isText) {
       const reader = new FileReader();
       reader.onload = () => fillFrom(String(reader.result || ""));
       reader.readAsText(file);
     }
     scrollToProfile();
+  };
+
+  const onAttach = (file?: File) => {
+    if (!file) return;
+    if (!isValidResumeFile(file)) {
+      setAttach(null);
+      setSendError("Please attach your resume as a PDF, DOC or DOCX up to 10 MB.");
+      return;
+    }
+    setAttach(file);
+    setSendError("");
   };
 
   const onPaste = () => {
@@ -98,26 +130,69 @@ export function UploadResumeClient() {
     scrollToProfile();
   };
 
-  // Matches: role picked → matching open positions; otherwise the newest ones
-  const matches = useMemo(() => {
-    if (!role) return [...jobs].sort((a, b) => b.posted.localeCompare(a.posted)).slice(0, 4);
-    return matchJobs({
-      role,
-      city: city || null,
-      years: years ? Number(years) : null,
-      mode,
-      min: minPay ? Number(minPay) : null,
-      tags: [],
-    }).map((m) => m.j);
-  }, [role, city, years, minPay, mode]);
+  // Matches: live open positions for the role, city, minimum base and office picked (newest ones when nothing is picked)
+  const matchQuery: JobsQuery = useMemo(() => {
+    const q = roleCityQuery(role, city);
+    if (minPay && Number(minPay) > 0) q.salary_min = Number(minPay) * 1000;
+    if (mode !== "any") q.remote = false;
+    return q;
+  }, [role, city, minPay, mode]);
+  const live = useLiveJobs(matchQuery, 4);
+  const matches = live.jobs;
 
   const roleObj = findRole(role);
   const cityObj = findCity(city);
 
-  const send = (e: React.FormEvent) => {
+  const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !name.trim()) return;
-    setSent(true);
+    if (sending) return;
+    if (!name.trim() || !isLeadEmail(email)) {
+      setSendError("Please add your name and a valid email.");
+      return;
+    }
+    if (!attach) {
+      setSendError("Your resume file is required. Please attach it as a PDF, DOC or DOCX.");
+      return;
+    }
+    setSending(true);
+    setSendError("");
+    try {
+      const fd = new FormData();
+      fd.set("name", name.trim());
+      fd.set("email", email.trim());
+      if (phone.trim()) fd.set("phone", phone.trim());
+      if (cityObj) {
+        fd.set("city", cityObj.name);
+        fd.set("state", cityObj.state);
+      }
+      if (Number(minPay) > 0) fd.set("expected_salary", String(Number(minPay) * 1000));
+      fd.set("resume", attach);
+      const lines = [
+        roleObj ? `Practice area: ${roleObj.name}` : "",
+        years ? `Years in practice: ${years}` : "",
+        mode !== "any" ? `Office: ${mode === "on-site" ? "On-site" : "Hybrid"}` : "Office: On-site or hybrid",
+        jobFrom ? `Came from: ${jobFrom.title}` : "",
+      ].filter(Boolean);
+      if (lines.length) fd.set("message", lines.join("\n"));
+      fd.set("honeypot", honeypot);
+      await postApplication(fd); // general upload: no job_id
+      setSent(true);
+    } catch (err) {
+      if (err instanceof OrionApiError && err.code === "invalid_resume") {
+        setAttach(null);
+        setSendError("We couldn't accept that file. Please attach your resume as a PDF, DOC or DOCX up to 10 MB.");
+      } else if (err instanceof OrionApiError && err.code === "invalid_application") {
+        setSendError("Please check your name, email and phone, then try again.");
+      } else if (err instanceof OrionApiError && err.status === 429) {
+        setSendError(friendlyError(err, "form"));
+      } else if ((err instanceof DOMException && err.name === "AbortError") || err instanceof TypeError) {
+        setSendError("Couldn't send. Try again.");
+      } else {
+        setSendError(friendlyError(err, "form"));
+      }
+    } finally {
+      setSending(false);
+    }
   };
 
   const uploadCard = (
@@ -132,7 +207,7 @@ export function UploadResumeClient() {
           </span>
           <div>
             <b>{fileName || "Pasted resume text"}</b>
-            <span>Now check the basics below so we can match you.</span>
+            <span>{fileNote || "Now check the basics below so we can match you."}</span>
           </div>
           <a href="#profile" className="ur-file-go">
             Continue <PkArrow size={14} />
@@ -150,7 +225,8 @@ export function UploadResumeClient() {
             </svg>
           </span>
           <b>Drop your resume here, or browse</b>
-          <span>PDF, Word or text · never posted anywhere</span>
+          <span>PDF, DOC or DOCX · up to 10 MB · never posted anywhere</span>
+          {fileNote && <span role="alert" style={{ color: "#B42318" }}>{fileNote}</span>}
         </div>
       )}
 
@@ -187,7 +263,7 @@ export function UploadResumeClient() {
         eyebrow="For candidates · Free and confidential"
         title="Submit your resume."
         accent="See the open positions that fit."
-        lead="Your resume is shared only as a redacted resume, also called a blind resume, until you approve. Our team matches you to lateral open positions at boutique and mid-size Texas firms, with the pay shown. Your current firm never finds out."
+        lead="Your resume is shared only as a redacted resume, also called a blind resume, until you approve. Our team matches you to lateral open positions at boutique and mid-size firms across the country, with the pay shown when the firm shares it. Your current firm never finds out."
         trustItems={["Free for candidates", "Name hidden until you say yes", "Current firm never contacted"]}
         side={uploadCard}
       >
@@ -201,7 +277,7 @@ export function UploadResumeClient() {
         tone="light"
         id="profile"
         kicker={role ? "Your matches" : "Open positions"}
-        title={role ? `${matches.length} ${matches.length === 1 ? "open position fits" : "open positions fit"}` : "Set your basics,"}
+        title={role ? (live.loading || live.failed ? "Open positions that fit" : `${live.total.toLocaleString("en-US")} ${live.total === 1 ? "open position fits" : "open positions fit"}`) : "Set your basics,"}
         accent={role ? "your background." : "see what fits."}
         lead={
           jobFrom
@@ -274,7 +350,7 @@ export function UploadResumeClient() {
                   <h3>Submit it to our team</h3>
                   <p className="ur-send-sub">
                     {roleObj
-                      ? `We’ll talk you through ${matches.length > 1 ? "these open positions" : matches.length === 1 ? "this open position" : "unlisted open positions"} for ${roleObj.name.toLowerCase()}s${cityObj ? ` in ${cityObj.name}` : ""}.`
+                      ? `We’ll talk you through ${live.total > 1 ? "these open positions" : live.total === 1 ? "this open position" : "unlisted open positions"} for ${roleObj.name.toLowerCase()}s${cityObj ? ` in ${cityObj.name}` : ""}.`
                       : "We’ll reach out about open positions that fit, including ones that never get posted."}
                   </p>
                   <div className="pk-fields">
@@ -293,8 +369,30 @@ export function UploadResumeClient() {
                       <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="(713) 555-0142" />
                     </label>
                   </div>
-                  <button type="submit" className="pk-btn is-primary ur-send-btn" disabled={!name.trim() || !email.trim()}>
-                    Submit my resume confidentially <PkArrow />
+                  <label className="pk-field is-wide ur-attach">
+                    <span>
+                      Your resume file <em>PDF, DOC or DOCX</em>
+                    </span>
+                    {attach ? (
+                      <span style={{ fontWeight: 600, fontSize: 14, color: "#08142A" }}>
+                        {attach.name}
+                        <button type="button" onClick={() => setAttach(null)} aria-label="Remove file" style={{ marginLeft: 10, border: 0, background: "none", color: "#1D4ED8", fontWeight: 600, cursor: "pointer" }}>
+                          Change
+                        </button>
+                      </span>
+                    ) : (
+                      <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => onAttach(e.target.files?.[0])} aria-label="Attach your resume (PDF, DOC or DOCX)" />
+                    )}
+                  </label>
+                  <input type="text" name="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
+                  {sendError && (
+                    <p role="alert" style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.5, color: "#B42318", fontWeight: 500 }}>
+                      {sendError}
+                    </p>
+                  )}
+                  {!attach && !sendError && <p style={{ margin: "10px 0 0", fontSize: 13.5, color: "#475569" }}>Attach your resume (PDF, DOC or DOCX) to send it. It&apos;s required.</p>}
+                  <button type="submit" className="pk-btn is-primary ur-send-btn" disabled={sending || !name.trim() || !email.trim()} aria-busy={sending}>
+                    {sending ? "Sending…" : "Submit my resume confidentially"} {!sending && <PkArrow />}
                   </button>
                   <p className="pk-form-fine">Not your work email. Nothing goes to a firm without your yes.</p>
                 </form>
@@ -303,7 +401,26 @@ export function UploadResumeClient() {
           </div>
 
           <div className="ur-right">
-            {role && matches.length === 0 ? (
+            {live.loading ? (
+              <div className="ur-jobs" role="status" aria-busy="true" aria-label="Loading open positions">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="jb-skel" aria-hidden="true">
+                    <span className="jb-skel-bar is-k" />
+                    <span className="jb-skel-bar is-t" />
+                    <span className="jb-skel-bar is-m" />
+                    <span className="jb-skel-bar is-p" />
+                  </div>
+                ))}
+              </div>
+            ) : live.failed ? (
+              <div className="ur-none" role="alert">
+                <h3>We couldn’t load the open positions.</h3>
+                <p>{live.errorMessage}</p>
+                <button type="button" className="pk-btn is-dark" onClick={live.retry}>
+                  Try again
+                </button>
+              </div>
+            ) : matches.length === 0 ? (
               <div className="ur-none">
                 <h3>No listed open position fits that yet.</h3>
                 <p>Many open roles are filled before they’re ever posted. Submit your resume and our team will bring you the unlisted ones.</p>

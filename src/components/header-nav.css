@@ -41,6 +41,17 @@
   transition: color 0.2s ease;
 }
 
+/* Plain link version of a top item (Resources): same look, no chevron or panel */
+.site-header .nv-top.nv-top-link {
+  text-decoration: none;
+}
+
+.site-header .nv-top.nv-top-link:focus-visible {
+  outline: 2px solid #60A5FA;
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
 .site-header .nv-top .chev {
   width: 9px;
   height: 9px;
@@ -139,10 +150,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.82fr);
 }
 
-.site-header .nv-panel-in.is-sal {
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.45fr) minmax(0, 0.83fr) !important;
-}
-
 .site-header .nv-col {
   padding: 24px 18px 18px;
   min-width: 0;
@@ -159,10 +166,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #94A3B8;
-}
-
-.site-header .is-sal .nv-k {
-  padding: 0;
 }
 
 /* Rich links: icon + title + one line */
@@ -258,8 +261,7 @@
 }
 
 /* Navy feature card (right column) */
-.site-header .nv-feature,
-.site-header .nv-bench {
+.site-header .nv-feature {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -408,58 +410,8 @@
   font-size: 12px !important;
 }
 
-/* Salary featured guide card */
-.site-header .nv-bench {
-  justify-content: flex-start;
-  transition: transform 0.2s ease;
-}
-
-.site-header .nv-bench-t {
-  font-family: var(--display);
-  font-size: 24px;
-  line-height: 1.22;
-  color: #FFFFFF;
-  margin-bottom: 8px;
-}
-
-.site-header .nv-bench-s {
-  font-size: 13px;
-  line-height: 1.5;
-  color: #94A3B8;
-  margin-bottom: 20px;
-}
-
 .site-header .nv-plain a {
   white-space: nowrap;
-}
-
-.site-header .nv-bench-go {
-  margin-top: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: #93C5FD;
-}
-
-.site-header .nv-bench:hover .nv-bench-go {
-  color: #FFFFFF;
-}
-
-.site-header .is-sal .nv-col + .nv-col {
-  border-left: 1px solid rgba(15, 23, 42, 0.07);
-  padding-left: 22px;
-}
-
-.site-header .is-sal .nv-col:first-of-type .nv-plain.is-2col {
-  grid-template-columns: 1fr 1fr;
-  column-gap: 18px;
-}
-
-.site-header .is-sal .nv-col:last-of-type .nv-plain.is-2col {
-  grid-template-columns: 1fr 1fr;
-  column-gap: 14px;
 }
 
 /* ==================================================================
@@ -535,6 +487,26 @@
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+}
+
+/* Plain link row (Resources): looks like a section button, no plus icon */
+.mnav .mn-row-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 18px 2px;
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: #FFFFFF;
+  text-align: left;
+  text-decoration: none;
+}
+
+.mnav .mn-row-link:focus-visible {
+  outline: 2px solid #60A5FA;
+  outline-offset: 2px;
 }
 
 .mnav .mn-plus {

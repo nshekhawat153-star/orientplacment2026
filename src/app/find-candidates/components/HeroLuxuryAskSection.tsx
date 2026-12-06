@@ -1,6 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { TypingPhrase } from "@/components/TypingPhrase";
+
+/** Phrases the hero heading types out, one after the other */
+const HIRE_PHRASES = ["juridical hire", "executive hire", "finance hire"];
 
 interface HeroLuxuryAskSectionProps {
   initialText: string;
@@ -58,7 +62,9 @@ export function HeroLuxuryAskSection({
 
         {/* Main Title */}
         <h1 id="fc-hero-h1" className="hero-display-h1 fc-hero-h1">
-          Your next attorney or paralegal hire could be{" "}
+          Your next <TypingPhrase phrases={HIRE_PHRASES} />
+          <br className="tp-br" />
+          could be{" "}
           <span className="hero-accent-serif">
             one search away
           </span>
@@ -68,7 +74,7 @@ export function HeroLuxuryAskSection({
         <p
           className="hero-lead-p fc-hero-lead"
         >
-          Tell us the practice area, city and years of experience you&rsquo;re after, and we&rsquo;ll bring up candidates who fit.
+          Tell us the role, location and experience you&rsquo;re after, and we&rsquo;ll bring up candidates who fit. No upfront fees, and you only pay if you hire.
         </p>
 
         {/* Prompt box: one clean line that grows only when the text wraps */}

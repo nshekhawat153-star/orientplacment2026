@@ -7,7 +7,7 @@ import {
   matchEnrichedCandidates,
   ParsedSeat,
 } from "../candidateData";
-import type { CandidateSummary } from "./candidateSummary";
+import { avgPayLabel, type CandidateSummary } from "./candidateSummary";
 import type { ResumeDoc } from "./resumeTypes";
 import { CandidateDossierCard } from "@/components/CandidateDossierCard";
 import "./fc-redesign.css";
@@ -93,16 +93,8 @@ export function ScreenProfile({
 
   const isApi = !!apiDoc;
   const facts: string[] = isApi
-    ? [
-        ...(c.years != null ? [`${c.years} ${c.years === 1 ? "year" : "years"}`] : []),
-        ...(c.pay ? [`$${c.pay[0]}k–$${c.pay[1]}k base`] : []),
-      ]
-    : [
-        `${c.years} ${c.years === 1 ? "year" : "years"}`,
-        `$${c.pay?.[0]}k–$${c.pay?.[1]}k base`,
-        (c.modes ?? []).join(" / ").replace(/^./, (m) => m.toUpperCase()),
-      ];
-
+    ? []
+    : [(c.modes ?? []).join(" / ").replace(/^./, (m) => m.toUpperCase())].filter(Boolean);
   const sampleDoc = React.useMemo(
     () => (apiDoc ? null : buildSampleResume(c as EnrichedCandidate)),
     [c, apiDoc]
@@ -156,6 +148,8 @@ export function ScreenProfile({
                 seed={c.id}
                 redacted={!isApi}
                 facts={facts}
+                years={c.years}
+                avgPay={avgPayLabel(c.pay)}
                 footerSigned={isSigned}
                 locked={isApi ? false : !isUnlocked}
               />

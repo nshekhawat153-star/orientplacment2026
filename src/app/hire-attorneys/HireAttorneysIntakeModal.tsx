@@ -212,10 +212,10 @@ export function HireAttorneysIntakeModal() {
           color: #FFFFFF;
         }
         .ha-ml-chip span { color: #60A5FA; font-weight: 700; }
-        .ha-ml-google { display: flex; align-items: center; gap: 9px; font-size: 13px; color: #CBD5E1; }
+        .ha-ml-google { display: flex; align-items: center; gap: 9px; font-size: 15px; color: #CBD5E1; }
         .ha-ml-google .gmark { width: 20px; height: 20px; }
         .ha-ml-google b { color: #FFFFFF; font-weight: 600; }
-        .ha-ml-google .ha-ml-gs { color: #FBBF24; letter-spacing: 1.5px; font-size: 13px; }
+        .ha-ml-google .ha-ml-gs { color: #FBBF24; letter-spacing: 1.5px; font-size: 15px; }
       `}</style>
 
       <div
@@ -309,7 +309,7 @@ export function HireAttorneysIntakeModal() {
               display: "grid",
               placeItems: "center",
               cursor: "pointer",
-              fontSize: 15,
+              fontSize: 17,
               fontWeight: 700,
               flexShrink: 0,
               marginLeft: 12,

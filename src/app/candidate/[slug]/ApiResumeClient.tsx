@@ -39,8 +39,6 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
   const lead = useMemo<ResumeLead | null>(() => parseLead(rawLead), [rawLead]);
   const [fetched, setFetched] = useState<UnlockResponse | null>(null);
   const [failed, setFailed] = useState(false);
-  const [signed, setSigned] = useState(false);
-  const [signedLead, setSignedLead] = useState<ResumeLead | null>(null);
   const [termsOpen, setTermsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [openingOther, setOpeningOther] = useState(false);
@@ -90,7 +88,7 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
     }
   };
 
-  const activeLead = signedLead || lead;
+  const activeLead = lead;
 
   return (
     <div className="cr-page">
@@ -114,7 +112,7 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
           candidate={teaserToSummary(resume)}
           seat={SEAT}
           isUnlocked
-          isSigned={signed}
+          isSigned={false}
           lead={activeLead}
           resumeDoc={{ title: resume.resume.title, location: resume.resume.location, sections: resume.resume.sections ?? [] }}
           onBackToResults={() => router.push(backHref)}
@@ -148,14 +146,7 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
       {termsOpen && resume && (
         <TermsSignatureModal
           candidate={teaserToSummary(resume)}
-          initialLead={activeLead}
           onClose={() => setTermsOpen(false)}
-          onSign={(s) => {
-            setSigned(true);
-            setSignedLead({ name: s.name, title: s.title, firm: s.firm, email: lead?.email || "" });
-            setTermsOpen(false);
-            setToast(`Thanks, ${s.firm}. The fee agreement is signed. We will ask the candidate to approve, then email you their name and contact details.`);
-          }}
         />
       )}
       {toast && <ToastNotification message={toast} onClear={() => setToast(null)} />}

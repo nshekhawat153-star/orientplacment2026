@@ -82,3 +82,11 @@ Never copy a competitor's slogans or adjectives ("America's Premier...", "Global
 - Do not describe Jon as "head of screening" or as the candidate's contact. Jon's role on the site is sending candidate submissions to firms.
 - Our document is always "fee agreement" (never "terms", "one-page terms", "agreement" alone, "contract"). The anonymised document is always "redacted resume" (never "redacted profile").
 - No soft timing claims either: "in days", "within days", "quickly" about delivery are replaced by "soon after" or dropped, except "We reply quickly".
+
+## 10. Changes decided 6 Dec 2026 (override sections 4, 8 and 9 where they differ)
+- Employer primary button/link label is **"Post a free job"** (was "Submit an open position" / "Submit a position" / "Submit Now").
+- Homepage: no "Book a call with Justin" CTA (final CTA band and Justin's founder card). Founder cards link to LinkedIn.
+- Homepage "How it works" steps do not name Justin or Jon.
+- Homepage Resources section has no "No sign-up" tag.
+- Homepage FAQ "Which industries do you recruit for?" (legal, finance, executive search) replaces "Do you place attorneys nationwide?".
+- Still open: the homepage FAQ answer on redacted resumes still names Justin sending the fee agreement; other pages still use "Submit an open position" and "Book a call with Justin".

@@ -97,7 +97,7 @@ export function HomeStickyBar() {
         <span aria-hidden="true">→</span>
       </Link>
       <Link className="hsb-secondary" href="/submit-job" tabIndex={show ? 0 : -1}>
-        <span>Submit a position</span>
+        <span>Post a free job</span>
       </Link>
     </div>
   );

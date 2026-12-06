@@ -86,12 +86,19 @@ export function CandidateDossierCard({
 
       <h3 className="cdc-title">{c.headline}</h3>
 
-      <p className="cdc-pay">
-        ${c.pay[0]}k–${c.pay[1]}k <span>base</span>
-      </p>
-      <p className="cdc-facts">
-        {c.years} years
-      </p>
+      <div className="cdc-panel">
+        <p className="cdc-cell is-key">
+          <span>Experience</span>
+          <strong>
+            {c.years}
+            <small>{c.years === 1 ? "yr" : "yrs"}</small>
+          </strong>
+        </p>
+        <p className="cdc-cell">
+          <span>Expected base</span>
+          <strong>${Math.round((c.pay[0] + c.pay[1]) / 2)}k</strong>
+        </p>
+      </div>
 
       {c.why && <p className="cdc-why">{c.why}</p>}
 

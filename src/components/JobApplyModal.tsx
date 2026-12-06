@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import "./job-apply-modal.css";
-import { Job, findCity, fmt, people } from "@/data";
+import { type Job, people } from "@/data";
+import { OrionApiError, friendlyError, postApplication, resumeFileProblem } from "@/lib/orion-api";
+import { isLeadEmail } from "@/lib/crm-lead";
+import { payText, paySub, staticJobToView, yearlyMidK, type JobView } from "@/lib/job-view";
 
 /* Confidential application popup for an open position.
    Same flow as before (resume → contact → pay & bar → privacy → review → done),
@@ -12,7 +15,8 @@ import { Job, findCity, fmt, people } from "@/data";
    sticky footer with Back / Continue. Full screen on phones. */
 
 interface JobApplyModalProps {
-  job: Job | null;
+  /** A live/static JobView. A static `Job` of src/data is accepted too (legacy callers) and adapted. */
+  job: JobView | Job | null;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -27,7 +31,7 @@ const STEPS: Array<{ id: Exclude<ApplyStep, "success">; label: string }> = [
   { id: "review", label: "Review & send" },
 ];
 
-const BAR_OPTIONS = ["Active & In Good Standing", "Pending TX Bar / UBE Transfer", "Licensed in Another State"];
+const BAR_OPTIONS = ["Active & In Good Standing", "Pending Bar Admission / UBE Transfer", "Licensed in Another State", "Not applicable (not an attorney)"];
 const NOTICE_OPTIONS = ["Immediate (Under 2 weeks)", "Standard 2 weeks notice", "30 days (Case transition)", "Flexible / Exploring"];
 
 const Check = ({ size = 14 }: { size?: number }) => (
@@ -56,10 +60,28 @@ function fileSize(bytes: number) {
 export function JobApplyModal({ job, isOpen, onClose }: JobApplyModalProps) {
   // Mounted fresh on every open, so each application starts clean.
   if (!isOpen || !job || typeof document === "undefined") return null;
-  return createPortal(<ApplyDialog job={job} onClose={onClose} />, document.body);
+  const view: JobView = "band" in job ? staticJobToView(job) : job;
+  return createPortal(<ApplyDialog job={view} onClose={onClose} />, document.body);
 }
 
-function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
+/** "Houston, TX" -> city + state. Anything else is sent as the city only. */
+function splitMarket(v: string): { city: string; state: string } {
+  const m = v.trim().match(/^(.+?),\s*([A-Za-z]{2})$/);
+  return m ? { city: m[1].trim(), state: m[2].toUpperCase() } : { city: v.trim(), state: "" };
+}
+
+const FIELD_STEP: Record<string, Exclude<ApplyStep, "success">> = {
+  name: "contact",
+  email: "contact",
+  phone: "contact",
+  city: "contact",
+  state: "contact",
+  current_company: "contact",
+  expected_salary: "compensation",
+  resume: "resume",
+};
+
+function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
   const [step, setStep] = useState<ApplyStep>("resume");
 
   const [resumeFile, setResumeFile] = useState<File | null>(null);
@@ -68,19 +90,26 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [city, setCity] = useState(() => {
-    const c = findCity(job.city);
-    return c ? `${c.name}, ${c.state}` : "Houston, TX";
-  });
+  const [city, setCity] = useState(() => [job.city, job.state].filter(Boolean).join(", "));
   const [currentFirm, setCurrentFirm] = useState("");
 
-  // band is in thousands; the field is in dollars
-  const [targetSalary, setTargetSalary] = useState<number>(() => Math.round((job.band[0] + job.band[1]) / 2) * 1000);
-  const [barStatus, setBarStatus] = useState(BAR_OPTIONS[0]);
+  // Default is the middle of the yearly pay range (dollars); empty when the pay is unknown or not yearly
+  const [targetSalary, setTargetSalary] = useState<string>(() => {
+    const mid = yearlyMidK(job.pay);
+    return mid ? String(mid * 1000) : "";
+  });
+  const isAttorneyJob = /attorney|counsel|lawyer|associate|partner/i.test(`${job.title} ${job.practice}`);
+  // Non-attorney jobs start with no bar status chosen, so nothing is written unless the visitor picks one
+  const [barStatus, setBarStatus] = useState(isAttorneyJob ? BAR_OPTIONS[0] : "");
   const [availability, setAvailability] = useState(NOTICE_OPTIONS[1]);
 
   const [agreedToPrivacy, setAgreedToPrivacy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const [honeypot, setHoneypot] = useState("");
+  const [resumeError, setResumeError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [closedPrompt, setClosedPrompt] = useState(false);
 
   // Lock page scroll, close on Escape
   useEffect(() => {
@@ -99,42 +128,105 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
     document.querySelector(".jam-main")?.scrollTo({ top: 0 });
   }, [step]);
 
-  const cityObj = findCity(job.city);
   const justin = people.find((p) => p.id === "justin") || people[0];
   const stepIndex = step === "success" ? STEPS.length : STEPS.findIndex((s) => s.id === step);
   const percent = step === "success" ? 100 : Math.round(((stepIndex + 1) / (STEPS.length + 1)) * 100);
-  const contactOk = !!(fullName.trim() && email.trim() && phone.trim());
+  const emailOk = isLeadEmail(email);
+  const contactOk = !!(fullName.trim() && emailOk && phone.trim());
 
   const handleFile = (file: File | undefined) => {
     if (!file) return;
+    const problem = resumeFileProblem(file);
+    if (problem) {
+      setResumeError(
+        problem === "size"
+          ? "That file is over 10 MB. Please choose a smaller PDF, DOC or DOCX."
+          : problem === "empty"
+            ? "That file looks empty. Please choose your resume as a PDF, DOC or DOCX."
+            : "Please choose a PDF, DOC or DOCX file. Other formats can't be accepted."
+      );
+      return;
+    }
+    setResumeError("");
     setResumeFile(file);
     setIsReading(true);
     window.setTimeout(() => setIsReading(false), 700);
   };
 
   const handleBack = () => {
+    setSubmitError("");
+    setClosedPrompt(false);
     if (step === "contact") setStep("resume");
     else if (step === "compensation") setStep("contact");
     else if (step === "agreement") setStep("compensation");
     else if (step === "review") setStep("agreement");
   };
 
-  const handleNext = () => {
-    if (step === "resume") setStep("contact");
-    else if (step === "contact" && contactOk) setStep("compensation");
-    else if (step === "compensation") setStep("agreement");
-    else if (step === "agreement" && agreedToPrivacy) setStep("review");
-    else if (step === "review") {
-      setSubmitting(true);
-      window.setTimeout(() => {
-        setSubmitting(false);
-        setStep("success");
-      }, 900);
+  const submit = async (withJob: boolean) => {
+    if (submittingRef.current || !resumeFile) return;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError("");
+    setClosedPrompt(false);
+    try {
+      const fd = new FormData();
+      const mk = splitMarket(city);
+      fd.set("name", fullName.trim());
+      fd.set("email", email.trim());
+      if (phone.trim()) fd.set("phone", phone.trim());
+      if (mk.city) fd.set("city", mk.city);
+      if (mk.state) fd.set("state", mk.state);
+      if (currentFirm.trim()) fd.set("current_company", currentFirm.trim());
+      const sal = Number(targetSalary);
+      if (Number.isFinite(sal) && sal > 0) fd.set("expected_salary", String(Math.round(sal)));
+      fd.set("resume", resumeFile);
+      if (withJob && job.source === "api") fd.set("job_id", job.id);
+      fd.set(
+        "message",
+        [
+          barStatus && (isAttorneyJob || barStatus !== BAR_OPTIONS[3]) ? `Bar status: ${barStatus}` : "",
+          `Earliest start: ${availability}`,
+          `Position: ${job.title}${withJob && job.source === "api" ? ` (job ${job.id})` : " (general application)"}`,
+        ].filter(Boolean).join("\n")
+      );
+      fd.set("honeypot", honeypot);
+      await postApplication(fd); // 201 for "saved" and "pending" alike: both are a success for the visitor
+      setStep("success");
+    } catch (err) {
+      if (err instanceof OrionApiError && err.code === "invalid_resume") {
+        setResumeFile(null);
+        setResumeError("We couldn't accept that file. Please attach your resume as a PDF, DOC or DOCX up to 10 MB.");
+        setStep("resume");
+      } else if (err instanceof OrionApiError && err.code === "invalid_application") {
+        const field = (err.fields || []).find((f) => FIELD_STEP[f]);
+        if (field) setStep(FIELD_STEP[field]);
+        setSubmitError("Please check the details on this step and try again.");
+      } else if (err instanceof OrionApiError && err.status === 404 && err.code === "job_not_found") {
+        setClosedPrompt(true);
+        setSubmitError("This position just closed. Send your resume to our team instead?");
+      } else if (err instanceof OrionApiError && err.status === 429) {
+        setSubmitError(friendlyError(err, "form"));
+      } else if ((err instanceof DOMException && err.name === "AbortError") || err instanceof TypeError) {
+        setSubmitError("Couldn't send. Try again.");
+      } else {
+        setSubmitError(friendlyError(err, "form"));
+      }
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
     }
   };
 
+  const handleNext = () => {
+    if (step === "resume" && resumeFile) setStep("contact");
+    else if (step === "contact" && contactOk) setStep("compensation");
+    else if (step === "compensation") setStep("agreement");
+    else if (step === "agreement" && agreedToPrivacy) setStep("review");
+    else if (step === "review") void submit(true);
+  };
+
   const nextDisabled =
-    (step === "contact" && !contactOk) || (step === "agreement" && !agreedToPrivacy) || (step === "review" && submitting);
+    (step === "resume" && !resumeFile) || (step === "contact" && !contactOk) || (step === "agreement" && !agreedToPrivacy) || (step === "review" && submitting);
 
   const nextLabel =
     step === "agreement" ? "Review application" : step === "review" ? (submitting ? "Sending…" : "Send confidentially") : "Continue";
@@ -161,19 +253,16 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
           <span className="jam-side-k">Applying for</span>
           <p className="jam-side-title">{job.title}</p>
           <p className="jam-side-firm">
-            <Lock /> Confidential {job.firmType}
+            <Lock /> {job.employer}
           </p>
           <p className="jam-side-pay">
-            {fmt.range(job.band)}
-            <small>base</small>
+            {payText(job.pay)}
+            {job.pay && job.pay.period === "year" && <small>base</small>}
           </p>
           <div className="jam-side-chips">
-            <span>{job.years}</span>
-            <span>{job.mode === "hybrid" ? "Hybrid" : "On-site"}</span>
-            <span>
-              {job.area}
-              {cityObj && !job.area.includes(cityObj.name) ? `, ${cityObj.name}` : ""}
-            </span>
+            {job.years && <span>{job.years}</span>}
+            <span>{job.mode}</span>
+            <span>{job.location}</span>
           </div>
 
           <ol className="jam-steps" aria-label="Application steps">
@@ -210,7 +299,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
               {/* compact open-position line for phones (sidebar is hidden there) */}
               <span className="jam-head-seat">
                 <b>{job.title}</b>
-                <small>{fmt.range(job.band)}</small>
+                <small>{payText(job.pay)}</small>
               </span>
             </div>
             <button type="button" className="jam-close" onClick={onClose} aria-label="Close application">
@@ -231,7 +320,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                 <h2 id="apply-modal-title" className="jam-h2">
                   Add your <em>resume</em>
                 </h2>
-                <p className="jam-sub">Our team reads it before we get in touch, so we can talk specifics about this open position.</p>
+                <p className="jam-sub">Our team reads it before we get in touch, so we can talk specifics about this open position. A resume is needed to apply.</p>
 
                 {!resumeFile ? (
                   <div className="jam-drop">
@@ -252,6 +341,11 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                     </span>
                     <b>Drop your resume here, or browse</b>
                     <span>PDF, DOC or DOCX · up to 10 MB</span>
+                    {resumeError && (
+                      <p className="jam-error" role="alert">
+                        {resumeError}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className={`jam-file${isReading ? " is-reading" : ""}`}>
@@ -262,6 +356,11 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                       <b>{resumeFile.name}</b>
                       <span>{isReading ? "Attaching…" : `${fileSize(resumeFile.size)} · attached`}</span>
                     </div>
+                    {resumeError && (
+                      <p className="jam-error" role="alert">
+                        {resumeError}
+                      </p>
+                    )}
                     <label className="jam-file-replace">
                       Replace
                       <input
@@ -282,11 +381,6 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                   </span>
                 </p>
 
-                {!resumeFile && (
-                  <button type="button" className="jam-skip" onClick={() => setStep("contact")}>
-                    No resume handy? Continue without it →
-                  </button>
-                )}
               </section>
             )}
 
@@ -310,7 +404,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                       Personal email <i>*</i>
                     </span>
                     <input type="email" required autoComplete="email" placeholder="you@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-                    <small>Not your current firm’s email.</small>
+                    <small>{email.trim() && !emailOk ? "Please enter a valid email address." : "Not your current firm’s email."}</small>
                   </label>
                   <label className="jam-field">
                     <span>
@@ -344,8 +438,11 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
 
                 <div className="jam-band">
                   <span>This open position pays</span>
-                  <b>{fmt.range(job.band)}</b>
-                  <small>base a year · Full-time · {job.mode === "hybrid" ? "Hybrid" : "On-site"}</small>
+                  <b>{payText(job.pay)}</b>
+                  <small>
+                    {job.pay ? `base ${paySub(job.pay)} · ` : ""}
+                    {job.mode}
+                  </small>
                 </div>
 
                 <label className="jam-field is-wide">
@@ -361,7 +458,8 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                       max={600000}
                       step={5000}
                       value={targetSalary}
-                      onChange={(e) => setTargetSalary(Number(e.target.value))}
+                      placeholder="e.g. 150000"
+                      onChange={(e) => setTargetSalary(e.target.value)}
                     />
                     <em>a year</em>
                   </span>
@@ -369,7 +467,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
 
                 <fieldset className="jam-choices">
                   <legend>
-                    Texas Bar status <i>*</i>
+                    Bar status <i>*</i>
                   </legend>
                   <div>
                     {BAR_OPTIONS.map((o) => (
@@ -486,7 +584,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                       </div>
                       <div>
                         <dt>Bar status</dt>
-                        <dd>{barStatus}</dd>
+                        <dd>{barStatus || "Not given"}</dd>
                       </div>
                     </dl>
                   </div>
@@ -498,7 +596,7 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                     <dl>
                       <div>
                         <dt>Target base</dt>
-                        <dd>${targetSalary.toLocaleString("en-US")} a year</dd>
+                        <dd>{Number(targetSalary) > 0 ? `$${Number(targetSalary).toLocaleString("en-US")} a year` : "Not given"}</dd>
                       </div>
                       <div>
                         <dt>Earliest start</dt>
@@ -553,6 +651,26 @@ function ApplyDialog({ job, onClose }: { job: Job; onClose: () => void }) {
                 </ol>
               </section>
             )}
+            {step !== "success" && submitError && (
+              <div className="jam-error-box" role="alert">
+                <p className="jam-error">{submitError}</p>
+                {closedPrompt && (
+                  <button type="button" className="jam-error-btn" disabled={submitting} onClick={() => void submit(false)}>
+                    Send my resume without this position
+                  </button>
+                )}
+              </div>
+            )}
+            <input
+              type="text"
+              name="honeypot"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            />
           </main>
 
           <footer className="jam-foot">

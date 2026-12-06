@@ -22,11 +22,22 @@ import {
    preview here and the full list there always agree.
    ------------------------------------------------------------------ */
 
+import { TypingPhrase } from "./TypingPhrase";
+
+/** Phrases the hero heading types out, one after the other */
+const HIRE_PHRASES = ["juridical hire", "executive hire", "finance hire"];
+
 const TYPE_LINES = [
+  // Legal, executive and finance in turn, three examples each
   "Estate planning attorney in Houston, 3–5 years, up to $145k, on-site…",
+  "Chief operating officer for a 200-person firm in Miami, on-site…",
+  "Senior accountant in Austin, CPA, 5+ years, hybrid…",
   "Litigation associate in Dallas with 6+ years of trial experience…",
-  "Lateral partner with a portable book, commercial litigation…",
+  "VP of sales in Chicago, 10+ years of leadership experience, hybrid…",
+  "Financial controller for a growing company in Atlanta, on-site…",
   "Bilingual paralegal for our probate team, hybrid…",
+  "Chief of staff to our CEO in New York, 5+ years…",
+  "FP&A manager, 6+ years, up to $150k, remote…",
 ];
 
 type Phase = "idle" | "thinking" | "done";
@@ -360,11 +371,13 @@ export function HomeHeroSearch() {
       <div className="hhs-head">
         <div className="hero-eyebrow-capsule">
           <span className="hero-eyebrow-dot" aria-hidden="true" />
-          <span>LEGAL RECRUITERS · ATTORNEYS &amp; PARALEGALS</span>
+          <span>RECRUITERS · PRE-SCREENED PROFESSIONALS</span>
         </div>
 
         <h1 id="h1" className="hhs-h1">
-          Find the right legal hire without the guesswork or the{" "}
+          Find the right <TypingPhrase phrases={HIRE_PHRASES} />
+          <br className="tp-br" />
+          without the guesswork or the{" "}
           <span className="hhs-h1-accent">upfront cost.</span>
         </h1>
 

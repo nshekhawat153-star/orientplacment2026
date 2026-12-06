@@ -3,9 +3,9 @@ import React, { Suspense } from "react";
 import { JobsSearchClient } from "./JobsSearchClient";
 
 export const metadata: Metadata = {
-  title: "Attorney & Paralegal Jobs in Texas | Orion Placement",
+  title: "Attorney & Paralegal Jobs Nationwide | Orion Placement",
   description:
-    "Attorney and paralegal jobs across Texas, with pay shown. Browse open positions at small and mid-size law firms, or submit your resume in confidence.",
+    "Attorney and paralegal jobs across the country, with pay shown when the firm shares it. Browse open positions at law firms, or submit your resume in confidence.",
   alternates: {
     canonical: "https://www.orionplacement.com/jobs",
   },

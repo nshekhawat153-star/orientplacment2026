@@ -214,3 +214,23 @@
     width: 100%;
   }
 }
+
+/* Job link + live submit */
+.sj-lock { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sj-lock:disabled { opacity: 0.7; }
+.sj-link-row { display: flex; gap: 8px; align-items: stretch; }
+.sj-link-row input { flex: 1; min-width: 0; }
+.sj-fetch {
+  display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: 12px;
+  border: 1px solid #1D4ED8; background: #FFFFFF; color: #1D4ED8; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap;
+}
+.sj-fetch:hover:not(:disabled) { background: #EFF6FF; }
+.sj-fetch:disabled { opacity: 0.55; cursor: not-allowed; }
+.sj-spin {
+  width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  animation: sj-spin 0.8s linear infinite;
+}
+@keyframes sj-spin { to { transform: rotate(360deg); } }
+.sj-reading { margin: 8px 0 0; font-size: 13.5px; color: #475569; }
+.sj-error { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: #B42318; font-weight: 500; }
+@media (max-width: 520px) { .sj-link-row { flex-direction: column; } .sj-fetch { justify-content: center; } }

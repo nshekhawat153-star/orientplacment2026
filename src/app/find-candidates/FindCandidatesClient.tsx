@@ -16,6 +16,7 @@ import {
   OrionApiError,
   cacheUnlock,
   friendlyError,
+  getTeaserPage,
   readCachedUnlock,
   saveLastTeasers,
   pdfUrl,
@@ -25,6 +26,8 @@ import {
   type Teaser,
   type UnlockResponse,
 } from "@/lib/orion-api";
+
+import { sendLeadToCrm } from "@/lib/crm-lead";
 
 import { ParsedSeat, parseSeatInput } from "./candidateData";
 
@@ -42,6 +45,7 @@ const EMPTY_SEAT: ParsedSeat = { role: null, city: null, years: "any", mode: "an
 const isEmptySeat = (s: ParsedSeat) =>
   !s.role && (!s.city || s.city === "any") && s.years === "any" && s.mode === "any" && !s.pay;
 const PILL_DEBOUNCE_MS = 700;
+const PAGE_SIZE = 9;
 const UNLOCK_FAIL_MSG = "We couldn't open that resume just now. Please try again.";
 
 /** Plain-English query built from the filter pills (sent to the API's /search). */
@@ -73,11 +77,12 @@ export function FindCandidatesClient() {
   const [search, setSearch] = useState<SearchResponse | null>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "done">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [paging, setPaging] = useState(false);
   // True while the list is the default one (no search typed, no filters set)
   const [browsing, setBrowsing] = useState(false);
   const [unlocked, setUnlocked] = useState<Record<string, UnlockResponse>>({});
   const [activeTeaserId, setActiveTeaserId] = useState<string | null>(null);
-  const [signedTeaserId, setSignedTeaserId] = useState<string | null>(null);
   const [gateTeaser, setGateTeaser] = useState<Teaser | null>(null);
 
   const [lead, setLead] = useState<{ name: string; title: string; firm: string; email: string } | null>(null);
@@ -94,6 +99,17 @@ export function FindCandidatesClient() {
   const heroTextRef = useRef("");
   const lastQueryRef = useRef("");
   const opening = useRef(false);
+  // Paging: latest search response (page 1 meta), cache of fetched pages (`search_id:page`), stale guard for page requests,
+  // the page asked for through ?p= (applied once the search answers) and the last page that was shown.
+  const searchRef = useRef<SearchResponse | null>(null);
+  const pageCache = useRef<Map<string, SearchResponse>>(new Map());
+  const pageReq = useRef(0);
+  const pendingPage = useRef(1);
+  const pageRef = useRef(1);
+  const browsingRef = useRef(false);
+  const goToPageRef = useRef<(n: number) => Promise<void>>(async () => {});
+  const runSearchRef = useRef<(text: string) => Promise<void>>(async () => {});
+  // Resumes whose unlock lead already went to the CRM in this tab are skipped by sendLeadToCrm (dedupe).
 
   const clearDebounce = () => {
     if (debounceTimer.current) {
@@ -118,8 +134,11 @@ export function FindCandidatesClient() {
   const runSearch = useCallback(async (text: string) => {
     const q = text.trim().slice(0, 300);
     const id = ++reqId.current;
+    pageReq.current++;
+    setPaging(false);
     lastQueryRef.current = q;
     const browse = q === composeQuery(EMPTY_SEAT) && !heroTextRef.current;
+    browsingRef.current = browse;
     setBrowsing(browse);
     setViewMode("stream");
     setStatus("loading");
@@ -133,10 +152,15 @@ export function FindCandidatesClient() {
       }
     }
     try {
-      const res = await searchTeasers(q);
+      const res = await searchTeasers(q, PAGE_SIZE);
       if (id !== reqId.current) return;
       const teasers = Array.isArray(res.teasers) ? res.teasers : [];
-      setSearch({ ...res, teasers, relaxed: Array.isArray(res.relaxed) ? res.relaxed : [] });
+      const next: SearchResponse = { ...res, teasers, relaxed: Array.isArray(res.relaxed) ? res.relaxed : [] };
+      searchRef.current = next;
+      pageCache.current = new Map([[`${next.search_id}:1`, next]]);
+      pageRef.current = 1;
+      setPage(1);
+      setSearch(next);
       // Resumes already opened in this tab (same teaser ids) stay marked as opened
       const restored: Record<string, UnlockResponse> = {};
       for (const t of teasers) {
@@ -146,8 +170,14 @@ export function FindCandidatesClient() {
       setUnlocked(restored);
       saveLastTeasers(teasers);
       setStatus("done");
+      // Deep link ?p=N: show that page of this fresh search (or its last page)
+      const want = pendingPage.current;
+      pendingPage.current = 1;
+      if (want > 1 && (next.total_pages ?? 1) > 1) void goToPageRef.current(Math.min(want, next.total_pages ?? 1));
     } catch (err) {
       if (id !== reqId.current) return;
+      pendingPage.current = 1;
+      searchRef.current = null;
       setSearch(null);
       setErrorMessage(friendlyError(err));
       setStatus("error");
@@ -155,6 +185,97 @@ export function FindCandidatesClient() {
       if (id === reqId.current) setIsReading(false);
     }
   }, []);
+
+  // Show one page of the current search. Cached pages cost no request; the newest page request wins.
+  const goToPage = useCallback(async (n: number) => {
+    const base = searchRef.current;
+    if (!base) return;
+    const totalPages = Math.max(1, base.total_pages ?? 1);
+    const target = Math.min(Math.max(1, Math.floor(n) || 1), totalPages);
+    const show = (res: SearchResponse, pg: number) => {
+      const teasers = Array.isArray(res.teasers) ? res.teasers : [];
+      const merged: SearchResponse = {
+        ...base,
+        ...res,
+        teasers,
+        understood: res.understood ?? base.understood,
+        relaxed: Array.isArray(res.relaxed) ? res.relaxed : base.relaxed,
+        total_matches: res.total_matches ?? base.total_matches,
+        total_pages: res.total_pages ?? base.total_pages,
+      };
+      searchRef.current = merged;
+      pageRef.current = pg;
+      setSearch(merged);
+      setPage(pg);
+      const restored: Record<string, UnlockResponse> = {};
+      for (const t of teasers) {
+        const cached = readCachedUnlock(t.teaser_id);
+        if (cached) restored[t.teaser_id] = cached;
+      }
+      setUnlocked((prev) => ({ ...prev, ...restored }));
+      saveLastTeasers(teasers);
+      if (pg > 1 && lastQueryRef.current && !browsingRef.current) {
+        try {
+          window.history.replaceState(null, "", `/find-candidates?q=${encodeURIComponent(lastQueryRef.current)}&p=${pg}`);
+        } catch {
+          /* ignore */
+        }
+      } else if (pg === 1 && lastQueryRef.current && !browsingRef.current) {
+        try {
+          window.history.replaceState(null, "", `/find-candidates?q=${encodeURIComponent(lastQueryRef.current)}`);
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
+    const my = ++pageReq.current;
+    const search_id = base.search_id;
+    const key = `${search_id}:${target}`;
+    const hit = pageCache.current.get(key);
+    if (hit) {
+      setPaging(false);
+      show(hit, target);
+      return;
+    }
+    const rid = reqId.current;
+    const stale = () => my !== pageReq.current || rid !== reqId.current;
+    setPaging(true);
+    try {
+      const res = await getTeaserPage(search_id, target, PAGE_SIZE);
+      if (stale()) return;
+      const teasers = Array.isArray(res.teasers) ? res.teasers : [];
+      if (teasers.length === 0) {
+        // Past the end: stay on the last page that has cards
+        setPaging(false);
+        const lastGood = Math.min(pageRef.current, totalPages);
+        if (target !== lastGood) {
+          const prevHit = pageCache.current.get(`${search_id}:${lastGood}`);
+          if (prevHit) show(prevHit, lastGood);
+        }
+        setToastMessage("That page isn't available. Showing the last page with candidates.");
+        return;
+      }
+      pageCache.current.set(key, res);
+      setPaging(false);
+      show(res, target);
+    } catch (err) {
+      if (stale()) return;
+      setPaging(false);
+      if (err instanceof OrionApiError && err.status === 404) {
+        // This session no longer knows the search: run it again from page 1
+        setToastMessage("Your results had expired, so we refreshed them.");
+        void runSearchRef.current(lastQueryRef.current || heroTextRef.current);
+      } else {
+        setToastMessage(friendlyError(err, "search"));
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    goToPageRef.current = goToPage;
+    runSearchRef.current = runSearch;
+  }, [goToPage, runSearch]);
 
   const applySeat = (next: ParsedSeat) => {
     seatRef.current = next;
@@ -188,6 +309,8 @@ export function FindCandidatesClient() {
       return;
     }
     const text = q.slice(0, 300);
+    const p = Number.parseInt(sp.get("p") || "", 10);
+    pendingPage.current = Number.isFinite(p) && p > 1 ? p : 1;
     heroTextRef.current = text;
     setPromptText(text);
     setHeroKey((k) => k + 1);
@@ -279,23 +402,31 @@ export function FindCandidatesClient() {
     );
     setLead({ name: info.guessName, title: "Partner", firm: info.firm, email: info.email });
     setGateTeaser(null);
+    // CRM copy of the verified lead: fire and forget, never blocks the resume (sendLeadToCrm never throws)
+    void sendLeadToCrm({
+      form: "unlock_popup",
+      email: info.email,
+      company: info.firm,
+      name: info.guessName,
+      search_query: lastQueryRef.current || heroTextRef.current,
+      message: `Unlocked: ${t.headline || "Candidate"} (${t.teaser_id})`,
+    });
     void doUnlock(t, info.email);
   };
 
-  const handleTermsSign = (signedInfo: { name: string; title: string; firm: string }) => {
-    if (termsModal.candidate) {
-      setSignedTeaserId(termsModal.candidate.id);
-      setLead((prev) => ({
-        name: signedInfo.name,
-        title: signedInfo.title,
-        firm: signedInfo.firm,
-        email: prev?.email || "",
-      }));
-      setTermsModal({ open: false, candidate: null });
-      setViewMode("profile");
-      setToastMessage(`Thanks, ${signedInfo.firm}. The fee agreement is signed, so the candidate's details are open to you.`);
-      scrollToResults(true);
-    }
+  // "Sign the fee agreement" opens the signing page in a new tab. Record that the firm started signing.
+  const handleSignClick = () => {
+    if (!termsModal.candidate) return;
+    const known = lead || parseLead(readStorage(LEAD_KEY));
+    if (!known?.email) return;
+    void sendLeadToCrm({
+      form: "fee_agreement",
+      email: known.email,
+      company: known.firm,
+      name: known.name,
+      search_query: lastQueryRef.current || heroTextRef.current,
+      message: `Opened the fee agreement signing page for candidate ${termsModal.candidate.id}`,
+    });
   };
 
   const active = activeTeaserId ? unlocked[activeTeaserId] : undefined;
@@ -319,7 +450,7 @@ export function FindCandidatesClient() {
             candidate={teaserToSummary(active)}
             seat={seat}
             isUnlocked
-            isSigned={signedTeaserId === active.teaser_id}
+            isSigned={false}
             lead={lead}
             resumeDoc={{
               title: active.resume.title,
@@ -355,6 +486,11 @@ export function FindCandidatesClient() {
             seat={seat}
             teasers={search?.teasers ?? []}
             totalMatches={search?.total_matches ?? 0}
+            page={page}
+            totalPages={search?.total_pages ?? 1}
+            pageSize={PAGE_SIZE}
+            paging={paging}
+            onPage={(n) => void goToPage(n)}
             understood={search?.understood ?? null}
             relaxed={search?.relaxed ?? []}
             status={status}
@@ -384,9 +520,8 @@ export function FindCandidatesClient() {
       {termsModal.open && (
         <TermsSignatureModal
           candidate={termsModal.candidate}
-          initialLead={lead}
           onClose={() => setTermsModal({ open: false, candidate: null })}
-          onSign={handleTermsSign}
+          onSignClick={handleSignClick}
         />
       )}
 

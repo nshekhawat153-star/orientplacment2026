@@ -9,6 +9,7 @@ export interface Person {
   does: string;
   photo: string;
   calendly?: string;
+  linkedin?: string;
 }
 
 export interface Review {

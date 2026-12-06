@@ -63,14 +63,12 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
 
   // Set when the visitor verifies on this page (works even if storage is blocked)
   const [verifiedLead, setVerifiedLead] = useState<ResumeLead | null>(null);
-  const [signed, setSigned] = useState(false);
-  const [signedLead, setSignedLead] = useState<ResumeLead | null>(null);
   const [termsOpen, setTermsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   if (!candidate) return null;
 
-  const lead = signedLead || verifiedLead || parseLead(storedLead);
+  const lead = verifiedLead || parseLead(storedLead);
   const backHref = lastQuery ? `/find-candidates?q=${encodeURIComponent(lastQuery)}` : "/find-candidates";
   // "any" market: the "Others" row shows resumes for the same role in any city
   const seat: ParsedSeat = { role: candidate.role, city: "any", years: "any", mode: "any", pay: null };
@@ -80,13 +78,6 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
     writeStorage(LEAD_KEY, JSON.stringify({ name: info.guessName, guessName: info.guessName, firm: info.firm, email: info.email }));
     setVerifiedLead({ name: info.guessName, title: "Partner", firm: info.firm, email: info.email });
     setToast(`Here is the full resume. We've sent a copy to ${info.email}`);
-  };
-
-  const handleSign = (s: { name: string; title: string; firm: string }) => {
-    setSigned(true);
-    setSignedLead({ name: s.name, title: s.title, firm: s.firm, email: lead?.email || "counsel@firm.com" });
-    setTermsOpen(false);
-    setToast(`Thanks, ${s.firm}. The fee agreement is signed. We will ask the candidate to approve, then email you their name and contact details.`);
   };
 
   const openOther = (c: EnrichedCandidate) => router.push(resumeHref(c.id));
@@ -114,7 +105,7 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
           candidate={candidate}
           seat={seat}
           isUnlocked
-          isSigned={signed}
+          isSigned={false}
           lead={lead}
           onBackToResults={() => router.push(backHref)}
           onOpenGateModal={noop}
@@ -130,9 +121,19 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
                 {candidate.id} · {city ? `${city.name}, ${city.state}` : candidate.area}
               </p>
               <h2 className="cr-title">{candidate.headline}</h2>
-              <p className="cr-pay">
-                {fmt.range(candidate.pay)} <small>base expected</small>
-              </p>
+              <div className="cr-stats">
+                <p className="cr-stat is-years">
+                  <span>Experience</span>
+                  <strong>
+                    {candidate.years}
+                    <small>{candidate.years === 1 ? "yr" : "yrs"}</small>
+                  </strong>
+                </p>
+                <p className="cr-stat">
+                  <span>Expected base</span>
+                  <strong>${Math.round((candidate.pay[0] + candidate.pay[1]) / 2)}k</strong>
+                </p>
+              </div>
               <p className="cr-note">Confirm your work email to read this redacted resume.</p>
             </div>
           </section>
@@ -147,9 +148,7 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
       {termsOpen && (
         <TermsSignatureModal
           candidate={candidate}
-          initialLead={lead}
           onClose={() => setTermsOpen(false)}
-          onSign={handleSign}
         />
       )}
 

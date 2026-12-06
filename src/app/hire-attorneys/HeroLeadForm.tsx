@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { sendLeadToCrmDetailed, leadFailureMessage } from "@/lib/crm-lead";
 
 const PRACTICE_AREAS = [
   "Estate Planning / Probate",
@@ -49,6 +50,7 @@ export function HeroLeadForm({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
+  const [honeypot, setHoneypot] = useState("");
 
   // Step 1 -> Step 2: validate contact details only
   const handleContinue = (e: React.FormEvent) => {
@@ -76,17 +78,36 @@ export function HeroLeadForm({
     setStep(2);
   };
 
-  // Step 2: submit the full brief (contact + candidate requirements)
-  const handleSubmit = (e: React.FormEvent) => {
+  // Step 2: submit the full brief (contact + candidate requirements). The CRM is the only place it is saved,
+  // so "Thanks" shows only after it accepted the lead; any failure keeps the form and shows a retry message.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError("");
     setIsSubmitting(true);
-
-    // Fast simulated submission dispatch
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 600);
+    const m = location.match(/^(.+),\s*([A-Z]{2})$/);
+    const stateOnly = !m ? (location.match(/\b([A-Z]{2})\b/)?.[1] ?? "") : "";
+    const result = await sendLeadToCrmDetailed(
+      {
+        form: isModal ? "hire_talent_modal" : "hire_talent",
+        email: email.trim(),
+        company: firmName.trim(),
+        name: contactName.trim(),
+        phone: phone.trim(),
+        role_needed: practiceArea,
+        city: m ? m[1].trim() : "",
+        state: m ? m[2] : stateOnly,
+        message: [`Seniority: ${level}`, shortJD.trim() ? `Requirements: ${shortJD.trim()}` : ""].filter(Boolean).join("\n"),
+        honeypot,
+      },
+      { dedupe: false },
+    );
+    setIsSubmitting(false);
+    if (result.status === "failed") {
+      setError(leadFailureMessage(result, "We couldn't send your request just now. Please try again in a moment."));
+      return;
+    }
+    setIsSubmitted(true);
   };
 
   return (
@@ -140,7 +161,7 @@ export function HeroLeadForm({
           border: 1.5px solid #E2E8F0;
           border-radius: 9px;
           padding: 0 12px;
-          font-size: 13.5px;
+          font-size: 15.5px;
           font-weight: 500;
           color: #0F172A;
           background: #F8FAFC;
@@ -160,7 +181,7 @@ export function HeroLeadForm({
         .ha-form-textarea::placeholder {
           color: #94A3B8;
           font-weight: 400;
-          font-size: 13px;
+          font-size: 15px;
         }
         .ha-form-input:hover,
         .ha-form-select:hover,
@@ -192,7 +213,7 @@ export function HeroLeadForm({
           background: #2563EB;
           color: #FFFFFF;
           border: 0;
-          font-size: 14.5px;
+          font-size: 16.5px;
           font-weight: 600;
           letter-spacing: 0.01em;
           cursor: pointer;
@@ -221,10 +242,15 @@ export function HeroLeadForm({
           background: #FFFFFF;
           color: #334155;
           border: 1.5px solid #CBD5E1;
-          font-size: 14px;
+          font-size: 16px;
           font-weight: 600;
           cursor: pointer;
           transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        /* Step 2 buttons ("Back" and "Get Resumes"): smaller text than the step 1 "Continue" button */
+        .ha-form-actions .ha-form-submit-btn,
+        .ha-form-actions .ha-form-back-btn {
+          font-size: 14px;
         }
         .ha-form-back-btn:hover {
           background: #F1F5F9;
@@ -267,11 +293,11 @@ export function HeroLeadForm({
           .ha-modal-right .ha-form-input,
           .ha-modal-right .ha-form-select {
             height: 54px;
-            font-size: 15px;
+            font-size: 17px;
           }
           .ha-modal-right .ha-form-textarea {
             min-height: 72px;
-            font-size: 15px;
+            font-size: 17px;
           }
           .ha-modal-right .ha-form-label {
             font-size: 12px;
@@ -306,7 +332,6 @@ export function HeroLeadForm({
               display: "grid",
               placeItems: "center",
               margin: "0 auto 16px",
-              boxShadow: "0 4px 14px rgba(29, 78, 216, 0.15)",
             }}
           >
             <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -348,48 +373,19 @@ export function HeroLeadForm({
 
           <p
             style={{
-              fontSize: 14,
+              fontSize: 17,
               color: "#475569",
-              lineHeight: 1.55,
-              margin: "0 0 20px",
-            }}
-          >
-            We&apos;re looking for lateral attorney candidates for <b>{firmName}</b> ({practiceArea} · {location}). We&apos;ll send redacted resumes to <b>{email}</b> soon. Justin, the owner, will send a fee agreement before we release any candidate&apos;s details.
-          </p>
-
-          {/* Optional Direct Briefing with Justin (Post-submission upsell, not competing on page) */}
-          <div
-            style={{
-              background: "#FAF9F5",
-              border: "1px solid #E2E8F0",
-              borderRadius: 12,
-              padding: "16px 14px",
-              marginBottom: 16,
+              lineHeight: 1.65,
+              margin: "0 auto 22px",
+              maxWidth: 420,
               textAlign: "center",
             }}
           >
-            <div style={{ fontSize: 13, color: "#08142A", fontWeight: 600, marginBottom: 8 }}>
-              Want to talk through your open role?
-            </div>
-            <a
-              href="https://calendly.com/orionplacement/call-with-justin"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ha-form-submit-btn"
-              style={{
-                textDecoration: "none",
-                fontSize: 13.5,
-                minHeight: 44,
-                padding: "10px 16px",
-              }}
-            >
-              <span>Book an Optional Call with Justin</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <span style={{ display: "block", fontSize: 11.5, color: "#64748B", marginTop: 6 }}>
-              Central Time (CT) · Justin Sofman, Co-Founder &amp; Owner
-            </span>
-          </div>
+            We&apos;re now looking for{" "}
+            <span style={{ color: "#08142A", fontWeight: 600 }}>{practiceArea}</span> candidates for{" "}
+            <span style={{ color: "#08142A", fontWeight: 600 }}>{firmName}</span> in {location}. You&apos;ll hear from us at{" "}
+            <span style={{ color: "#08142A", fontWeight: 600, wordBreak: "break-word" }}>{email}</span> shortly.
+          </p>
 
           {isModal && onClose && (
             <button
@@ -407,25 +403,6 @@ export function HeroLeadForm({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              setIsSubmitted(false);
-              setStep(1);
-              setEmail("");
-              setShortJD("");
-            }}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#64748B",
-              fontSize: 12.5,
-              textDecoration: "underline",
-              cursor: "pointer",
-            }}
-          >
-            Submit another open position
-          </button>
         </div>
       ) : (
         <div className={`ha-hero-form-card ${isModal ? "is-modal" : ""}`}>
@@ -443,10 +420,10 @@ export function HeroLeadForm({
                   letterSpacing: "-0.015em",
                 }}
               >
-                {step === 1 ? "Where should we send redacted resumes?" : "Submit your open position"}
+                {step === 1 ? "Where should we send the resumes?" : "Submit your open position"}
               </h3>
 
-              <p style={{ fontSize: 12.5, color: "#64748B", margin: 0, lineHeight: 1.4 }}>
+              <p style={{ fontSize: 14, color: "#64748B", margin: 0, lineHeight: 1.4 }}>
                 {step === 1
                   ? "Candidates matched to your open position, sent to your inbox."
                   : "Tell us about your open position and we'll match attorneys to it."}
@@ -466,11 +443,21 @@ export function HeroLeadForm({
           </div>
 
           <form className="ha-form-el" onSubmit={step === 1 ? handleContinue : handleSubmit}>
+            <input
+              type="text"
+              name="honeypot"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            />
             <div className="ha-form-fields">
             {step === 1 ? (
               <>
                 {/* STEP 1: CONTACT DETAILS (one input per row) */}
-                <div style={{ marginBottom: 10 }}>
+                <div style={{ marginBottom: 14 }}>
                   <label htmlFor="h-contact" className="ha-form-label">
                     Your Name *
                   </label>
@@ -485,7 +472,7 @@ export function HeroLeadForm({
                   />
                 </div>
 
-                <div style={{ marginBottom: 10 }}>
+                <div style={{ marginBottom: 14 }}>
                   <label htmlFor="h-email" className="ha-form-label">
                     Work Email Address *
                   </label>
@@ -500,7 +487,7 @@ export function HeroLeadForm({
                   />
                 </div>
 
-                <div style={{ marginBottom: 10 }}>
+                <div style={{ marginBottom: 14 }}>
                   <label htmlFor="h-firm" className="ha-form-label">
                     Firm Name *
                   </label>
@@ -619,7 +606,7 @@ export function HeroLeadForm({
                   borderRadius: 8,
                   padding: "8px 12px",
                   color: "#B91C1C",
-                  fontSize: 12.5,
+                  fontSize: 14,
                   marginBottom: 11,
                   display: "flex",
                   alignItems: "center",
@@ -639,10 +626,10 @@ export function HeroLeadForm({
             {step === 1 ? (
               <button type="submit" className="ha-form-submit-btn">
                 <span>Continue</span>
-                <span aria-hidden="true" style={{ fontSize: 16 }}>→</span>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>→</span>
               </button>
             ) : (
-              <div style={{ display: "flex", gap: 10 }}>
+              <div className="ha-form-actions" style={{ display: "flex", gap: 10 }}>
                 <button
                   type="button"
                   className="ha-form-back-btn"
@@ -654,8 +641,8 @@ export function HeroLeadForm({
                   ← Back
                 </button>
                 <button type="submit" disabled={isSubmitting} className="ha-form-submit-btn" style={{ flex: 1, width: "auto" }}>
-                  <span>{isSubmitting ? "Sending…" : "Get Redacted Resumes"}</span>
-                  <span aria-hidden="true" style={{ fontSize: 16 }}>→</span>
+                  <span>{isSubmitting ? "Sending…" : "Get Resumes"}</span>
+                  <span aria-hidden="true" style={{ fontSize: 15 }}>→</span>
                 </button>
               </div>
             )}

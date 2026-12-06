@@ -59,7 +59,7 @@ export function StickyRequestBar() {
             border-radius: 10px;
             background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
             color: #FFFFFF;
-            font-size: 15.5px;
+            font-size: 17px;
             font-weight: 600;
             text-decoration: none;
             box-shadow: 0 6px 18px rgba(29, 78, 216, 0.45);

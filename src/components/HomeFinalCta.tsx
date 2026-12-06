@@ -1,10 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import "./home-final-cta.css";
-import { trust } from "@/data";
 
 /* ------------------------------------------------------------------
-   Homepage closing section: one door for law firms, one for candidates.
+   Homepage closing section: one door for employers, one for candidates.
    Replaces the two separate water-video bands ("Post your open role today,
    free." and "Confidential roles with the pay shown.").
    Background matches the hero. Facts follow the client questionnaire:
@@ -39,10 +38,10 @@ export function HomeFinalCta() {
         </header>
 
         <div className="hfc-grid">
-          {/* Law firms */}
+          {/* Employers */}
           <article className="hfc-door is-firm">
-            <p className="hfc-k">For law firms</p>
-            <h3 className="hfc-title">Submit your open position.</h3>
+            <p className="hfc-k">For employers</p>
+            <h3 className="hfc-title">Post a free job.</h3>
             <p className="hfc-copy">
               Tell us about the open position. You only pay if you hire our candidate and they start.
             </p>
@@ -59,20 +58,17 @@ export function HomeFinalCta() {
             </ul>
             <div className="hfc-actions">
               <Link href="/submit-job" className="hfc-btn is-primary">
-                Submit an open position <ArrowIcon />
+                Post a free job <ArrowIcon />
               </Link>
               <Link href="/find-candidates" className="hfc-btn is-ghost">
                 Request candidates
               </Link>
             </div>
-            <a className="hfc-aside" href={trust.calendly} target="_blank" rel="noopener noreferrer">
-              Prefer to talk first? Book a call with Justin <ArrowIcon />
-            </a>
           </article>
 
           {/* Candidates */}
           <article className="hfc-door is-cand" id="for-candidates">
-            <p className="hfc-k">For attorneys &amp; paralegals</p>
+            <p className="hfc-k">For candidates</p>
             <h3 className="hfc-title">Confidential roles, pay shown.</h3>
             <p className="hfc-copy">
               Always free for candidates. No firm sees your name until you say yes.
@@ -96,7 +92,6 @@ export function HomeFinalCta() {
                 Submit your resume
               </Link>
             </div>
-            <p className="hfc-aside is-text">Free for candidates. Always.</p>
           </article>
         </div>
       </div>
