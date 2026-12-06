@@ -5,7 +5,9 @@ export interface HomeIndustryCard {
   /** Matches /industries/<slug> */
   slug: "legal" | "executives" | "finance";
   image: string;
-  /** What we help with, one line */
+  /** Short warm line for the selector on the left */
+  blurb: string;
+  /** What we help with, for the card on the right */
   summary: string;
   /** Roles and keywords, shown as three small tags */
   keywords: [string, string, string];
@@ -15,19 +17,22 @@ export const HOME_INDUSTRY_CARDS: HomeIndustryCard[] = [
   {
     slug: "legal",
     image: "/images/resources/job-seekers-courthouse.jpg",
-    summary: "Attorneys and paralegals for law firms, from one open position to several.",
-    keywords: ["Associate attorneys", "In-house counsel", "Paralegals"],
+    blurb: "Attorneys, of counsel and paralegals",
+    summary: "Your attorneys are busy with clients, and an open position adds to everyone's caseload. Tell us the practice area and the pay, and we'll send redacted resumes of people worth meeting.",
+    keywords: ["Associate attorneys", "Of counsel", "Paralegals"],
   },
   {
     slug: "executives",
     image: "/images/hero-executive-boardroom.jpg",
-    summary: "Help with senior leadership hires, with you in control and us non-exclusive.",
+    blurb: "Confidential senior leadership searches",
+    summary: "A leadership hire shapes the whole company, and you may not want the search to be public. We keep it confidential, we're non-exclusive, and you stay in control of every conversation.",
     keywords: ["Senior leadership", "Executive search", "Firms and companies"],
   },
   {
     slug: "finance",
     image: "/images/industries/finance.jpg",
-    summary: "Finance and accounting professionals for the teams that need them.",
-    keywords: ["Finance", "Accounting", "Finance teams"],
+    blurb: "Accounting and finance professionals",
+    summary: "Month-end and audit season don't wait for an empty seat. Tell us about the role and your team, and we'll send accounting and finance candidates worth meeting.",
+    keywords: ["Accounting professionals", "Finance professionals", "Finance teams"],
   },
 ];

@@ -1749,3 +1749,13 @@ html.fc-q #results { display: none !important; }
   /* keep the end of the page clear of the bar */
   .fc-profile-screen { padding-bottom: 96px !important; }
 }
+
+/* Resume header: two-cell panel, same look as the cards */
+.rd-stats { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; max-width: 420px; background: #F4F7FD; border-radius: 12px; }
+.rd-stat { padding: 13px 16px 14px; display: flex; flex-direction: column; gap: 4px; }
+.rd-stat + .rd-stat { border-left: 1px solid #E1E8F5; }
+.rd-stat span { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B; }
+.rd-stat strong { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; color: #0B1728; white-space: nowrap; }
+.rd-stat.is-years strong { color: #1D4ED8; }
+.rd-stat strong small { font-family: var(--body); font-size: 14px; font-weight: 500; letter-spacing: 0; color: #64748B; margin-left: 4px; }
+

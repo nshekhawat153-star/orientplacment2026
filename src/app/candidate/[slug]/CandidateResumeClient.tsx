@@ -130,9 +130,19 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
                 {candidate.id} · {city ? `${city.name}, ${city.state}` : candidate.area}
               </p>
               <h2 className="cr-title">{candidate.headline}</h2>
-              <p className="cr-pay">
-                {fmt.range(candidate.pay)} <small>base expected</small>
-              </p>
+              <div className="cr-stats">
+                <p className="cr-stat is-years">
+                  <span>Experience</span>
+                  <strong>
+                    {candidate.years}
+                    <small>{candidate.years === 1 ? "yr" : "yrs"}</small>
+                  </strong>
+                </p>
+                <p className="cr-stat">
+                  <span>Expected base</span>
+                  <strong>${Math.round((candidate.pay[0] + candidate.pay[1]) / 2)}k</strong>
+                </p>
+              </div>
               <p className="cr-note">Confirm your work email to read this redacted resume.</p>
             </div>
           </section>

@@ -20,6 +20,10 @@ interface ResumeDocumentProps {
   lockedNote?: string;
   /** Slim facts row under the location (only fields the API returns) */
   facts?: string[];
+  /** Years of experience: shown large, ahead of everything else in the header */
+  years?: number | null;
+  /** Average expected base pay, already formatted, e.g. "$123k" */
+  avgPay?: string | null;
   /** Footer fine print for the signed state (does not reveal anything) */
   footerSigned?: boolean;
 }
@@ -118,6 +122,8 @@ export function ResumeDocument({
   locked = false,
   lockedNote = "Full caseload breakdown opens with your work email.",
   facts,
+  years,
+  avgPay,
   footerSigned = false,
 }: ResumeDocumentProps) {
   return (
@@ -126,6 +132,25 @@ export function ResumeDocument({
         {signed && fullName && <div className="rd-name fc-name-revealed">{fullName}</div>}
         <h2 className="rd-title">{doc.title}</h2>
         <div className="rd-location">{doc.location}</div>
+        {(years != null || avgPay) && (
+          <div className="rd-stats">
+            {years != null && (
+              <div className="rd-stat is-years">
+                <span>Experience</span>
+                <strong>
+                  {years}
+                  <small>{years === 1 ? "year" : "years"}</small>
+                </strong>
+              </div>
+            )}
+            {avgPay && (
+              <div className="rd-stat">
+                <span>Expected base</span>
+                <strong>{avgPay}</strong>
+              </div>
+            )}
+          </div>
+        )}
         {facts && facts.length > 0 && (
           <div className="rd-facts">
             {facts.map((f, i) => (

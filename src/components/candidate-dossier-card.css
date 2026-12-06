@@ -265,3 +265,66 @@
     transform: none;
   }
 }
+
+/* ---- Candidate card, simple scan order: title, bar, two numbers, three skills ---- */
+.cdc .cdc-bar {
+  margin: 10px 0 0;
+  font: 500 11px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+.cdc .cdc-bar span {
+  color: #1D4ED8;
+  margin-right: 6px;
+}
+.cdc .cdc-panel {
+  margin: 20px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #F4F7FD;
+  border-radius: 12px;
+}
+.cdc .cdc-cell {
+  margin: 0;
+  padding: 14px 16px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cdc .cdc-cell + .cdc-cell { border-left: 1px solid #E1E8F5; }
+.cdc .cdc-cell span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+.cdc .cdc-cell strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #0B1728;
+  white-space: nowrap;
+}
+.cdc .cdc-cell.is-key strong { color: #1D4ED8; }
+.cdc .cdc-cell strong small {
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #64748B;
+  margin-left: 4px;
+}
+.cdc .cdc-skills {
+  margin: 18px 0 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #334155;
+}
+.cdc .cdc-skills li { margin: 0 0 6px; padding-left: 2px; }
+.cdc .cdc-skills li::marker { color: #1D4ED8; }

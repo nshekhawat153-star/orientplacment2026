@@ -4,7 +4,7 @@ export * from "./types";
 
 export const asOf = "October 2026";
 export const source = "Orion placement and verified market records";
-export const orionLine = "Orion Placement is a legal recruiting firm in Fort Lauderdale that has placed attorneys and paralegals with law firms across the US since 2022.";
+export const orionLine = "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance and accounting professionals and senior leaders with employers across the US since 2022.";
 export const sendingDomains: string[] = ["orionplacement.com"];
 
 export const terms = {
@@ -46,7 +46,8 @@ export const people: Person[] = [
     "title": "Co-Founder & Owner",
     "email": "justin@orionplacement.com",
     "note": "11 years of recruiting industry experience, including recruitment consulting for SMBs and enterprise talent acquisition.",
-    "does": "Spent several years consulting enterprise clients at the world's largest tech recruiting firm before co-founding Orion Placement.",
+    "does": "Knows how stressful an open position can be. Justin helps firms and companies make strategic hires that support their growth, and helps candidates land the roles they've been working toward.",
+    "linkedin": "https://www.linkedin.com/in/justin-sofman-b9a32a65",
     "photo": "/justin-sofman.png",
     "calendly": "https://calendly.com/orionplacement/call-with-justin"
   },
@@ -57,7 +58,8 @@ export const people: Person[] = [
     "title": "Co-Founder",
     "email": "jon@orionplacement.com",
     "note": "Approximately 20 years of recruiting experience, bringing extensive expertise in talent acquisition and recruiting operations.",
-    "does": "Two decades of recruiting, with strong relationships among senior leaders and decision-makers across industries.",
+    "does": "Focuses on senior leadership hires. Jon builds relationships with senior executives and influential leaders across industries, so you meet the right people without the guesswork.",
+    "linkedin": "https://www.linkedin.com/in/jonmissirlian/",
     "photo": "/images/founders/jon-missirlian.jpg"
   }
 ];

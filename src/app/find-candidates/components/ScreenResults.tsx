@@ -83,8 +83,6 @@ export function ScreenResults({
   const total = Math.max(totalMatches || 0, teasers.length);
 
   const pages = Math.max(1, totalPages);
-  const from = (page - 1) * pageSize + 1;
-  const to = from + teasers.length - 1;
   const goTo = (p: number) => {
     if (p < 1 || p > pages || p === page) return;
     onPage(p);
@@ -117,7 +115,7 @@ export function ScreenResults({
             </>
           ) : (
             <>
-              {total.toLocaleString("en-US")} <em>{total === 1 ? "candidate" : "candidates"}</em> match, showing {from}–{to}
+              {total.toLocaleString("en-US")} <em>{total === 1 ? "candidate" : "candidates"}</em> match{total > 50 ? <>, showing the top 50</> : null}
             </>
           )}
         </h2>
@@ -126,9 +124,6 @@ export function ScreenResults({
           <p className="fc-api-note">
             Showing: <b>{understood}</b>
           </p>
-        )}
-        {status === "done" && !browsing && total > 50 && (
-          <p className="fc-api-note">We keep the best 50 matches for you to page through.</p>
         )}
         {status === "done" && relaxed.length > 0 && teasers.length > 0 && (
           <p className="fc-api-relaxed" role="status">

@@ -3,7 +3,7 @@
 import React from "react";
 import "@/components/candidate-dossier-card.css";
 import type { Teaser } from "@/lib/orion-api";
-import { formatLocation, teaserToSummary } from "./candidateSummary";
+import { avgPayLabel, formatLocation, stateName, teaserToSummary } from "./candidateSummary";
 
 const ArrowIcon = () => (
   <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -48,24 +48,40 @@ export function TeaserCard({
 
       <h3 className="cdc-title">{s.headline}</h3>
 
-      {s.pay && (
-        <p className="cdc-pay">
-          ${s.pay[0]}k–${s.pay[1]}k <span>base</span>
-        </p>
-      )}
-      {s.years != null && (
-        <p className="cdc-facts" style={s.pay ? undefined : { marginTop: 22 }}>
-          {s.years} {s.years === 1 ? "year" : "years"}
+      {bars.length > 0 && (
+        <p className="cdc-bar">
+          <span>Bar:</span>
+          {bars.map(stateName).join(", ")}
         </p>
       )}
 
-      {bars.length > 0 && (
-        <div className="fc-api-chips">
-          <span className="fc-api-chip is-bar">Bar: {bars.join(", ")}</span>
+      {(s.years != null || s.pay) && (
+        <div className="cdc-panel">
+          {s.years != null && (
+            <p className="cdc-cell is-key">
+              <span>Experience</span>
+              <strong>
+                {s.years}
+                <small>{s.years === 1 ? "yr" : "yrs"}</small>
+              </strong>
+            </p>
+          )}
+          {s.pay && (
+            <p className="cdc-cell">
+              <span>Expected base</span>
+              <strong>{avgPayLabel(s.pay)}</strong>
+            </p>
+          )}
         </div>
       )}
 
-      {skills.length > 0 && <p className="cdc-why">{skills.join(" · ")}</p>}
+      {skills.length > 0 && (
+        <ul className="cdc-skills" aria-label="Core skills">
+          {skills.map((sk) => (
+            <li key={sk}>{sk}</li>
+          ))}
+        </ul>
+      )}
 
       <footer className="cdc-foot">
         <button type="button" className={linkClass} onClick={onOpen} aria-label={`${actionLabel}: ${s.headline}`}>

@@ -343,3 +343,11 @@
     transform: none;
   }
 }
+
+/* Key phrases in the founder bios */
+.fdr .fdr-does mark {
+  background: linear-gradient(180deg, transparent 58%, #DBE7FF 58%);
+  color: #0B1728;
+  font-weight: 600;
+  padding: 0 1px;
+}
