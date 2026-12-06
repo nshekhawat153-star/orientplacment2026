@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "./submit-job.css";
-import { roles, cities, findBand, findRole, findCity, fmt, samplePosting, parsePosting, trust } from "@/data";
+import { roles, cities, findBand, findRole, findCity, fmt, parsePosting, trust } from "@/data";
 import { matchEnrichedCandidates, ParsedSeat } from "@/app/find-candidates/candidateData";
 import { CandidateDossierCard } from "@/components/CandidateDossierCard";
 import { OrionApiError, friendlyError, readJobLink, submitJob, type JobLinkRead, type JobSubmissionInput } from "@/lib/orion-api";
@@ -66,7 +66,9 @@ export function SubmitJobClient() {
   const [jobLink, setJobLink] = useState("");
   const [fetching, setFetching] = useState(false);
   const [linkError, setLinkError] = useState("");
-  const [fetched, setFetched] = useState<{ chips: string[]; job: JobLinkRead["job"] } | null>(null);
+  const [fetched, setFetched] = useState<{ job: JobLinkRead["job"] } | null>(null);
+  // True while Firm holds the company read from the link (so a new link may replace it, but never what the visitor typed)
+  const firmAuto = useRef(false);
   const [payEdited, setPayEdited] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -99,13 +101,6 @@ export function SubmitJobClient() {
 
   const roleObj = findRole(seat.role || "");
   const cityObj = findCity(seat.city || "");
-  const chips = [
-    roleObj?.name,
-    cityObj ? `${cityObj.name}, ${cityObj.state}` : null,
-    YEARS_LABEL[seat.years] || null,
-    seat.pay ? (parsed.lo && parsed.lo !== seat.pay && !payHi ? `$${parsed.lo}k–$${seat.pay}k` : `≤ $${seat.pay}k`) : null,
-    seat.mode !== "any" ? (seat.mode === "on-site" ? "On-site" : seat.mode === "hybrid" ? "Hybrid" : "Remote") : null,
-  ].filter(Boolean) as string[];
 
   // Preview: who is open for this open position right now
   const previewSeat: ParsedSeat = { ...seat, role: seat.role || "estate-planning-attorney", city: seat.city || "houston-tx" };
@@ -132,7 +127,25 @@ export function SubmitJobClient() {
     else verdict = { tone: "ok", text: "In line with the market. Most candidates at this level will take the call." };
   }
 
-  const canSend = !!(isLeadEmail(email) && firm.trim() && (text.trim() || role || jobLink.trim()));
+  const missing = [
+    !text.trim() && "Job posting",
+    !(role || parsed.role) && "Role",
+    !(city || parsed.city) && "City",
+    !(Number(payLo) > 0 && Number(payHi) > 0) && "Base pay (from and to)",
+    !firm.trim() && "Firm",
+    !name.trim() && "Your name",
+    !isLeadEmail(email) && "A valid work email",
+  ].filter(Boolean) as string[];
+  const canSend = !!(
+    isLeadEmail(email) &&
+    firm.trim() &&
+    name.trim() &&
+    text.trim() &&
+    (role || parsed.role) &&
+    (city || parsed.city) &&
+    Number(payLo) > 0 &&
+    Number(payHi) > 0
+  );
 
   const fetchDetails = async () => {
     const link = jobLink.trim();
@@ -149,20 +162,11 @@ export function SubmitJobClient() {
     try {
       const res = await readJobLink(link, ctrl.signal);
       const j = res.job || {};
-      const chips: string[] = [];
-      if (j.job_title) chips.push(j.job_title);
-      if (j.company) chips.push(j.company);
-      if (j.location) chips.push(j.location);
-      if (j.workplace_type) chips.push(j.workplace_type);
-      else if (typeof j.remote === "boolean") chips.push(j.remote ? "Remote" : "On-site or hybrid");
-      if (j.salary_text) chips.push(j.salary_text);
-      else if (j.salary_min || j.salary_max) {
-        const per = j.salary_period === "hour" ? "/hr" : j.salary_period === "month" ? "/mo" : "";
-        const f = (n: number) => (j.salary_period === "hour" ? `$${n}` : `$${Math.round(n / 1000)}k`);
-        chips.push([j.salary_min ? f(j.salary_min) : "", j.salary_max ? f(j.salary_max) : ""].filter(Boolean).join("–") + per);
+      setFetched({ job: j });
+      if (j.company?.trim() && (!firm.trim() || firmAuto.current)) {
+        setFirm(j.company.trim());
+        firmAuto.current = true;
       }
-      if (j.experience) chips.push(j.experience);
-      setFetched({ chips, job: j });
       if (j.description?.trim()) setText(j.description.trim());
       const isYear = !j.salary_period || j.salary_period === "year";
       if (isYear) {
@@ -253,10 +257,10 @@ export function SubmitJobClient() {
           </span>
           <h3>Open position received.</h3>
           <p>
-            Justin will reply to <b>{email}</b> with matching candidates. We reply quickly.
+            We will reply to <b>{email}</b> with matching candidates within 24 hours.
           </p>
           <a href={trust.calendly} target="_blank" rel="noopener noreferrer" className="pk-btn is-line">
-            Or book a call with Justin
+            Or book a call with us
           </a>
         </div>
       ) : (
@@ -268,9 +272,7 @@ export function SubmitJobClient() {
           <div className="pk-fields">
             <div className="pk-field is-wide">
               <label htmlFor="sj-link">
-                <span>
-                  Job link <em>optional</em>
-                </span>
+                <span>Job link</span>
               </label>
               <div className="sj-link-row">
                 <input
@@ -299,39 +301,20 @@ export function SubmitJobClient() {
                   {linkError}
                 </p>
               )}
-              {fetched && fetched.chips.length > 0 && (
-                <div className="sj-chips" aria-live="polite" style={{ marginTop: 8 }}>
-                  <span>We read:</span>
-                  {fetched.chips.map((c, i) => (
-                    <i key={`${c}-${i}`}>{c}</i>
-                  ))}
-                </div>
-              )}
             </div>
             <label className="pk-field is-wide">
-              <span>
-                Job posting or a few lines <em>paste anything</em>
-              </span>
+              <span>Job posting</span>
               <textarea
+                required
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="e.g. Estate planning associate in Houston, 4–7 years, $120k–$140k, on-site"
                 rows={4}
               />
             </label>
-            {text.trim() && chips.length > 0 && (
-              <div className="sj-chips is-wide" aria-live="polite">
-                <span>
-                  We found {chips.length} {chips.length === 1 ? "detail" : "details"} in your posting:
-                </span>
-                {chips.map((c) => (
-                  <i key={c}>{c}</i>
-                ))}
-              </div>
-            )}
             <label className="pk-field">
               <span>Role</span>
-              <select value={role || parsed.role || ""} onChange={(e) => setRole(e.target.value)}>
+              <select required value={role || parsed.role || ""} onChange={(e) => setRole(e.target.value)}>
                 <option value="">Select role</option>
                 {roles.map((r) => (
                   <option key={r.slug} value={r.slug}>
@@ -342,7 +325,7 @@ export function SubmitJobClient() {
             </label>
             <label className="pk-field">
               <span>City</span>
-              <select value={city || parsed.city || ""} onChange={(e) => setCity(e.target.value)}>
+              <select required value={city || parsed.city || ""} onChange={(e) => setCity(e.target.value)}>
                 <option value="">Select city</option>
                 {cities.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -352,24 +335,23 @@ export function SubmitJobClient() {
               </select>
             </label>
             <label className="pk-field">
-              <span>
-                Base pay <em>$k, optional</em>
-              </span>
+              <span>Base pay ($k)</span>
               <span className="sj-pay">
-                <input inputMode="numeric" placeholder="From" value={payLo} onChange={(e) => { setPayEdited(true); setPayLo(e.target.value.replace(/\D/g, "")); }} aria-label="Pay from, in thousands" />
+                <input required inputMode="numeric" placeholder="From" value={payLo} onChange={(e) => { setPayEdited(true); setPayLo(e.target.value.replace(/\D/g, "")); }} aria-label="Pay from, in thousands" />
                 <b>–</b>
-                <input inputMode="numeric" placeholder="To" value={payHi} onChange={(e) => { setPayEdited(true); setPayHi(e.target.value.replace(/\D/g, "")); }} aria-label="Pay to, in thousands" />
+                <input required inputMode="numeric" placeholder="To" value={payHi} onChange={(e) => { setPayEdited(true); setPayHi(e.target.value.replace(/\D/g, "")); }} aria-label="Pay to, in thousands" />
               </span>
             </label>
             <label className="pk-field">
               <span>Firm</span>
-              <input type="text" required value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Firm name" autoComplete="organization" />
+              <input type="text" required value={firm} onChange={(e) => {
+                  firmAuto.current = false;
+                  setFirm(e.target.value);
+                }} placeholder="Firm name" autoComplete="organization" />
             </label>
             <label className="pk-field">
-              <span>
-                Your name <em>optional</em>
-              </span>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" autoComplete="name" />
+              <span>Your name</span>
+              <input type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" autoComplete="name" />
             </label>
             <label className="pk-field">
               <span>Work email</span>
@@ -383,16 +365,17 @@ export function SubmitJobClient() {
               {submitError}
             </p>
           )}
-          <div className="pk-form-foot">
-            <button type="button" className="sj-sample" onClick={() => setText(samplePosting)}>
-              Try a sample posting
-            </button>
+          {missing.length > 0 && (
+            <p className="sj-missing" role="status" style={{ margin: "14px 0 0", fontSize: 13, color: "#B45309" }}>
+              Still needed: {missing.join(", ")}.
+            </p>
+          )}
+          <div className="pk-form-foot" style={{ justifyContent: "flex-end" }}>
             <button type="submit" className="pk-btn is-primary" disabled={!canSend || submitting} aria-busy={submitting}>
               {submitting ? (jobLink.trim() && !text.trim() && !role ? "Reading your posting…" : "Sending…") : "Submit an Open Position"} {!submitting && <PkArrow />}
             </button>
           </div>
           </fieldset>
-          <p className="pk-form-fine">Never published. You only pay if you hire.</p>
         </form>
       )}
     </div>
