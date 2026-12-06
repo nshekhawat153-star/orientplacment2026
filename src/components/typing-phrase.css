@@ -1,0 +1,49 @@
+/* Typed phrase in a heading (see TypingPhrase.tsx) */
+.tp {
+  /* A fixed slot inside the sentence: always as wide as the widest phrase, so the words around it never move.
+     The typed text starts at the slot's left edge; only the letters change. On narrow screens the whole slot
+     wraps to the next line as one block, the same way for every phrase. */
+  display: inline-grid;
+  justify-items: start;
+  max-width: 100%;
+  color: #60A5FA;
+  font-style: italic;
+  text-align: left;
+}
+.tp-size,
+.tp-typed { grid-area: 1 / 1; }
+.tp-size { visibility: hidden; }
+.tp-caret {
+  /* zero layout width: the caret is drawn beside the last letter without ever widening the slot */
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0.82em;
+  vertical-align: -0.04em;
+}
+.tp-caret::after {
+  content: "";
+  position: absolute;
+  left: 0.06em;
+  top: 0;
+  width: 0.06em;
+  height: 100%;
+  background: currentColor;
+  border-radius: 1px;
+}
+.tp-caret.is-blink { animation: tp-blink 1s steps(1) infinite; }
+@keyframes tp-blink { 50% { opacity: 0; } }
+.tp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Phones: the phrase sits on its own centered line (the slot keeps its fixed width, so the heading height never changes) */
+@media (max-width: 640px) {
+  .tp { display: grid; width: fit-content; margin-left: auto; margin-right: auto; justify-items: center; }
+  .tp-br { display: none; }
+}

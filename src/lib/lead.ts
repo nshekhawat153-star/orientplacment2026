@@ -4,7 +4,8 @@ import { cities, roles, expBands } from "@/data";
  * Lead capture for the three lead-magnet pages (/salaries, /hiring-kit, /best-law-firms).
  *
  * Everything the /api/lead route needs lives here: validation, spam checks, rate limiting, the
- * notification email and the single saveLead() seam (add a CRM such as Manatal inside saveLead later).
+ * notification email and the single saveLead() seam. The CRM (Manatal) copy of each employer lead is NOT written here:
+ * the browser sends it straight to the Website API (POST /leads, see src/lib/crm-lead.ts), which has its own per-IP limit.
  *
  * LIMITATIONS (by design, documented on purpose):
  * - Rate-limit state lives in module-level Maps, so it is PER SERVER INSTANCE: it resets on restart and is not
@@ -314,7 +315,7 @@ async function sendViaResend(key: string, mail: LeadEmail): Promise<boolean> {
 /**
  * The single seam for storing a lead. Today it emails LEAD_NOTIFY_EMAIL through Resend (same env as the OTP flow).
  * Without RESEND_API_KEY / OTP_FROM_EMAIL it logs the lead to the server console and reports delivered:false.
- * It never throws, so the visitor's result is never blocked. Add a CRM call (Manatal) here later.
+ * It never throws, so the visitor's result is never blocked. The CRM copy is sent from the browser (src/lib/crm-lead.ts), not from here.
  */
 export async function saveLead(lead: LeadRecord): Promise<{ delivered: boolean }> {
   try {

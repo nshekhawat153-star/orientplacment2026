@@ -6,7 +6,8 @@ import { people, trust, terms } from "@/data";
 import { Icon } from "./icons";
 
 /* ------------------------------------------------------------------
-   Homepage: FAQ + free hiring tools in one section.
+   Homepage: the FAQ (full width) with a "still have a question?" card under it, and a separate Resources section
+   (the free hiring tools) that sits above it.
    Nine questions law firms search for, answered in plain words (no fee percentage).
    ------------------------------------------------------------------ */
 
@@ -76,6 +77,10 @@ const ArrowIcon = () => (
   </svg>
 );
 
+/** "Ask our team" opens an email to the address already used on the site (no calendar booking) */
+const ASK_TEAM_EMAIL = (people.find((p) => p.id === "justin") || people[0]).email;
+const ASK_TEAM_HREF = `mailto:${ASK_TEAM_EMAIL}?subject=${encodeURIComponent("A question about hiring through Orion Placement")}`;
+
 export function HomeFaqTools() {
   const justin = people.find((p) => p.id === "justin") || people[0];
 
@@ -90,7 +95,7 @@ export function HomeFaqTools() {
           <h2 id="hft-h" className="hft-h2">
             What firms ask us <em>first.</em>
           </h2>
-          <p className="hft-lede">Straight answers about legal recruiting, and free tools if you would rather run the hire yourself.</p>
+          <p className="hft-lede">Straight answers about how we work, what it costs, and what happens if a hire does not work out.</p>
         </header>
 
         <div className="hft-body">
@@ -111,51 +116,59 @@ export function HomeFaqTools() {
               </details>
             ))}
           </div>
-
-          {/* Free tools + a person to call */}
-          <aside className="hft-side" id="resources" aria-labelledby="hft-tools-h">
-            <div className="hft-tools">
-              <p className="hft-tools-k" id="hft-tools-h">
-                Free hiring tools <span>No sign-up</span>
-              </p>
-              <ul>
-                {TOOLS.map((t) => (
-                  <li key={t.href}>
-                    <Link href={t.href} className="hft-tool">
-                      <span className="hft-tool-ico" aria-hidden="true">
-                        <Icon name={t.icon} />
-                      </span>
-                      <span className="hft-tool-text">
-                        <span className="hft-tool-title">{t.title}</span>
-                        <span className="hft-tool-line">{t.line}</span>
-                      </span>
-                      <span className="hft-tool-go" aria-hidden="true">
-                        <ArrowIcon />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="hft-call">
-              <Image
-                src={justin.photo}
-                alt=""
-                width={96}
-                height={96}
-                className="hft-call-photo"
-              />
-              <div className="hft-call-text">
-                <p className="hft-call-q">Still have a question?</p>
-                <p className="hft-call-sub">We reply quickly, and we&apos;re happy to chat anytime.</p>
-              </div>
-              <a className="hft-call-btn" href={justin.calendly || trust.calendly} target="_blank" rel="noopener noreferrer">
-                Book a call with Justin <ArrowIcon />
-              </a>
-            </div>
-          </aside>
         </div>
+
+        {/* Still have a question: email the team (no calendar booking) */}
+        <div className="hft-ask">
+          <Image src={justin.photo} alt="" width={112} height={112} className="hft-ask-photo" />
+          <div className="hft-ask-text">
+            <p className="hft-ask-q">Still have a question?</p>
+            <p className="hft-ask-sub">Send us a note. We reply quickly, and we&apos;re happy to help.</p>
+          </div>
+          <a className="hft-ask-btn" href={ASK_TEAM_HREF}>
+            Ask our team <ArrowIcon />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Free hiring tools: their own section, placed above the FAQ */
+export function HomeResources() {
+  return (
+    <section className="hres" id="resources" aria-labelledby="hres-h">
+      <div className="hres-wrap">
+        <header className="hres-head">
+          <p className="hres-eyebrow">
+            <span aria-hidden="true" />
+            Resources
+            <b className="hres-tag">No sign-up</b>
+          </p>
+          <h2 id="hres-h" className="hres-h2">
+            Free hiring <em>resources.</em>
+          </h2>
+          <p className="hres-lede">
+            Prefer to run the hire yourself? These guides and kits are free.
+          </p>
+        </header>
+
+        <ul className="hres-grid">
+          {TOOLS.map((t) => (
+            <li key={t.href}>
+              <Link href={t.href} className="hres-card">
+                <span className="hres-ico" aria-hidden="true">
+                  <Icon name={t.icon} />
+                </span>
+                <span className="hres-title">{t.title}</span>
+                <span className="hres-line">{t.line}</span>
+                <span className="hres-go" aria-hidden="true">
+                  <ArrowIcon />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

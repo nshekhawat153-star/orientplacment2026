@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "./submit-job.css";
 import { roles, cities, findBand, findRole, findCity, fmt, samplePosting, parsePosting, trust } from "@/data";
 import { matchEnrichedCandidates, ParsedSeat } from "@/app/find-candidates/candidateData";
 import { CandidateDossierCard } from "@/components/CandidateDossierCard";
+import { OrionApiError, friendlyError, readJobLink, submitJob, type JobLinkRead, type JobSubmissionInput } from "@/lib/orion-api";
+import { isLeadEmail } from "@/lib/crm-lead";
 import { PkHero, PkSection, PkSteps, PkTerms, PkFaq, PkCallCard, PkCheck, PkArrow } from "@/components/PageKit";
 
 const STEPS = [
@@ -59,6 +61,19 @@ export function SubmitJobClient() {
   const [firm, setFirm] = useState("");
   const [name, setName] = useState("");
   const [sent, setSent] = useState(false);
+
+  // Job link: "Fetch details" reads the posting (POST /job-links/read) and prefills the form; nothing is saved by it
+  const [jobLink, setJobLink] = useState("");
+  const [fetching, setFetching] = useState(false);
+  const [linkError, setLinkError] = useState("");
+  const [fetched, setFetched] = useState<{ chips: string[]; job: JobLinkRead["job"] } | null>(null);
+  const [payEdited, setPayEdited] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const fetchCtrl = useRef<AbortController | null>(null);
+  const busyRef = useRef(false);
+  useEffect(() => () => fetchCtrl.current?.abort(), []);
 
   // Read the posting as the user types; explicit selects win over what we read.
   // parsePosting is built for job postings (it reads "4 to 7 years", "$120,000 – $140,000", etc.)
@@ -117,12 +132,116 @@ export function SubmitJobClient() {
     else verdict = { tone: "ok", text: "In line with the market. Most candidates at this level will take the call." };
   }
 
-  const canSend = !!(email.trim() && (text.trim() || role));
+  const canSend = !!(isLeadEmail(email) && firm.trim() && (text.trim() || role || jobLink.trim()));
 
-  const submit = (e: React.FormEvent) => {
+  const fetchDetails = async () => {
+    const link = jobLink.trim();
+    if (!link || busyRef.current) return;
+    if (!/^https?:\/\/\S+$/i.test(link)) {
+      setLinkError("Please paste a full link that starts with http:// or https://");
+      return;
+    }
+    busyRef.current = true;
+    setFetching(true);
+    setLinkError("");
+    const ctrl = new AbortController();
+    fetchCtrl.current = ctrl;
+    try {
+      const res = await readJobLink(link, ctrl.signal);
+      const j = res.job || {};
+      const chips: string[] = [];
+      if (j.job_title) chips.push(j.job_title);
+      if (j.company) chips.push(j.company);
+      if (j.location) chips.push(j.location);
+      if (j.workplace_type) chips.push(j.workplace_type);
+      else if (typeof j.remote === "boolean") chips.push(j.remote ? "Remote" : "On-site or hybrid");
+      if (j.salary_text) chips.push(j.salary_text);
+      else if (j.salary_min || j.salary_max) {
+        const per = j.salary_period === "hour" ? "/hr" : j.salary_period === "month" ? "/mo" : "";
+        const f = (n: number) => (j.salary_period === "hour" ? `$${n}` : `$${Math.round(n / 1000)}k`);
+        chips.push([j.salary_min ? f(j.salary_min) : "", j.salary_max ? f(j.salary_max) : ""].filter(Boolean).join("–") + per);
+      }
+      if (j.experience) chips.push(j.experience);
+      setFetched({ chips, job: j });
+      if (j.description?.trim()) setText(j.description.trim());
+      const isYear = !j.salary_period || j.salary_period === "year";
+      if (isYear) {
+        if (j.salary_min) setPayLo(String(Math.round(j.salary_min / 1000)));
+        if (j.salary_max) setPayHi(String(Math.round(j.salary_max / 1000)));
+        setPayEdited(false);
+      }
+      if (j.location) {
+        const low = j.location.toLowerCase();
+        const hit = cities.find((c) => low.includes(c.name.toLowerCase()));
+        if (hit) setCity(hit.slug);
+      }
+    } catch (err) {
+      if (ctrl.signal.aborted && !(err instanceof OrionApiError)) {
+        setLinkError("That took too long. Paste the posting below instead.");
+      } else if (err instanceof OrionApiError && err.code === "unreadable_link") {
+        setLinkError("We couldn't read that link. Paste the posting below.");
+      } else if (err instanceof OrionApiError && err.code === "invalid_job_link") {
+        setLinkError("That doesn't look like a link we can open. Please paste the full address of the posting.");
+      } else if (err instanceof OrionApiError && err.status === 429) {
+        setLinkError(friendlyError(err, "form"));
+      } else if (err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")) {
+        setLinkError("We couldn't read that link. Paste the posting below.");
+      } else {
+        setLinkError(friendlyError(err, "form"));
+      }
+    } finally {
+      busyRef.current = false;
+      setFetching(false);
+    }
+  };
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!canSend) return;
-    setSent(true);
+    if (!canSend || busyRef.current) return;
+    busyRef.current = true;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const j = fetched?.job;
+      const firstLine = text.trim().split(/\r?\n/).find((x) => x.trim())?.trim().slice(0, 120);
+      const jobTitle = j?.job_title?.trim() || roleObj?.name || firstLine || undefined;
+      const lo = Number(payLo);
+      const hi = Number(payHi);
+      const body: JobSubmissionInput = {
+        email: email.trim(),
+        company: firm.trim(),
+        name: name.trim() || undefined,
+        job_link: jobLink.trim() || undefined,
+        job_title: jobTitle,
+        location: cityObj ? `${cityObj.name}, ${cityObj.state}` : j?.location || undefined,
+        remote: typeof j?.remote === "boolean" ? j.remote : undefined,
+        experience: j?.experience || YEARS_LABEL[seat.years] || undefined,
+        description: text.trim() || undefined,
+        notes: seat.mode !== "any" ? `Office: ${seat.mode}` : undefined,
+        honeypot,
+      };
+      if (j && !payEdited && j.salary_period && j.salary_period !== "year" && (j.salary_min || j.salary_max)) {
+        body.salary_min = j.salary_min ?? undefined;
+        body.salary_max = j.salary_max ?? undefined;
+        body.salary_period = j.salary_period as "month" | "hour";
+      } else if (lo > 0 || hi > 0) {
+        if (lo > 0) body.salary_min = lo * 1000;
+        if (hi > 0) body.salary_max = hi * 1000;
+        body.salary_period = "year";
+      }
+      await submitJob(body);
+      setSent(true); // 201 for "saved" and "pending" alike
+    } catch (err) {
+      if (err instanceof OrionApiError && err.status === 429) setSubmitError(friendlyError(err, "form"));
+      else if (err instanceof OrionApiError && err.code === "invalid_job_link") setSubmitError("That job link doesn't look right. Please check it, or clear it and paste the posting.");
+      else if (err instanceof OrionApiError && (err.code === "invalid_job" || err.code === "invalid_lead" || err.status === 400)) setSubmitError("Please check the details and try again.");
+      else if (err instanceof OrionApiError && err.code === "unreadable_link") setSubmitError("We couldn't read that link. Please paste the posting in the box instead.");
+      else if (err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")) setSubmitError("Couldn't send. Try again.");
+      else setSubmitError(friendlyError(err, "form"));
+    } finally {
+      busyRef.current = false;
+      setSubmitting(false);
+    }
   };
 
   const form = (
@@ -145,7 +264,50 @@ export function SubmitJobClient() {
           <span className="pk-form-k">Free · Confidential · Non-exclusive</span>
           <h2 className="pk-form-h">Tell us about your open position</h2>
 
+          <fieldset className="sj-lock" disabled={fetching || submitting}>
           <div className="pk-fields">
+            <div className="pk-field is-wide">
+              <label htmlFor="sj-link">
+                <span>
+                  Job link <em>optional</em>
+                </span>
+              </label>
+              <div className="sj-link-row">
+                <input
+                  id="sj-link"
+                  type="url"
+                  inputMode="url"
+                  value={jobLink}
+                  onChange={(e) => {
+                    setJobLink(e.target.value);
+                    setLinkError("");
+                  }}
+                  placeholder="https://yourfirm.com/careers/associate-attorney"
+                />
+                <button type="button" className="sj-fetch" onClick={fetchDetails} disabled={!jobLink.trim() || fetching}>
+                  {fetching && <span className="sj-spin" aria-hidden="true" />}
+                  Fetch details
+                </button>
+              </div>
+              {fetching && (
+                <p className="sj-reading" role="status">
+                  Reading your posting, this can take up to 40 seconds
+                </p>
+              )}
+              {linkError && (
+                <p className="sj-error" role="alert">
+                  {linkError}
+                </p>
+              )}
+              {fetched && fetched.chips.length > 0 && (
+                <div className="sj-chips" aria-live="polite" style={{ marginTop: 8 }}>
+                  <span>We read:</span>
+                  {fetched.chips.map((c, i) => (
+                    <i key={`${c}-${i}`}>{c}</i>
+                  ))}
+                </div>
+              )}
+            </div>
             <label className="pk-field is-wide">
               <span>
                 Job posting or a few lines <em>paste anything</em>
@@ -194,16 +356,14 @@ export function SubmitJobClient() {
                 Base pay <em>$k, optional</em>
               </span>
               <span className="sj-pay">
-                <input inputMode="numeric" placeholder="From" value={payLo} onChange={(e) => setPayLo(e.target.value.replace(/\D/g, ""))} aria-label="Pay from, in thousands" />
+                <input inputMode="numeric" placeholder="From" value={payLo} onChange={(e) => { setPayEdited(true); setPayLo(e.target.value.replace(/\D/g, "")); }} aria-label="Pay from, in thousands" />
                 <b>–</b>
-                <input inputMode="numeric" placeholder="To" value={payHi} onChange={(e) => setPayHi(e.target.value.replace(/\D/g, ""))} aria-label="Pay to, in thousands" />
+                <input inputMode="numeric" placeholder="To" value={payHi} onChange={(e) => { setPayEdited(true); setPayHi(e.target.value.replace(/\D/g, "")); }} aria-label="Pay to, in thousands" />
               </span>
             </label>
             <label className="pk-field">
-              <span>
-                Firm <em>optional</em>
-              </span>
-              <input type="text" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Firm name" autoComplete="organization" />
+              <span>Firm</span>
+              <input type="text" required value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Firm name" autoComplete="organization" />
             </label>
             <label className="pk-field">
               <span>
@@ -216,15 +376,22 @@ export function SubmitJobClient() {
               <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@yourfirm.com" autoComplete="email" />
             </label>
           </div>
+          <input type="text" name="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
 
+          {submitError && (
+            <p className="sj-error" role="alert">
+              {submitError}
+            </p>
+          )}
           <div className="pk-form-foot">
             <button type="button" className="sj-sample" onClick={() => setText(samplePosting)}>
               Try a sample posting
             </button>
-            <button type="submit" className="pk-btn is-primary" disabled={!canSend}>
-              Submit an Open Position <PkArrow />
+            <button type="submit" className="pk-btn is-primary" disabled={!canSend || submitting} aria-busy={submitting}>
+              {submitting ? (jobLink.trim() && !text.trim() && !role ? "Reading your posting…" : "Sending…") : "Submit an Open Position"} {!submitting && <PkArrow />}
             </button>
           </div>
+          </fieldset>
           <p className="pk-form-fine">Never published. You only pay if you hire.</p>
         </form>
       )}

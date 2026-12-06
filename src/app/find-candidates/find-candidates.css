@@ -1180,7 +1180,11 @@
   max-width: 1080px !important;
   margin: 0 auto 20px !important;
 }
-.fc-luxury-hero-sec .fc-hero-h1 .hero-accent-serif { display: block; }
+/* Desktop and tablet: two lines ("Your next [phrase]" / "could be one search away"). Phones keep the accent on its own line. */
+.fc-luxury-hero-sec .fc-hero-h1 .hero-accent-serif { display: inline; }
+@media (max-width: 640px) {
+  .fc-luxury-hero-sec .fc-hero-h1 .hero-accent-serif { display: block; }
+}
 .fc-luxury-hero-sec p.fc-hero-lead {
   font-size: clamp(16px, 1.6vw, 20px) !important;
   line-height: 1.6 !important;

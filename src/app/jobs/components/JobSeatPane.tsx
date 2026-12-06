@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Job, findCity, findRole, findBand, fmt, trust } from "@/data";
+import { findCity, findRole, fmt, trust } from "@/data";
 import { JobApplyModal } from "@/components/JobApplyModal";
-import { practiceLabel, modeLabel } from "./jobUtils";
+import { bandFor, payRangeK, payText, paySub, postedLabel, type JobView } from "@/lib/job-view";
+import { sanitizeHtml } from "@/lib/sanitize-html";
+import { loadJobDetail } from "./useLiveJobs";
 
 /* Detail pane for one job on /jobs. Desktop: sticky right column.
    Mobile: rendered inside a full-screen sheet (onClose shows the back bar). */
 
 interface JobSeatPaneProps {
-  job: Job;
+  job: JobView;
   onClose?: () => void;
 }
 
@@ -27,22 +29,48 @@ const Check = () => (
   </svg>
 );
 
+type DescState = { id: string; html: string | null; failed: boolean };
+
 export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
   const [applyOpen, setApplyOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [desc, setDesc] = useState<DescState | null>(null);
 
-  const city = findCity(job.city);
-  const role = findRole(job.role);
-  const band = findBand(job.city, job.role);
-  const cityName = city ? city.name : job.city;
-  const mid = (job.band[0] + job.band[1]) / 2;
+  // Card facts show at once; the description loads on its own (one GET /jobs/{id}, cached per tab).
+  useEffect(() => {
+    if (job.source !== "api" || job.descriptionHtml) return;
+    let stale = false;
+    loadJobDetail(job.id)
+      .then((d) => {
+        if (!stale) setDesc({ id: job.id, html: sanitizeHtml(d.description_html) || null, failed: false });
+      })
+      .catch(() => {
+        if (!stale) setDesc({ id: job.id, html: null, failed: true });
+      });
+    return () => {
+      stale = true;
+    };
+  }, [job.id, job.source, job.descriptionHtml]);
 
-  // Market comparison: this seat's range against the city's band for the role
+  const given = job.descriptionHtml ? sanitizeHtml(job.descriptionHtml) : "";
+  const mine = desc && desc.id === job.id ? desc : null;
+  const descHtml = given || mine?.html || "";
+  const descLoading = job.source === "api" && !given && !mine;
+
+  const role = job.localRole ? findRole(job.localRole) : undefined;
+  const band = bandFor(job);
+  const range = payRangeK(job);
+  const localCity = job.localCity ? findCity(job.localCity) : undefined;
+  const cityName = localCity ? localCity.name : job.city;
+  const posted = postedLabel(job);
+
+  // Market comparison: this job's range against the city's band for the role (yearly pay, known city and role only)
   let cmp: { lo: number; hi: number; median: number; x: (v: number) => number; diff: number } | null = null;
-  if (band) {
-    const lo = Math.min(band.b1[0], job.band[0]) - 5;
-    const hi = Math.max(band.b3[1], job.band[1]) + 5;
+  if (band && range) {
+    const mid = (range[0] + range[1]) / 2;
+    const lo = Math.min(band.b1[0], range[0]) - 5;
+    const hi = Math.max(band.b3[1], range[1]) + 5;
     cmp = {
       lo,
       hi,
@@ -82,20 +110,20 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
       {/* HEADER */}
       <header className="js-head">
         <div className="js-tags">
-          <span className="js-practice">{practiceLabel(job.role)}</span>
-          {job.urgentlyHiring && (
+          <span className="js-practice">{job.practice}</span>
+          {(job.isNew || job.urgent) && (
             <span className="js-urgent">
               <span aria-hidden="true" />
-              Hiring now
+              {job.isNew ? "New" : "Hiring now"}
             </span>
           )}
-          <span className="js-posted">Posted {fmt.date(job.posted)}</span>
+          {posted && <span className="js-posted">Posted {posted}</span>}
         </div>
         <h2 id="js-title" className="js-title">
           {job.title}
         </h2>
         <p className="js-firm">
-          {job.firmType} · {job.firmSize}
+          {job.employer}
           <span className="js-conf">
             <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="6.5" width="10" height="7.5" rx="1.5" />
@@ -107,9 +135,9 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
 
         <div className="js-paycard">
           <div>
-            <span className="js-pay-k">Base salary</span>
-            <span className="js-pay">{fmt.range(job.band)}</span>
-            <span className="js-pay-sub">a year · Full-time</span>
+            <span className="js-pay-k">{job.pay?.period === "year" ? "Base salary" : "Pay"}</span>
+            <span className="js-pay">{payText(job.pay)}</span>
+            {job.pay && <span className="js-pay-sub">{paySub(job.pay)}</span>}
           </div>
           {cmp && (
             <span className={`js-pay-vs${cmp.diff >= 0 ? " is-up" : ""}`}>
@@ -158,29 +186,27 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
         {/* AT A GLANCE */}
         <section className="js-sec" aria-label="At a glance">
           <dl className="js-facts">
-            <div>
-              <dt>Experience</dt>
-              <dd>{job.years}</dd>
-            </div>
+            {job.years && (
+              <div>
+                <dt>Experience</dt>
+                <dd>{job.years}</dd>
+              </div>
+            )}
             <div>
               <dt>Work arrangement</dt>
-              <dd>{job.mode === "on-site" ? "On-site, Monday to Friday" : "Hybrid with set WFH days"}</dd>
+              <dd>{job.mode}</dd>
             </div>
             <div>
               <dt>Location</dt>
-              <dd>
-                {job.area}, {cityName}
-              </dd>
+              <dd>{job.location}</dd>
             </div>
             <div>
-              <dt>Firm</dt>
-              <dd>
-                {job.firmType}, {job.firmSize}
-              </dd>
+              <dt>Employer</dt>
+              <dd>{job.employer}</dd>
             </div>
             <div className="is-wide">
               <dt>Practice focus</dt>
-              <dd>{job.mix}</dd>
+              <dd>{job.practice}</dd>
             </div>
           </dl>
         </section>
@@ -188,39 +214,15 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
         {/* DESCRIPTION */}
         <section className="js-sec">
           <h3 className="js-h3">About this open position</h3>
-          <p className="js-p">
-            A small-to-midsize firm in <b>{job.area}</b> has an open position for the <b>{job.title}</b> role ({job.years}), running an active
-            caseload in <b>{job.mix.toLowerCase()}</b>.
-          </p>
-          <h4 className="js-h4">What this open position offers</h4>
-          <ul className="js-list">
-            <li>
-              <Check />
-              <span>
-                <b>Manageable billable targets.</b> Focus on work quality and client relationships, without 2,000+ hour
-                pressure.
-              </span>
-            </li>
-            <li>
-              <Check />
-              <span>
-                <b>Direct partner mentorship.</b> Work alongside senior partners with dedicated paralegal support.
-              </span>
-            </li>
-            <li>
-              <Check />
-              <span>
-                <b>Merit-based origination.</b> Structured bonus model with transparent numbers.
-              </span>
-            </li>
-            <li>
-              <Check />
-              <span>
-                <b>Fully confidential.</b> Managed by Orion Placement. Your current firm is never contacted without your
-                written approval.
-              </span>
-            </li>
-          </ul>
+          {descLoading ? (
+            <div className="js-desc-skel" role="status" aria-busy="true" aria-label="Loading the description">
+              <span /> <span /> <span /> <span className="is-short" />
+            </div>
+          ) : descHtml ? (
+            <div className="js-desc" dangerouslySetInnerHTML={{ __html: descHtml }} />
+          ) : (
+            <p className="js-p js-muted">Full description unavailable, apply and our team will send it.</p>
+          )}
         </section>
 
         {/* MARKET COMPARISON */}
@@ -228,14 +230,14 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
           <section className="js-sec">
             <div className="js-sec-head">
               <h3 className="js-h3">How the pay compares</h3>
-              <Link href={`/salaries?role=${job.role}&city=${job.city}`} className="js-link">
+              <Link href={`/salaries?role=${job.localRole}&city=${job.localCity}`} className="js-link">
                 {cityName} salary guide <Arrow />
               </Link>
             </div>
             <p className="js-p js-muted">
-              {role ? role.name : practiceLabel(job.role)} base salaries in {cityName}, all experience levels.
+              {role ? role.name : job.practice} base salaries in {cityName}, all experience levels.
             </p>
-            <div className="js-band" role="img" aria-label={`This open position pays ${fmt.range(job.band)}. ${cityName} median is ${fmt.k(cmp.median)}.`}>
+            <div className="js-band" role="img" aria-label={`This open position pays ${payText(job.pay)}. ${cityName} median is ${fmt.k(cmp.median)}.`}>
               <div className="js-band-track">
                 <span
                   className="js-band-market"
@@ -243,7 +245,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
                 />
                 <span
                   className="js-band-seat"
-                  style={{ left: `${cmp.x(job.band[0])}%`, width: `${cmp.x(job.band[1]) - cmp.x(job.band[0])}%` }}
+                  style={{ left: `${cmp.x(range![0])}%`, width: `${cmp.x(range![1]) - cmp.x(range![0])}%` }}
                 />
                 <span className="js-band-med" style={{ left: `${cmp.x(cmp.median)}%` }} />
               </div>
@@ -252,7 +254,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
                 <span>{fmt.k(band!.b3[1])}</span>
               </div>
               <div className="js-band-key">
-                <span className="k-seat">This open position {fmt.range(job.band)}</span>
+                <span className="k-seat">This open position {payText(job.pay)}</span>
                 <span className="k-med">Median {fmt.k(cmp.median)}</span>
                 <span className="k-mkt">Market range</span>
               </div>
@@ -291,9 +293,10 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
       {onClose && (
         <div className="js-sticky">
           <div>
-            <strong>{fmt.range(job.band)}</strong>
+            <strong>{payText(job.pay)}</strong>
             <span>
-              {modeLabel(job.mode)} · {cityName}
+              {job.mode}
+              {job.location ? ` · ${job.location}` : ""}
             </span>
           </div>
           <button type="button" className="js-apply" onClick={() => setApplyOpen(true)}>

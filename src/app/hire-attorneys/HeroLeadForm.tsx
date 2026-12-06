@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { sendLeadToCrmDetailed, leadFailureMessage } from "@/lib/crm-lead";
 
 const PRACTICE_AREAS = [
   "Estate Planning / Probate",
@@ -49,6 +50,7 @@ export function HeroLeadForm({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState<1 | 2>(1);
+  const [honeypot, setHoneypot] = useState("");
 
   // Step 1 -> Step 2: validate contact details only
   const handleContinue = (e: React.FormEvent) => {
@@ -76,17 +78,36 @@ export function HeroLeadForm({
     setStep(2);
   };
 
-  // Step 2: submit the full brief (contact + candidate requirements)
-  const handleSubmit = (e: React.FormEvent) => {
+  // Step 2: submit the full brief (contact + candidate requirements). The CRM is the only place it is saved,
+  // so "Thanks" shows only after it accepted the lead; any failure keeps the form and shows a retry message.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setError("");
     setIsSubmitting(true);
-
-    // Fast simulated submission dispatch
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-    }, 600);
+    const m = location.match(/^(.+),\s*([A-Z]{2})$/);
+    const stateOnly = !m ? (location.match(/\b([A-Z]{2})\b/)?.[1] ?? "") : "";
+    const result = await sendLeadToCrmDetailed(
+      {
+        form: isModal ? "hire_talent_modal" : "hire_talent",
+        email: email.trim(),
+        company: firmName.trim(),
+        name: contactName.trim(),
+        phone: phone.trim(),
+        role_needed: practiceArea,
+        city: m ? m[1].trim() : "",
+        state: m ? m[2] : stateOnly,
+        message: [`Seniority: ${level}`, shortJD.trim() ? `Requirements: ${shortJD.trim()}` : ""].filter(Boolean).join("\n"),
+        honeypot,
+      },
+      { dedupe: false },
+    );
+    setIsSubmitting(false);
+    if (result.status === "failed") {
+      setError(leadFailureMessage(result, "We couldn't send your request just now. Please try again in a moment."));
+      return;
+    }
+    setIsSubmitted(true);
   };
 
   return (
@@ -466,6 +487,16 @@ export function HeroLeadForm({
           </div>
 
           <form className="ha-form-el" onSubmit={step === 1 ? handleContinue : handleSubmit}>
+            <input
+              type="text"
+              name="honeypot"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+            />
             <div className="ha-form-fields">
             {step === 1 ? (
               <>

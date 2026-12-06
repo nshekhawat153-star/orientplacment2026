@@ -3,9 +3,10 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { TrustTicker, RatingBadge } from "@/components/Rating";
 import { HomeReviews } from "@/components/HomeReviews";
+import { HomeIndustries } from "@/components/HomeIndustries";
 import { HomeProcessTerms } from "@/components/HomeProcessTerms";
 import { PeopleSection, FounderCta } from "@/components/PeopleSection";
-import { HomeFaqTools, HOME_FAQS } from "@/components/HomeFaqTools";
+import { HomeFaqTools, HomeResources, HOME_FAQS } from "@/components/HomeFaqTools";
 import { HomeStickyBar } from "@/components/HomeStickyBar";
 import { ScrollRevealProvider } from "@/components/ScrollRevealProvider";
 import { HomeFinalCta } from "@/components/HomeFinalCta";
@@ -131,11 +132,17 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* 3b. Industries we serve, right under the founders */}
+        <HomeIndustries />
+
         {/* 4. Google Reviews — shown before candidates so visitors trust the cards */}
         <HomeReviews />
 
         {/* 6. How it works + what it costs (one light section) */}
         <HomeProcessTerms />
+
+        {/* 8. Free hiring resources, their own section above the FAQ */}
+        <HomeResources />
 
         {/* Blue Section Divider — exactly at section boundary, no diamond, left-right blend */}
         <div className="section-divider-blue-container" aria-hidden="true">
@@ -144,7 +151,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* 8. FAQ + free hiring tools (one section) */}
+        {/* 9. FAQ (full width) with the "still have a question?" card under it */}
         <HomeFaqTools />
 
         {/* 11. Closing section: law firms and candidates (hero background, no video) */}

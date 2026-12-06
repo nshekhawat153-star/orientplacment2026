@@ -20386,3 +20386,13 @@ body.mnav-open .home-sticky-bar {
 
 /* No header CTA on /find-candidates: keep the hamburger on the right, not next to the logo */
 .site-header .menu-btn.menu-btn-solo { margin-left: auto; }
+
+/* Phones: no call-to-action button in the header on any page. The bottom bar (GlobalStickyCta, HomeStickyBar,
+   the hire-attorneys and candidate bars) is the call to action there. Desktop keeps the header button. */
+@media (max-width: 640px) {
+  .site-header .header-cta { display: none !important; }
+  .site-header .header-cta ~ .menu-btn { margin-left: auto !important; }
+  .site-header .menu-btn { margin-left: auto; }
+}
+
+/* header CTA hidden on phones (cache bust 1) */

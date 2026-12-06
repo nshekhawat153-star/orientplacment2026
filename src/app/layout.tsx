@@ -4,6 +4,8 @@ import "./globals.css";
 import { SiteProvider } from "@/context/SiteContext";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { UtmCapture } from "@/components/UtmCapture";
+import { GlobalStickyCta } from "@/components/GlobalStickyCta";
 
 const dmSerifDisplay = DM_Serif_Display({
   weight: "400",
@@ -52,10 +54,12 @@ export default function RootLayout({
       className={`${dmSerifDisplay.variable} ${dmMono.variable} ${inter.variable}`}
     >
       <body className="clean" suppressHydrationWarning>
+        <UtmCapture />
         <SiteProvider>
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <GlobalStickyCta />
         </SiteProvider>
       </body>
     </html>

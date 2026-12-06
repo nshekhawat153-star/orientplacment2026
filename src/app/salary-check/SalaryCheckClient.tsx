@@ -8,6 +8,7 @@ import "./salary-check.css";
 import { roles, cities, expBands, bonusNorms, jobs, findCity, findRole, findBand, fmt, expKey, toK, salaryPosition } from "@/data";
 import { SalaryBandBar } from "@/components/SalaryBand";
 import { JobListCard } from "@/app/jobs/components/JobListCard";
+import { staticJobToView } from "@/lib/job-view";
 import { PkHero, PkSection, PkFaq, PkCallCard, PkArrow } from "@/components/PageKit";
 
 const FAQ = [
@@ -209,7 +210,7 @@ export function SalaryCheckClient() {
           {payingMore.length > 0 ? (
             <div className="slc-seat-grid">
               {payingMore.slice(0, 3).map((j) => (
-                <JobListCard key={j.id} job={j} selected={false} onSelect={(x) => router.push(`/jobs?job=${encodeURIComponent(x.id)}`)} />
+                <JobListCard key={j.id} job={staticJobToView(j)} selected={false} onSelect={(x) => router.push(`/jobs?job=${encodeURIComponent(x.id)}`)} />
               ))}
             </div>
           ) : (

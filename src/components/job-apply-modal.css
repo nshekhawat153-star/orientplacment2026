@@ -946,3 +946,12 @@
     display: none;
   }
 }
+
+/* Apply errors (live CRM) */
+.jam-error { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: #B42318; font-weight: 500; }
+.jam-drop .jam-error { position: relative; z-index: 2; text-align: center; }
+.jam-error-box { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #FEF3F2; border: 1px solid #FECDCA; }
+.jam-error-box .jam-error { margin: 0; }
+.jam-error-btn { margin-top: 10px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #B42318; background: #FFFFFF; color: #B42318; font-weight: 600; font-size: 14px; cursor: pointer; }
+.jam-error-btn:hover:not(:disabled) { background: #FEF3F2; }
+.jam-error-btn:disabled { opacity: 0.5; cursor: not-allowed; }

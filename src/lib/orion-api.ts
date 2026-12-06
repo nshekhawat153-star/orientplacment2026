@@ -1,6 +1,6 @@
 /*
   Orion Placements Website API v1 client (browser only, no secrets).
-  Spec: knowledge-base/website-api (1).md
+  Spec: docs/website-api.md
 */
 import type { ResumeSection } from "@/app/find-candidates/components/resumeTypes";
 
@@ -21,6 +21,10 @@ export interface SearchResponse {
   understood: string | null;
   relaxed: string[];
   total_matches: number;
+  page?: number;
+  page_size?: number;
+  total_pages?: number;
+  has_more?: boolean;
   teasers: Teaser[];
 }
 
@@ -48,16 +52,28 @@ export class OrionApiError extends Error {
   status: number;
   code: string;
   retryAfter?: number;
-  constructor(status: number, code: string, retryAfter?: number) {
+  fields?: string[];
+  constructor(status: number, code: string, retryAfter?: number, fields?: string[]) {
     super(code);
     this.name = "OrionApiError";
     this.status = status;
     this.code = code;
     this.retryAfter = retryAfter;
+    this.fields = fields;
   }
 }
 
-const TIMEOUT_MS = 25_000;
+/* ---- Timeouts (ms) ---- */
+const T_SEARCH = 25_000;
+const T_PAGE = 15_000;
+const T_JOBS = 15_000;
+const T_JOB = 15_000;
+const T_LEAD = 15_000;
+const T_APPLICATION = 60_000;
+const T_JOB_LINK = 50_000;
+const T_JOB_SUBMISSION = 50_000;
+const T_DEFAULT = 25_000;
+
 const SID_KEY = "orion-sid";
 const SID_RE = /^[A-Za-z0-9_-]{8,100}$/;
 
@@ -92,36 +108,328 @@ export function getSessionId(): string {
   }
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+type QueryValue = string | number | boolean | null | undefined;
+
+interface RequestBody {
+  json?: unknown;
+  form?: FormData;
+  query?: Record<string, QueryValue>;
+}
+
+interface RequestConfig {
+  timeoutMs?: number;
+  signal?: AbortSignal;
+  /** Send X-Session-Id. Defaults to true for POST and for non-/jobs GET. GET /jobs* leaves it off to avoid a preflight. */
+  session?: boolean;
+}
+
+function buildQuery(query?: Record<string, QueryValue>): string {
+  if (!query) return "";
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(query)) {
+    if (v === undefined || v === null) continue;
+    const str = String(v);
+    if (str === "") continue;
+    sp.set(k, str);
+  }
+  const out = sp.toString();
+  return out ? `?${out}` : "";
+}
+
+async function request<T>(
+  method: "GET" | "POST",
+  path: string,
+  body: RequestBody = {},
+  cfg: RequestConfig = {},
+): Promise<T> {
   const base = apiBase();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), cfg.timeoutMs ?? T_DEFAULT);
+  const outer = cfg.signal;
+  const onOuterAbort = () => ctrl.abort();
+  if (outer) {
+    if (outer.aborted) ctrl.abort();
+    else outer.addEventListener("abort", onOuterAbort, { once: true });
+  }
   try {
-    const res = await fetch(`${base}/website-api/v1${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Session-Id": getSessionId() },
-      body: JSON.stringify(body),
+    const headers: Record<string, string> = {};
+    if (cfg.session ?? true) headers["X-Session-Id"] = getSessionId();
+    let payload: BodyInit | undefined;
+    if (body.form) {
+      payload = body.form; // never set Content-Type: the browser adds the multipart boundary
+    } else if (body.json !== undefined) {
+      headers["Content-Type"] = "application/json";
+      payload = JSON.stringify(body.json);
+    }
+    const res = await fetch(`${base}/website-api/v1${path}${buildQuery(body.query)}`, {
+      method,
+      headers,
+      body: payload,
       signal: ctrl.signal,
     });
     if (!res.ok) {
-      const data = (await res.json().catch(() => ({}))) as { error?: string; retry_after_seconds?: number };
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        fields?: unknown;
+        retry_after_seconds?: number;
+      };
       const ra = Number(data.retry_after_seconds ?? res.headers.get("Retry-After"));
-      throw new OrionApiError(res.status, data.error || "error", Number.isFinite(ra) && ra > 0 ? ra : undefined);
+      const fields = Array.isArray(data.fields) ? data.fields.filter((f): f is string => typeof f === "string") : undefined;
+      throw new OrionApiError(
+        res.status,
+        data.error || "error",
+        Number.isFinite(ra) && ra > 0 ? ra : undefined,
+        fields,
+      );
     }
     return (await res.json()) as T;
   } finally {
     clearTimeout(timer);
+    outer?.removeEventListener("abort", onOuterAbort);
   }
 }
 
-export function searchTeasers(query: string): Promise<SearchResponse> {
+export function searchTeasers(query: string, pageSize = 9): Promise<SearchResponse> {
   const q = query.trim().slice(0, 300).trim();
   if (q.length < 3) return Promise.reject(new OrionApiError(400, "invalid_query"));
-  return post<SearchResponse>("/search", { query: q });
+  const page_size = Math.min(20, Math.max(1, Math.floor(pageSize)));
+  return request<SearchResponse>("POST", "/search", { json: { query: q, page_size } }, { timeoutMs: T_SEARCH });
+}
+
+export function getTeaserPage(searchId: string, page: number, pageSize = 9): Promise<SearchResponse> {
+  return request<SearchResponse>(
+    "GET",
+    `/searches/${encodeURIComponent(searchId)}/teasers`,
+    { query: { page, page_size: pageSize } },
+    { timeoutMs: T_PAGE },
+  );
 }
 
 export function unlockTeaser(teaserId: string, email: string): Promise<UnlockResponse> {
-  return post<UnlockResponse>(`/teasers/${encodeURIComponent(teaserId)}/unlock`, { email });
+  return request<UnlockResponse>(
+    "POST",
+    `/teasers/${encodeURIComponent(teaserId)}/unlock`,
+    { json: { email } },
+    { timeoutMs: T_DEFAULT },
+  );
+}
+
+/* ---- Jobs (CRM) ---- */
+export interface ApiJobSalary {
+  min: number | null;
+  max: number | null;
+  currency?: string | null;
+  period: "year" | "month" | "hour" | string | null;
+}
+
+export interface ApiJob {
+  id: number;
+  title: string;
+  role_family: string | null;
+  practice_area: string | null;
+  industry: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  remote: boolean;
+  salary: ApiJobSalary | null;
+  posted_at: string | null;
+  updated_at: string | null;
+}
+
+export interface ApiJobDetail extends ApiJob {
+  description_html?: string | null;
+}
+
+export interface FilterCount {
+  value: string;
+  count: number;
+}
+
+export interface JobFilters {
+  role_family: FilterCount[];
+  practice_area: FilterCount[];
+  state: FilterCount[];
+}
+
+export interface JobsResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  jobs: ApiJob[];
+  filters: JobFilters;
+}
+
+export interface JobsQuery {
+  q?: string;
+  role_family?: string;
+  practice_area?: string;
+  state?: string;
+  city?: string;
+  remote?: boolean;
+  salary_min?: number;
+  posted_within_days?: number;
+  sort?: "newest" | "oldest" | "salary" | "title";
+  page?: number;
+  page_size?: number;
+}
+
+/** GET /jobs. Empty values are dropped; page_size is clamped to 1-50. No X-Session-Id (avoids a CORS preflight). */
+export function getJobs(filters: JobsQuery = {}, signal?: AbortSignal): Promise<JobsResponse> {
+  const query: Record<string, QueryValue> = {};
+  for (const [k, v] of Object.entries(filters)) {
+    if (v === undefined || v === null) continue;
+    if (typeof v === "string" && v.trim() === "") continue;
+    if (typeof v === "number" && !Number.isFinite(v)) continue;
+    query[k] = typeof v === "string" ? v.trim() : v;
+  }
+  if (query.page_size !== undefined) query.page_size = Math.min(50, Math.max(1, Math.floor(Number(query.page_size))));
+  return request<JobsResponse>("GET", "/jobs", { query }, { timeoutMs: T_JOBS, signal, session: false });
+}
+
+export function getJob(id: number | string, signal?: AbortSignal): Promise<ApiJobDetail> {
+  return request<ApiJobDetail>(
+    "GET",
+    `/jobs/${encodeURIComponent(String(id))}`,
+    {},
+    { timeoutMs: T_JOB, signal, session: false },
+  );
+}
+
+/* ---- Forms (CRM) ---- */
+export interface FormReply {
+  id: string;
+  crm: "saved" | "pending" | string;
+}
+
+export interface LeadInput {
+  form: string;
+  email: string;
+  company: string;
+  name?: string;
+  phone?: string;
+  title?: string;
+  company_website?: string;
+  role_needed?: string;
+  hires?: string | number;
+  city?: string;
+  state?: string;
+  message?: string;
+  search_query?: string;
+  page_url?: string;
+  utm?: Record<string, string>;
+  honeypot?: string;
+}
+
+/** Drops empty strings (and empty objects). The honeypot key is always sent, even when empty. */
+function stripEmpty<T extends object>(obj: T): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined || v === null) continue;
+    if (typeof v === "string" && v.trim() === "") continue;
+    if (typeof v === "object" && !Array.isArray(v) && Object.keys(v as object).length === 0) continue;
+    out[k] = typeof v === "string" ? v.trim() : v;
+  }
+  return out;
+}
+
+export function postLead(input: LeadInput, signal?: AbortSignal): Promise<FormReply> {
+  const body = { ...stripEmpty(input), honeypot: input.honeypot ?? "" };
+  return request<FormReply>("POST", "/leads", { json: body }, { timeoutMs: T_LEAD, signal });
+}
+
+export const RESUME_MAX_BYTES = 10 * 1024 * 1024;
+const RESUME_EXT_RE = /\.(pdf|docx?)$/i;
+const RESUME_MIMES = new Set([
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+
+/** PDF, DOC or DOCX (by extension or MIME), up to 10 MB. Returns null when OK, else a short reason for the visitor. */
+export function resumeFileProblem(file: File): "type" | "size" | "empty" | null {
+  if (!file || file.size === 0) return "empty";
+  if (!RESUME_EXT_RE.test(file.name) && !RESUME_MIMES.has(file.type)) return "type";
+  if (file.size > RESUME_MAX_BYTES) return "size";
+  return null;
+}
+
+export function isValidResumeFile(file: File): boolean {
+  return resumeFileProblem(file) === null;
+}
+
+/** POST /applications (multipart). Checks the resume file first and rejects with invalid_resume without a request. */
+export function postApplication(form: FormData, signal?: AbortSignal): Promise<FormReply> {
+  const file = form.get("resume");
+  if (!(file instanceof File) || !isValidResumeFile(file)) {
+    return Promise.reject(new OrionApiError(400, "invalid_resume"));
+  }
+  if (!form.has("honeypot")) form.set("honeypot", "");
+  return request<FormReply>("POST", "/applications", { form }, { timeoutMs: T_APPLICATION, signal });
+}
+
+export interface JobLinkRead {
+  job_link: string;
+  job: {
+    job_title?: string | null;
+    company?: string | null;
+    location?: string | null;
+    remote?: boolean | null;
+    workplace_type?: string | null;
+    salary_min?: number | null;
+    salary_max?: number | null;
+    salary_period?: "year" | "month" | "hour" | string | null;
+    salary_text?: string | null;
+    experience?: string | null;
+    description?: string | null;
+  };
+}
+
+export function readJobLink(jobLink: string, signal?: AbortSignal): Promise<JobLinkRead> {
+  return request<JobLinkRead>(
+    "POST",
+    "/job-links/read",
+    { json: { job_link: jobLink.trim() } },
+    { timeoutMs: T_JOB_LINK, signal },
+  );
+}
+
+export interface JobSubmissionInput {
+  email: string;
+  company: string;
+  name?: string;
+  phone?: string;
+  title?: string;
+  company_website?: string;
+  job_link?: string;
+  job_title?: string;
+  location?: string;
+  remote?: boolean;
+  salary_min?: number;
+  salary_max?: number;
+  salary_period?: "year" | "month" | "hour";
+  experience?: string;
+  description?: string;
+  notes?: string;
+  honeypot?: string;
+}
+
+export interface JobSubmissionReply extends FormReply {
+  job?: {
+    title?: string;
+    location?: string;
+    remote?: boolean;
+    salary_min?: number | null;
+    salary_max?: number | null;
+    salary_period?: string | null;
+    read_from_link?: boolean;
+  };
+}
+
+export function submitJob(input: JobSubmissionInput, signal?: AbortSignal): Promise<JobSubmissionReply> {
+  const body = { ...stripEmpty(input), honeypot: input.honeypot ?? "" };
+  return request<JobSubmissionReply>("POST", "/job-submissions", { json: body }, { timeoutMs: T_JOB_SUBMISSION, signal });
 }
 
 /** Absolute URL for a PDF link from an unlock response (its url starts with /website-api/v1/). */
@@ -130,17 +438,45 @@ export function pdfUrl(pdf: Pick<PdfLink, "url">): string {
   return pdf.url.startsWith("http") ? pdf.url : `${base}${pdf.url}`;
 }
 
-export function friendlyError(err: unknown): string {
+export type ErrorContext = "search" | "jobs" | "form";
+
+const CONTEXT_NOUN: Record<ErrorContext, string> = {
+  search: "the candidate search",
+  jobs: "the job board",
+  form: "our team",
+};
+
+/** Plain-language message for the visitor. Never shows raw error codes. */
+export function friendlyError(err: unknown, context: ErrorContext = "search"): string {
   if (err instanceof OrionApiError) {
-    if (err.status === 429) return `You're searching quickly. Please wait ${err.retryAfter ?? 30} seconds and try again.`;
-    if (err.status === 400 && err.code === "invalid_query") return "Please describe the role in a few more words.";
-    if (err.code === "config") return "Candidate search isn't available right now. Please try again shortly.";
+    if (err.status === 429) {
+      const n = err.retryAfter ?? 30;
+      return context === "search"
+        ? `You're searching quickly. Please wait ${n} seconds and try again.`
+        : `Please wait ${n} seconds and try again.`;
+    }
+    if (err.code === "config") {
+      return context === "search"
+        ? "Candidate search isn't available right now. Please try again shortly."
+        : context === "jobs"
+          ? "Jobs aren't available right now. Please try again shortly."
+          : "This form isn't available right now. Please try again shortly.";
+    }
+    if (context === "search" && err.status === 400 && err.code === "invalid_query") {
+      return "Please describe the role in a few more words.";
+    }
+    if (context === "form" && err.status === 400) {
+      return "Please check the details you entered and try again.";
+    }
   }
-  if (err instanceof DOMException && err.name === "AbortError") {
-    return "We couldn't reach the candidate search. Please try again.";
+  if ((err instanceof DOMException && err.name === "AbortError") || err instanceof TypeError) {
+    return `We couldn't reach ${CONTEXT_NOUN[context]}. Please try again.`;
   }
-  if (err instanceof TypeError) return "We couldn't reach the candidate search. Please try again.";
-  return "Something went wrong with the candidate search. Please try again.";
+  return context === "search"
+    ? "Something went wrong with the candidate search. Please try again."
+    : context === "jobs"
+      ? "Something went wrong loading jobs. Please try again."
+      : "Something went wrong. Please try again.";
 }
 
 /* ---- Per-tab cache so the /candidate/<teaser id> page can show a resume that was just unlocked ---- */

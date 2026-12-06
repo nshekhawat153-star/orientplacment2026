@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import "./fc-redesign.css";
 import { ParsedSeat } from "../candidateData";
 import Link from "next/link";
@@ -8,7 +8,18 @@ import { roles, cities } from "@/data";
 import type { Teaser } from "@/lib/orion-api";
 import { TeaserCard } from "./TeaserCard";
 
-const PAGE_SIZE = 6;
+/** Page numbers to show: all of them up to 7 pages, else 1 … p-1 p p+1 … N (0 marks an ellipsis). */
+function pagerItems(page: number, total: number): number[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const keep = new Set([1, total, page - 1, page, page + 1].filter((n) => n >= 1 && n <= total));
+  const sorted = [...keep].sort((a, b) => a - b);
+  const out: number[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push(0);
+    out.push(n);
+  });
+  return out;
+}
 
 interface ScreenResultsProps {
   /** The list is the default selection: no search typed and no filters set */
@@ -16,6 +27,12 @@ interface ScreenResultsProps {
   seat: ParsedSeat;
   teasers: Teaser[];
   totalMatches: number;
+  /** Current page (1-based), page count, page size, whether a page request is in flight, and the page-change handler */
+  page: number;
+  totalPages: number;
+  pageSize: number;
+  paging: boolean;
+  onPage: (page: number) => void;
   understood: string | null;
   relaxed: string[];
   status: "idle" | "loading" | "error" | "done";
@@ -46,6 +63,11 @@ export function ScreenResults({
   seat,
   teasers,
   totalMatches,
+  page,
+  totalPages,
+  pageSize,
+  paging,
+  onPage,
   understood,
   relaxed,
   status,
@@ -60,13 +82,12 @@ export function ScreenResults({
   const noMatches = status === "done" && teasers.length === 0;
   const total = Math.max(totalMatches || 0, teasers.length);
 
-  // Pagination over the (at most 10) teasers a search returns. A new search starts on page 1.
-  const [pg, setPg] = useState<{ page: number; list: Teaser[] }>({ page: 1, list: teasers });
-  const pages = Math.max(1, Math.ceil(teasers.length / PAGE_SIZE));
-  const page = pg.list === teasers ? Math.min(pg.page, pages) : 1;
-  const visible = teasers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pages = Math.max(1, totalPages);
+  const from = (page - 1) * pageSize + 1;
+  const to = from + teasers.length - 1;
   const goTo = (p: number) => {
-    setPg({ page: p, list: teasers });
+    if (p < 1 || p > pages || p === page) return;
+    onPage(p);
     document.getElementById("fcr-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -96,7 +117,7 @@ export function ScreenResults({
             </>
           ) : (
             <>
-              {total.toLocaleString("en-US")} <em>{total === 1 ? "candidate" : "candidates"}</em> match
+              {total.toLocaleString("en-US")} <em>{total === 1 ? "candidate" : "candidates"}</em> match, showing {from}–{to}
             </>
           )}
         </h2>
@@ -105,6 +126,9 @@ export function ScreenResults({
           <p className="fc-api-note">
             Showing: <b>{understood}</b>
           </p>
+        )}
+        {status === "done" && !browsing && total > 50 && (
+          <p className="fc-api-note">We keep the best 50 matches for you to page through.</p>
         )}
         {status === "done" && relaxed.length > 0 && teasers.length > 0 && (
           <p className="fc-api-relaxed" role="status">
@@ -115,7 +139,7 @@ export function ScreenResults({
           <p className="fc-api-note">Describe the role above and we&apos;ll show the closest candidates.</p>
         )}
         {status === "done" && browsing && teasers.length > 0 && (
-          <p className="fc-api-note">A selection of our candidates. Describe your role above, or use the filters, to narrow it down.</p>
+          <p className="fc-api-note">Describe your role above, or use the filters, to narrow it down.</p>
         )}
 
         {/* "WHAT WE UNDERSTOOD" LIVE TAG PILLS RAIL */}
@@ -233,8 +257,8 @@ export function ScreenResults({
         )}
 
         {status === "done" && teasers.length > 0 && (
-          <div className="fc-cards-grid fcr-grid">
-            {visible.map((t) => (
+          <div className={`fc-cards-grid fcr-grid${paging ? " fc-api-paging" : ""}`} aria-busy={paging}>
+            {teasers.map((t) => (
               <TeaserCard
                 key={t.teaser_id}
                 teaser={t}
@@ -251,19 +275,25 @@ export function ScreenResults({
               ← Prev
             </button>
             <ol className="fcr-pager-list">
-              {Array.from({ length: pages }).map((_, i) => (
-                <li key={i}>
-                  <button
-                    type="button"
-                    className={`fcr-pager-num${page === i + 1 ? " is-current" : ""}`}
-                    onClick={() => goTo(i + 1)}
-                    aria-label={`Page ${i + 1}`}
-                    aria-current={page === i + 1 ? "page" : undefined}
-                  >
-                    {i + 1}
-                  </button>
-                </li>
-              ))}
+              {pagerItems(page, pages).map((n, i) =>
+                n === 0 ? (
+                  <li key={`gap-${i}`} className="fc-api-ellipsis" aria-hidden="true">
+                    …
+                  </li>
+                ) : (
+                  <li key={n}>
+                    <button
+                      type="button"
+                      className={`fcr-pager-num${page === n ? " is-current" : ""}`}
+                      onClick={() => goTo(n)}
+                      aria-label={`Page ${n}`}
+                      aria-current={page === n ? "page" : undefined}
+                    >
+                      {n}
+                    </button>
+                  </li>
+                ),
+              )}
             </ol>
             <button type="button" className="fcr-pager-btn" onClick={() => goTo(page + 1)} disabled={page === pages} aria-label="Next page">
               Next →

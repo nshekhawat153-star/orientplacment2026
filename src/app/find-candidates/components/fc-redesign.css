@@ -1698,3 +1698,7 @@
 .fcc .fcz-btn { height: 54px; padding: 0 30px; border-radius: 14px; }
 .fcc .fcz-person { background: #F8FAFC; padding: 34px 28px; }
 .fcc .fcz-photo { width: 116px; height: 116px; }
+
+/* Candidate paging (live API pages) */
+.fc-api-paging { opacity: 0.45; pointer-events: none; transition: opacity 0.15s ease; }
+.fc-api-ellipsis { display: flex; align-items: center; padding: 0 4px; color: #64748B; font-weight: 600; user-select: none; }

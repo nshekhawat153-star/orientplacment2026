@@ -4,6 +4,15 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { TextField } from "./Fields";
 import { validateContact, type Contact } from "./validate";
 import { submitLead, type LeadOutcome, type LeadPayload } from "./submitLead";
+import { sendLeadToCrm } from "@/lib/crm-lead";
+
+/** CRM form name per tool. "firms" (best-law-firms) is not an employer lead, so it is not sent. Salary is sent for the firm audience only. */
+function crmFormFor(kind: LeadPayload["kind"], details: Record<string, string | number>): string | null {
+  if (kind === "salary") return details.audience === "firm" ? "salary_guide" : null;
+  if (kind === "kit") return "hiring_kit";
+  if (kind === "kit-request") return "hiring_kit_request";
+  return null;
+}
 
 type Details = Record<string, string | number | undefined>;
 
@@ -79,6 +88,23 @@ export function LeadForm({ kind, label, submitLabel, emailLabel = "Work email", 
       setStatus("");
       setProblem(outcome.message);
       return;
+    }
+    // CRM copy: fire and forget, never changes what the visitor sees.
+    const crmForm = crmFormFor(kind, details);
+    if (crmForm) {
+      const role = String(details.role ?? details.roleText ?? "");
+      const summary = Object.entries(details)
+        .map(([k, v]) => `${k}: ${v}`)
+        .join("; ");
+      void sendLeadToCrm({
+        form: crmForm,
+        email: contact.email,
+        company: contact.firm,
+        name: contact.name,
+        role_needed: role || undefined,
+        message: summary || undefined,
+        honeypot: honey,
+      });
     }
     setStatus(doneMessage);
     onDone({ name: contact.name.trim(), email: contact.email.trim(), firm: contact.firm.trim() }, outcome);
