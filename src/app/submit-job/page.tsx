@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SubmitJobClient } from "./SubmitJobClient";
 
 export const metadata: Metadata = {
-  title: "Post a Free Job | Legal, Finance & Executive Hiring | Orion",
+  title: "Custom Candidate Search for Hard-to-Fill Roles | Orion",
   description:
-    "Post a job for free. Tell us about your legal, finance or leadership position and we'll send candidates who fit. No upfront fees: you only pay if you hire.",
+    "Can't find the right fit in our candidate search? Start a custom search: share your job description and we'll find candidates who match. No upfront fees.",
   alternates: { canonical: "https://www.orionplacement.com/submit-job" },
 };
 

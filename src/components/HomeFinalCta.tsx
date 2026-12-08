@@ -58,10 +58,10 @@ export function HomeFinalCta() {
             </ul>
             <div className="hfc-actions">
               <Link href="/find-candidates" className="hfc-btn is-primary">
-                Request candidates <ArrowIcon />
+                Find candidates <ArrowIcon />
               </Link>
               <Link href="/submit-job" className="hfc-btn is-ghost">
-                Post a free job
+                Start a custom search
               </Link>
             </div>
           </article>

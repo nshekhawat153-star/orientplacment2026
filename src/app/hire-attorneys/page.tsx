@@ -1058,7 +1058,7 @@ export default function HireAttorneysLandingPage() {
                     marginTop: "1rem"
                   }}
                 >
-                  <span>Request Candidates</span>
+                  <span>Find Candidates</span>
                 </a>
               </div>
             </div>
@@ -1365,7 +1365,7 @@ export default function HireAttorneysLandingPage() {
                   boxShadow: "0 6px 18px rgba(8, 20, 42, 0.30)",
                 }}
               >
-                <span>Request Candidates</span>
+                <span>Find Candidates</span>
                 <span className="hidden-mobile" aria-hidden="true">↑</span>
               </a>
             </div>
@@ -1500,7 +1500,7 @@ export default function HireAttorneysLandingPage() {
                     boxShadow: "0 6px 18px rgba(29, 78, 216, 0.35)",
                   }}
                 >
-                  <span>Request Candidates for Your Firm</span>
+                  <span>Find Candidates for Your Firm</span>
                   <span className="hidden-mobile" aria-hidden="true">↑</span>
                 </a>
               </div>
@@ -1585,7 +1585,7 @@ export default function HireAttorneysLandingPage() {
                 boxShadow: "0 8px 24px rgba(29, 78, 216, 0.32)",
               }}
             >
-              <span>Request Candidates for Your Firm</span>
+              <span>Find Candidates for Your Firm</span>
             </a>
           </div>
         </div>

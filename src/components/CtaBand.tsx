@@ -26,14 +26,14 @@ export function CtaBand({
     title ||
     (isCand
       ? "See roles that pay what you are worth"
-      : "Request candidates for your open position");
+      : "Find candidates for your open position");
   const defaultText =
     text ||
     (isCand
       ? "Direct lateral opportunities at law firms. Free for candidates. No firm sees your name until you say yes."
       : "Screened attorneys and paralegals across the US. No upfront fees, and you only pay if you hire.");
   const defaultButton =
-    button || (isCand ? "Submit your resume" : "Request candidates");
+    button || (isCand ? "Submit your resume" : "Find candidates");
   const eyebrow = isCand
     ? "CONFIDENTIAL CANDIDATE SEARCH · 100% FREE"
     : "90-DAY REPLACEMENT GUARANTEE · NO UPFRONT FEES";

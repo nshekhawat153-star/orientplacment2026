@@ -14,8 +14,8 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
     title: "For employers",
     links: [
-      ["Request candidates", "/find-candidates"],
-      ["Post a free job", "/submit-job"],
+      ["Find candidates", "/find-candidates"],
+      ["Start a custom search", "/submit-job"],
       ["Fees and guarantee", "/fees"],
       ["Recruiting for employers", "/employers"],
     ],

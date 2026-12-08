@@ -101,7 +101,7 @@ export function FcProcess() {
                   Book a call with Justin <Arrow />
                 </a>
                 <Link href="/submit-job" className="fcz-btn is-ghost">
-                  Submit an open position
+                  Start a custom search
                 </Link>
               </div>
               <ul className="fcz-points">

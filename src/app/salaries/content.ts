@@ -65,7 +65,7 @@ export const faqs: Faq[] = [
 ];
 
 export const hiringOrHunting = [
-  "**Hiring?** Build a job description and interview questions with the [hiring kit](/hiring-kit), or [request candidates](/find-candidates) and we'll do the legwork.",
+  "**Hiring?** Build a job description and interview questions with the [hiring kit](/hiring-kit), or [find candidates](/find-candidates) and we'll do the legwork.",
   "**Job hunting?** Compare your own pay with [Salary Check](/salary-check), or browse [open jobs](/jobs).",
 ];
 

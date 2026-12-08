@@ -132,7 +132,7 @@ export default async function CityLocationPage({ params }: PageProps) {
         )}
         <div className="rl-cand-foot">
           <Link href="/submit-job" className="pk-btn is-dark">
-            Submit your {city.name} open position
+            Start a custom search
           </Link>
           {cityJobs > 0 && (
             <Link href={`/jobs?l=${encodeURIComponent(city.name)}`} className="rl-kit">
@@ -184,7 +184,7 @@ export default async function CityLocationPage({ params }: PageProps) {
             title="Hire attorneys and paralegals"
             accentWords={`in ${city.name}.`}
             text="Fifteen minutes with Justin, the owner, about your open position, the pay and who is realistic. Contingency basis, no upfront fees."
-            secondary={{ label: "Submit an open position", href: "/submit-job" }}
+            secondary={{ label: "Start a custom search", href: "/submit-job" }}
           />
         </div>
       </PkSection>

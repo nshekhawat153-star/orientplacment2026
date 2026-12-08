@@ -72,7 +72,7 @@ export default function FeesPage() {
         accent="if you hire."
         lead="Here is how a legal recruiter fee works with us for direct hire (permanent placement). We work on a contingency basis, with no upfront fees and no hidden costs. You only pay if you hire our candidate and they start working for you. A 90-day replacement guarantee has you covered."
         primary={{ label: "Book a call with Justin", href: trust.calendly }}
-        secondary={{ label: "Request candidates", href: "/find-candidates" }}
+        secondary={{ label: "Find candidates", href: "/find-candidates" }}
       >
         <PkStats
           items={[
@@ -147,7 +147,7 @@ export default function FeesPage() {
             title="Ready to see who you’d be"
             accentWords="paying for?"
             text="Attorneys, paralegals and legal secretaries matched to your open position. No upfront fees, and you only pay if you hire."
-            secondary={{ label: "Submit an open position", href: "/submit-job" }}
+            secondary={{ label: "Start a custom search", href: "/submit-job" }}
           />
         </div>
       </PkSection>

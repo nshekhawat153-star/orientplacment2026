@@ -14,12 +14,12 @@ const CANDIDATE_SIDE = ["/candidates", "/upload-resume", "/salary-check", "/best
 function ctaFor(pathname: string): { label: string; href: string } | null {
   if (pathname === "/" || OWN_BAR.some((p) => pathname.startsWith(p))) return null;
   if (CANDIDATE_SIDE.some((p) => pathname.startsWith(p))) return { label: "Submit resume", href: "/upload-resume" };
-  if (pathname === "/find-candidates") return { label: "Submit an open position", href: "/submit-job" };
-  return { label: "Request candidates", href: "/find-candidates" };
+  if (pathname === "/find-candidates") return { label: "Start a custom search", href: "/submit-job" };
+  return { label: "Find candidates", href: "/find-candidates" };
 }
 
 /**
- * Phone-only bottom bar for every page. The header's "Request candidates" button is hidden on phones,
+ * Phone-only bottom bar for every page. The header's "Find candidates" button is hidden on phones,
  * so this bar is the call to action there. It slides in once the visitor has scrolled a little
  * (about 30% of the screen height, never less than 100px).
  */

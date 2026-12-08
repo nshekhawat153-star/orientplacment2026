@@ -17,14 +17,14 @@ export const metadata: Metadata = {
 const WAYS = [
   {
     meta: "2 minutes",
-    title: "Request candidates now",
+    title: "Find candidates now",
     text: "Describe your open role in one sentence and see matching candidates with their pay.",
     href: "/find-candidates",
   },
   {
-    meta: "Free to post",
-    title: "Submit an open position",
-    text: "Paste your posting. We check the pay against the market and send matching candidates as redacted resumes.",
+    meta: "Free",
+    title: "Start a custom search",
+    text: "Specific needs our search can't capture? Share the job description and we'll find candidates who fit.",
     href: "/submit-job",
   },
   {
@@ -103,7 +103,7 @@ export default function EmployersPage() {
         title="Hire attorneys and paralegals,"
         accent="pay only if you hire."
         lead="We are a legal recruiter for small and mid-size law firms. We work on a contingency basis with no upfront fees, non-exclusive, and a 90-day replacement guarantee. You only pay if you hire our candidate and they start working for you."
-        primary={{ label: "Submit an open position", href: "/find-candidates" }}
+        primary={{ label: "Find candidates", href: "/find-candidates" }}
         secondary={{ label: "Book a call with Justin", href: trust.calendly }}
       >
         <PkStats
@@ -172,7 +172,7 @@ export default function EmployersPage() {
             title="See candidates for"
             accentWords="your open position."
             text="Fifteen minutes with Justin, or go straight to the request form."
-            secondary={{ label: "Request candidates", href: "/find-candidates" }}
+            secondary={{ label: "Find candidates", href: "/find-candidates" }}
           />
         </div>
       </PkSection>
@@ -180,7 +180,7 @@ export default function EmployersPage() {
       {/* Mobile sticky bar (kept) */}
       <div className="mbar">
         <Link className="btn btn-primary" href="/find-candidates">
-          Request candidates
+          Find candidates
         </Link>
       </div>
     </>

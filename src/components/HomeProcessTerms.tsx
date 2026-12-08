@@ -107,7 +107,7 @@ export function HomeProcessTerms() {
 
             <div className="hpt-actions">
               <Link href="/find-candidates" className="hpt-btn">
-                Request candidates <ArrowIcon />
+                Find candidates <ArrowIcon />
               </Link>
             </div>
           </aside>

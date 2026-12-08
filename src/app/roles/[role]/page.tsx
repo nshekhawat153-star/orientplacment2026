@@ -210,9 +210,9 @@ export default async function RolePage({ params }: PageProps) {
         <div className="rl-call">
           <PkCallCard
             title={`Hiring ${a(role.name)} ${role.name.toLowerCase()}?`}
-            accentWords="Submit an open position."
-            text="Free to post, non-exclusive, on a contingency basis with no upfront fees."
-            secondary={{ label: "Submit an open position", href: "/submit-job" }}
+            accentWords="Start a custom search."
+            text="Free, non-exclusive, on a contingency basis with no upfront fees."
+            secondary={{ label: "Start a custom search", href: "/submit-job" }}
           />
         </div>
       </PkSection>

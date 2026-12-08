@@ -309,7 +309,14 @@
   color: #0B1728;
   white-space: nowrap;
 }
-.cdc .cdc-cell.is-key strong { color: #1D4ED8; }
+/* Owner, 9 Dec 2026: both numbers use the same font and size (large serif);
+   experience in black, expected base in blue, on the same bottom line */
+.cdc .cdc-cell strong { font-size: 34px; }
+.cdc .cdc-cell.is-key strong { color: #000000; }
+.cdc .cdc-cell:not(.is-key) strong {
+  color: #1D4ED8;
+  margin-top: auto;
+}
 .cdc .cdc-cell strong small {
   font-family: var(--body);
   font-size: 14px;
@@ -328,3 +335,15 @@
 }
 .cdc .cdc-skills li { margin: 0 0 6px; padding-left: 2px; }
 .cdc .cdc-skills li::marker { color: #1D4ED8; }
+
+/* Resume already opened in this browser: "Resume reviewed" with a green check (owner, 9 Dec 2026) */
+.cdc .cdc-link.is-reviewed {
+  color: #166534 !important; /* beats .is-quiet */
+}
+.cdc .cdc-link.is-reviewed svg {
+  color: #16A34A;
+  transform: none;
+}
+.cdc:hover .cdc-link.is-reviewed svg {
+  transform: none;
+}

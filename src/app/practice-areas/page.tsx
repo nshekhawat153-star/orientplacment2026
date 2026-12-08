@@ -18,7 +18,7 @@ export default function PracticeAreasPage() {
         title="Practice areas "
         accent="we recruit for."
         lead="Pick a practice area to see pay, candidates and how hiring works. If yours isn’t listed, tell us about your open position anyway."
-        primary={{ label: "Submit an open position", href: "/submit-job" }}
+        primary={{ label: "Start a custom search", href: "/submit-job" }}
         secondary={{ label: "Browse all resources", href: "/resources" }}
       />
       <PkSection tone="light" kicker="All practice areas" title="Attorneys and paralegals," accent="by practice area">

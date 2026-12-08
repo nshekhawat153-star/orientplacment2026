@@ -71,7 +71,7 @@ export function HomeMission() {
           </div>
 
           <Link href="/find-candidates" className="hmis-btn">
-            Request candidates <ArrowIcon />
+            Find candidates <ArrowIcon />
           </Link>
         </div>
 
