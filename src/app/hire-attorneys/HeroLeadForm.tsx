@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import { sendLeadToCrmDetailed, leadFailureMessage } from "@/lib/crm-lead";
+import { SearchSelect } from "@/components/SearchSelect";
+import { US_CITY_OPTIONS } from "@/data/usCities";
 
 const PRACTICE_AREAS = [
   "Estate Planning / Probate",
@@ -13,14 +15,6 @@ const PRACTICE_AREAS = [
   "Personal Injury",
   "Tax Law",
   "Other Practice Area",
-];
-
-const LOCATIONS = [
-  "Houston, TX",
-  "Austin, TX",
-  "Dallas-Fort Worth, TX",
-  "San Antonio, TX",
-  "Statewide / Remote TX",
 ];
 
 const LEVELS = [
@@ -42,7 +36,7 @@ export function HeroLeadForm({
   const [contactName, setContactName] = useState("");
   const [phone, setPhone] = useState("");
   const [practiceArea, setPracticeArea] = useState("Estate Planning / Probate");
-  const [location, setLocation] = useState("Houston, TX");
+  const [location, setLocation] = useState("");
   const [level, setLevel] = useState("Mid-Level Associate (4–7 yrs)");
   const [shortJD, setShortJD] = useState("");
 
@@ -83,10 +77,15 @@ export function HeroLeadForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+    if (!location) {
+      setError("Choose a location.");
+      return;
+    }
     setError("");
     setIsSubmitting(true);
-    const m = location.match(/^(.+),\s*([A-Z]{2})$/);
-    const stateOnly = !m ? (location.match(/\b([A-Z]{2})\b/)?.[1] ?? "") : "";
+    const isRemote = location === "Remote (US)";
+    const m = isRemote ? null : location.match(/^(.+),\s*([A-Z]{2})$/);
+    const stateOnly = !m && !isRemote ? (location.match(/\b([A-Z]{2})\b/)?.[1] ?? "") : "";
     const result = await sendLeadToCrmDetailed(
       {
         form: isModal ? "hire_talent_modal" : "hire_talent",
@@ -97,7 +96,7 @@ export function HeroLeadForm({
         role_needed: practiceArea,
         city: m ? m[1].trim() : "",
         state: m ? m[2] : stateOnly,
-        message: [`Seniority: ${level}`, shortJD.trim() ? `Requirements: ${shortJD.trim()}` : ""].filter(Boolean).join("\n"),
+        message: [isRemote ? "Location: Remote (US)" : "", `Seniority: ${level}`, shortJD.trim() ? `Requirements: ${shortJD.trim()}` : ""].filter(Boolean).join("\n"),
         honeypot,
       },
       { dedupe: false },
@@ -206,6 +205,30 @@ export function HeroLeadForm({
           appearance: none;
           -webkit-appearance: none;
         }
+        /* Location SearchSelect: same look as .ha-form-select. Overrides live here, not in search-select.css. */
+        .ha-ss .ss-trigger {
+          height: 41px;
+          min-height: 50px; /* the site-wide form rule gives native selects and inputs a 50px minimum */
+          border: 1.5px solid #E2E8F0;
+          border-radius: 9px;
+          padding: 0 32px 0 12px;
+          font-size: 15.5px;
+          font-weight: 500;
+          color: #0F172A;
+          background: #F8FAFC;
+        }
+        .ha-ss .ss-trigger:hover { border-color: #CBD5E1; background: #FFFFFF; }
+        .ha-ss .ss-trigger:focus-visible,
+        .ha-ss .ss-trigger.is-open {
+          border-color: #1D4ED8;
+          background: #FFFFFF;
+          box-shadow: 0 0 0 3.5px rgba(29, 78, 216, 0.12);
+        }
+        .ha-ss .ss-value.is-placeholder { color: #94A3B8; font-size: 15px; }
+        .ha-ss .ss-chev { right: 12px; }
+        .ha-hero-form-card:has(.ss-panel) { overflow: visible; }
+        .ha-hero-form-card:has(.ss-panel)::before { border-radius: 20px 20px 0 0; }
+        @media (max-width: 600px) { .ha-ss .ss-trigger, .ha-ss .ss-value.is-placeholder { font-size: 16px; } }
         .ha-form-submit-btn {
           width: 100%;
           min-height: 50px;
@@ -291,7 +314,8 @@ export function HeroLeadForm({
             margin-bottom: 0 !important;
           }
           .ha-modal-right .ha-form-input,
-          .ha-modal-right .ha-form-select {
+          .ha-modal-right .ha-form-select,
+          .ha-modal-right .ha-ss .ss-trigger {
             height: 54px;
             font-size: 17px;
           }
@@ -564,18 +588,19 @@ export function HeroLeadForm({
                   <label htmlFor="h-location" className="ha-form-label">
                     Target Market
                   </label>
-                  <select
+                  <SearchSelect
                     id="h-location"
+                    className="ha-ss"
+                    options={US_CITY_OPTIONS}
                     value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="ha-form-select"
-                  >
-                    {LOCATIONS.map((loc) => (
-                      <option key={loc} value={loc}>
-                        {loc}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => {
+                      setLocation(v);
+                      setError("");
+                    }}
+                    placeholder="Choose a city"
+                    searchPlaceholder="Search US cities"
+                    required
+                  />
                 </div>
 
                 <div style={{ marginBottom: 13 }}>

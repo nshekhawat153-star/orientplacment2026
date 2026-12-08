@@ -14,9 +14,9 @@ import { HomeFinalCta } from "@/components/HomeFinalCta";
 import { HomeHeroSearch } from "@/components/HomeHeroSearch";
 
 export const metadata: Metadata = {
-  title: "Legal Recruiters for Law Firms | Orion Placement",
+  title: "Legal, Finance & Executive Recruiters | Orion Placement",
   description:
-    "Contingency legal recruiters for law firms hiring attorneys and paralegals. No upfront fees, you only pay if you hire, 90-day replacement guarantee.",
+    "Recruiters for law firms and companies hiring attorneys, paralegals, finance and accounting staff and senior leaders. No upfront fees.",
   alternates: {
     canonical: "https://www.orionplacement.com/",
   },
@@ -120,7 +120,7 @@ export default function HomePage() {
               {/* Right Column: one line on how the two founders split every search */}
               <div className="who-head-col who-head-col-right">
                 <p className="who-lede" id="orion-line">
-                  Between them, <strong>Justin</strong> and <strong>Jon</strong> bring more than 30 years of recruiting experience to every search, so you&rsquo;re working with people who know this business inside and out.
+                  Our founders bring more than 30 years of recruiting experience. They&rsquo;ve handled every part of a hire, from shaping the role and finding the right people to interviews and the offer. You get that experience at every step of your search.
                 </p>
                 <FounderCta className="is-left" />
               </div>

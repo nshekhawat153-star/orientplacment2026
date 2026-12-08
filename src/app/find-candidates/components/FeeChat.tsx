@@ -15,6 +15,8 @@ interface FeeChatProps {
   readOnly?: boolean;
   /** Called by the "Sign the fee agreement" button under the chat. */
   onSignClick?: () => void;
+  /** Where the sign button goes (opens in a new tab as a real link). */
+  signHref?: string;
   /** Hides the pane (kept mounted so the history survives switching to the sign view). */
   hidden?: boolean;
 }
@@ -94,7 +96,7 @@ function closeOpenBold(partial: string): string {
   return partial.endsWith("**") ? partial.slice(0, -2) : partial + "**";
 }
 
-export function FeeChat({ readOnly = false, onSignClick, hidden = false }: FeeChatProps) {
+export function FeeChat({ readOnly = false, onSignClick, signHref, hidden = false }: FeeChatProps) {
   // The chat starts empty: the welcome message is typed out after a short pause, so the visitor watches it arrive.
   const [messages, setMessages] = useState<Msg[]>([]);
   const [introPending, setIntroPending] = useState(true); // typing dots before the welcome starts
@@ -294,13 +296,13 @@ export function FeeChat({ readOnly = false, onSignClick, hidden = false }: FeeCh
         </div>
       </div>
 
-      {!readOnly && onSignClick && (
-        <button type="button" className="fm-btn fc-card-cta-btn fc-chat-cta" onClick={onSignClick}>
+      {!readOnly && signHref && (
+        <a href={signHref} target="_blank" rel="noopener noreferrer" className="fm-btn fc-card-cta-btn fc-chat-cta" onClick={onSignClick}>
           Sign the fee agreement
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
-        </button>
+        </a>
       )}
     </section>
   );
