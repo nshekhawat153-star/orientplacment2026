@@ -252,6 +252,7 @@
 }
 .fm-btn:hover {
   background: #1E40AF;
+  color: #FFFFFF;
 }
 .fm-btn.is-dark {
   width: auto;

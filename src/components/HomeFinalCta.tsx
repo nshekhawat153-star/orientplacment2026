@@ -41,9 +41,9 @@ export function HomeFinalCta() {
           {/* Employers */}
           <article className="hfc-door is-firm">
             <p className="hfc-k">For employers</p>
-            <h3 className="hfc-title">Post a free job.</h3>
+            <h3 className="hfc-title">Find the right hire for your opening.</h3>
             <p className="hfc-copy">
-              Tell us about the open position. You only pay if you hire our candidate and they start.
+              Tell us about your opening and see who fits, right away. No upfront fees, and you only pay if you hire.
             </p>
             <ul className="hfc-facts">
               <li>
@@ -57,11 +57,11 @@ export function HomeFinalCta() {
               </li>
             </ul>
             <div className="hfc-actions">
-              <Link href="/submit-job" className="hfc-btn is-primary">
-                Post a free job <ArrowIcon />
+              <Link href="/find-candidates" className="hfc-btn is-primary">
+                Request candidates <ArrowIcon />
               </Link>
-              <Link href="/find-candidates" className="hfc-btn is-ghost">
-                Request candidates
+              <Link href="/submit-job" className="hfc-btn is-ghost">
+                Post a free job
               </Link>
             </div>
           </article>
@@ -69,7 +69,7 @@ export function HomeFinalCta() {
           {/* Candidates */}
           <article className="hfc-door is-cand" id="for-candidates">
             <p className="hfc-k">For candidates</p>
-            <h3 className="hfc-title">Confidential roles, pay shown.</h3>
+            <h3 className="hfc-title">Find your next role, on your terms.</h3>
             <p className="hfc-copy">
               Always free for candidates. No firm sees your name until you say yes.
             </p>

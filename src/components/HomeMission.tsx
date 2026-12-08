@@ -50,7 +50,6 @@ export function HomeMission() {
           </h2>
           <p className="hmis-lede">
             We connect strong employers with the right people, and we help candidates land the roles they&rsquo;ve been working toward.
-            It&rsquo;s that simple, and we take it personally.
           </p>
 
           <div className="hmis-by">

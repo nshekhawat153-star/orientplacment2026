@@ -19,6 +19,10 @@ const nextConfig: NextConfig = {
       { source: "/salaries/:path+", destination: "/salaries", permanent: true },
       { source: "/hiring-kit/:path+", destination: "/hiring-kit", permanent: true },
       { source: "/best-law-firms/:path+", destination: "/best-law-firms", permanent: true },
+      // Old site URLs for the three industry pages (with or without a trailing slash).
+      { source: "/recruiting-for-legal-teams-and-law-firms", destination: "/industries/legal", permanent: true },
+      { source: "/recruiting-for-finance-accounting-roles", destination: "/industries/finance", permanent: true },
+      { source: "/recruiting-for-executive-leadership-roles", destination: "/industries/executives", permanent: true },
     ];
   },
   partialPrefetching: true,

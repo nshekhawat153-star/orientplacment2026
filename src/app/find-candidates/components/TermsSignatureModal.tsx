@@ -17,11 +17,10 @@ interface TermsSignatureModalProps {
 }
 
 export function TermsSignatureModal({ candidate, readOnly = false, onClose, onSignClick }: TermsSignatureModalProps) {
-  // Signing happens on another page: the button opens it. No signing fields are collected in this window.
+  // Signing happens on another page. The sign buttons are real links (new tab), so browsers and in-app
+  // previews that block window.open still follow them. The click only records that signing started.
   const startSigning = () => {
     onSignClick?.();
-    if (FEE_AGREEMENT_SIGN_URL) window.open(FEE_AGREEMENT_SIGN_URL, "_blank", "noopener,noreferrer");
-    else console.warn("Set NEXT_PUBLIC_FEE_AGREEMENT_SIGN_URL to the fee agreement signing link.");
   };
 
   useEffect(() => {
@@ -130,15 +129,15 @@ export function TermsSignatureModal({ candidate, readOnly = false, onClose, onSi
           </h2>
           </div>
 
-          <FeeChat readOnly={readOnly} onSignClick={startSigning} />
+          <FeeChat readOnly={readOnly} onSignClick={startSigning} signHref={FEE_AGREEMENT_SIGN_URL} />
         </div>
         </div>
 
         {!readOnly && (
           <div className="fm-terms-cta">
-            <button type="button" className="fm-btn fc-card-cta-btn" onClick={startSigning}>
+            <a href={FEE_AGREEMENT_SIGN_URL} target="_blank" rel="noopener noreferrer" className="fm-btn fc-card-cta-btn" onClick={startSigning}>
               Sign the fee agreement
-            </button>
+            </a>
           </div>
         )}
       </div>

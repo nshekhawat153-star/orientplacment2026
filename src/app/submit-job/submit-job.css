@@ -54,13 +54,6 @@
 .sj-sample:hover {
   text-decoration: underline;
 }
-.sj .pk-btn:disabled {
-  background: #CBD5E1;
-  box-shadow: none;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .sj-preview {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
@@ -188,9 +181,6 @@
   line-height: 1.6;
   color: #475569;
 }
-.sj-call {
-  margin-top: 64px;
-}
 
 @media (max-width: 900px) {
   .sj-preview {
@@ -207,10 +197,7 @@
   .sj-cards > :nth-child(4) {
     display: none;
   }
-  .sj-call {
-    margin-top: 44px;
-  }
-  .sj-pay input {
+    .sj-pay input {
     width: 100%;
   }
 }
@@ -233,4 +220,71 @@
 @keyframes sj-spin { to { transform: rotate(360deg); } }
 .sj-reading { margin: 8px 0 0; font-size: 13.5px; color: #475569; }
 .sj-error { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: #B42318; font-weight: 500; }
-@media (max-width: 520px) { .sj-link-row { flex-direction: column; } .sj-fetch { justify-content: center; } }
+@media (max-width: 520px) { .sj-link-row { flex-direction: column; } .sj-link-row input { flex: none; height: 48px; } .sj-fetch { justify-content: center; } }
+
+/* three-step form: indicator and buttons copied from the hire-attorneys form */
+.sj-step { margin: -6px 0 16px; }
+.sj-step-row { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #08142A; margin-bottom: 7px; }
+.sj-step-pct { color: #1D4ED8; }
+.sj-bar { width: 100%; height: 6px; border-radius: 999px; background: #E2E8F0; overflow: hidden; }
+.sj-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #1D4ED8 0%, #60A5FA 100%); transition: width 0.3s ease-out; }
+.sj-msg { margin: 14px 0 0; }
+.sj-actions-1 { margin-top: 18px; }
+.sj-actions { display: flex; gap: 10px; margin-top: 18px; }
+.sj-next {
+  width: 100%; min-height: 50px; border-radius: 10px; background: #2563EB; color: #FFFFFF; border: 0;
+  font-family: inherit; font-size: 16.5px; font-weight: 600; letter-spacing: 0.01em; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); padding: 12px 18px; text-align: center;
+}
+.sj-next:hover:not(:disabled) { transform: translateY(-1.5px); box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45); background: #1D4ED8; color: #FFFFFF; }
+.sj-next:active:not(:disabled) { transform: translateY(0); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+.sj-next:disabled, .sj-back:disabled { opacity: 0.6; cursor: not-allowed; }
+.sj-back {
+  flex: 0 0 32%; min-height: 50px; border-radius: 10px; background: #FFFFFF; color: #334155; border: 1.5px solid #CBD5E1;
+  font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.sj-actions .sj-next, .sj-actions .sj-back { font-size: 14px; }
+.sj-actions .sj-next { flex: 1; width: auto; }
+.sj-back:hover:not(:disabled) { background: #F1F5F9; border-color: #94A3B8; }
+.sj-form .pk-form-h:focus { outline: none; }
+.sj-form .pk-form-h:focus-visible { outline: 2px solid #3B82F6; outline-offset: 4px; border-radius: 4px; }
+.sj-summary { margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; color: #64748B; }
+.sj-edit { border: 0; background: none; padding: 0; font: 600 13.5px/1.5 var(--body); color: #1D4ED8; cursor: pointer; text-decoration: underline; }
+.sj-edit:hover { color: #1E40AF; }
+.sj-reassure { text-align: center; }
+
+/* Desktop: top-align the hero text with the form card so the heading does not jump between steps */
+@media (min-width: 1081px) {
+  .sj .pk-hero.has-side .pk-hero-wrap { align-items: start; }
+}
+
+
+/* ---- Post a job: one control per line, equal-height card, 52px controls ---- */
+.sj-form .pk-form-done p span { color: #334155; }
+.sj-form form { display: block; }
+.sj-body { position: relative; min-height: 372px; }
+.sj-fields { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.sj-form .pk-field > label { font-size: 13px; font-weight: 600; color: #1E293B; line-height: 1.3; }
+.sj-form .pk-field input,
+.sj-form .pk-field select,
+.sj-form .ss-trigger { height: 52px; font-size: 15px; }
+.sj-form .pk-field textarea { min-height: 112px; font-size: 15px; }
+.sj-form .pk-field select.is-placeholder { color: #A0AEC0; font-weight: 400; }
+.sj-form .pk-field select option { color: #08142A; font-weight: 500; }
+.sj-linkbtn { align-self: flex-start; border: 0; background: none; padding: 0; margin: -2px 0 2px; font: 600 13.5px/1.4 var(--body); color: #1D4ED8; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.sj-linkbtn:hover { color: #1E40AF; }
+.sj-linkwrap { margin: 2px 0 4px; }
+.sj-link-row input { height: 52px; }
+.sj-fetch { height: 52px; }
+.sj-foot { min-height: 104px; }
+.sj-foot .sj-actions-1, .sj-foot .sj-actions { margin-top: 18px; }
+.sj-msg { margin: 12px 0 0; }
+.sj-summary { margin: 0 0 14px; }
+@media (max-width: 480px) { .sj-body { min-height: 400px; } }
+@media (max-width: 600px) {
+  .sj-form .pk-field input,
+  .sj-form .pk-field select,
+  .sj-form .pk-field textarea,
+  .sj-form .ss-trigger { font-size: 16px; }
+}

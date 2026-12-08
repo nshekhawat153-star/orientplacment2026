@@ -124,7 +124,7 @@
   text-decoration: none;
   transition: background 0.15s ease, transform 0.15s ease;
 }
-.hind-btn:hover { background: #1D4ED8; transform: translateY(-1px); }
+.hind-btn:hover { background: #1D4ED8; color: #FFFFFF; transform: translateY(-1px); }
 .hind-btn:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.4); outline-offset: 3px; }
 
 @media (max-width: 900px) {

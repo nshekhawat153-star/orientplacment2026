@@ -30,9 +30,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Legal Recruiters for Law Firms | Orion Placement",
+  title: "Legal, Finance & Executive Recruiters | Orion Placement",
   description:
-    "Contingency legal recruiters for law firms hiring attorneys and paralegals. No upfront fees, you only pay if you hire, 90-day replacement guarantee.",
+    "Recruiters for law firms and companies hiring attorneys, paralegals, finance and accounting staff and senior leaders. No upfront fees.",
   icons: {
     icon: "/favicon.ico",
   },

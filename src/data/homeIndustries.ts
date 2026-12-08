@@ -18,7 +18,7 @@ export const HOME_INDUSTRY_CARDS: HomeIndustryCard[] = [
     slug: "legal",
     image: "/images/resources/job-seekers-courthouse.jpg",
     blurb: "Attorneys, of counsel and paralegals",
-    summary: "Your attorneys are busy with clients, and an open position adds to everyone's caseload. Tell us the practice area and the pay, and we'll send redacted resumes of people worth meeting.",
+    summary: "Your attorneys are busy with clients, and an open position adds to everyone's caseload. Tell us the practice area and the pay, and we'll send resumes of people worth meeting.",
     keywords: ["Associate attorneys", "Of counsel", "Paralegals"],
   },
   {

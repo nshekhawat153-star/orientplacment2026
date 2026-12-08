@@ -134,6 +134,7 @@
 }
 
 .hfc .hfc-title {
+  text-wrap: balance;
   margin: 0 0 12px !important;
   font-family: var(--display) !important;
   font-weight: 400 !important;
