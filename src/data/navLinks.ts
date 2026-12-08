@@ -3,7 +3,7 @@ export type NavLink = { label: string; href: string; desc?: string; icon?: strin
 
 export const FIRM_HIRE: NavLink[] = [
   { label: "Request candidates", href: "/find-candidates", desc: "Describe your open position, see candidates", icon: "search" },
-  { label: "Post a free job", href: "/submit-job", desc: "Paste your posting. No upfront fees", icon: "post" },
+  { label: "Share a job description", href: "/submit-job", desc: "Specific needs? We'll find candidates who fit", icon: "post" },
   { label: "Fees and guarantee", href: "/fees", desc: "No upfront fees, 90-day replacement guarantee", icon: "shield" },
 ];
 

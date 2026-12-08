@@ -154,19 +154,18 @@ export function SearchSelect({
     [closePanel, onChange, value],
   );
 
-  // Focus the search box when the panel opens; decide flip direction before paint.
+  // Focus the search box when the panel opens. The panel always opens downward (owner, 9 Dec 2026);
+  // if it runs past the bottom of the window, scroll the page just enough to show it.
   useLayoutEffect(() => {
     if (!open) return;
-    const trigger = triggerRef.current;
+    setUp(false);
     const panel = panelRef.current;
-    if (trigger && panel) {
-      const rect = trigger.getBoundingClientRect();
-      const height = panel.offsetHeight + 6;
-      const below = window.innerHeight - rect.bottom - 8;
-      const above = rect.top - 8;
-      if (height > below && above > below) setUp(true);
+    if (panel) {
+      const r = panel.getBoundingClientRect();
+      const overflow = r.bottom + 12 - window.innerHeight;
+      if (overflow > 0) window.scrollBy({ top: overflow, behavior: "smooth" });
     }
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   // Keep the active row visible inside the list (no page scrolling).

@@ -113,24 +113,17 @@ const HERO_ALTS: Record<Industry["slug"], string> = {
   executives: "An executive boardroom with a long table, set for a leadership meeting",
 };
 
-/** Small glass card: a resume with its name lines blurred out, and the screening promise. Placeholder bars only, no candidate data. */
+/** Floating white card over the hero photo: the screening promise. No candidate data. */
 function RedactedChip() {
   return (
     <div className="ind-rchip">
-      <div className="ind-rchip-bars" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
-      <div className="ind-rchip-meta">
-        <span className="ind-rchip-lock" aria-hidden="true">
-          <Check />
-        </span>
-        <span className="ind-rchip-text">
-          <span className="ind-rchip-title">Every candidate screened</span>
-          <span className="ind-rchip-sub">Our team speaks with each one first</span>
-        </span>
-      </div>
+      <span className="ind-rchip-badge" aria-hidden="true">
+        <Check />
+      </span>
+      <span className="ind-rchip-text">
+        <span className="ind-rchip-title">Every candidate screened</span>
+        <span className="ind-rchip-sub">Our team speaks with each one first</span>
+      </span>
     </div>
   );
 }

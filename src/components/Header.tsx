@@ -297,7 +297,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                           Request candidates <NvArrow />
                         </Link>
                         <Link className="nv-feature-btn is-ghost" href="/submit-job" onClick={closeAll}>
-                          Post a free job <NvArrow />
+                          Share a job description <NvArrow />
                         </Link>
                         <span className="nv-feature-rating">
                           <RatingBadge size="sm" dark />
@@ -487,9 +487,9 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               onClick={closeAll}
             >
               <span>
-                <span className="mn-primary-t">{isCandidatePage ? "Submit your resume" : "Post a free job"}</span>
+                <span className="mn-primary-t">{isCandidatePage ? "Submit your resume" : "Share a job description"}</span>
                 <span className="mn-primary-s">
-                  {isCandidatePage ? "Free and private." : "Paste your posting. You only pay if you hire."}
+                  {isCandidatePage ? "Free and private." : "Specific needs? You only pay if you hire."}
                 </span>
               </span>
               <NvArrow />

@@ -107,6 +107,11 @@
   height: 16px;
   margin-top: -8px;
   pointer-events: none;
+  z-index: 1;
+}
+/* keep room for the search icon even when a form's own input padding rules are more specific */
+.ss-root .ss-search .ss-search-input {
+  padding-left: 38px !important;
 }
 /* `.ss-root` prefix beats `.pk-field input` when the component sits in a .pk-field label. */
 .ss-root .ss-search-input {
