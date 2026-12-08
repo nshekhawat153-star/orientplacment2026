@@ -291,7 +291,7 @@ export function HireAttorneysIntakeModal() {
                 lineHeight: 1.25,
               }}
             >
-              Request Candidates
+              Find Candidates
             </h2>
           </div>
 

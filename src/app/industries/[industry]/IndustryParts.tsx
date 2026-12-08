@@ -7,7 +7,7 @@ import { HOME_INDUSTRY_CARDS } from "@/data/homeIndustries";
 import { GMark } from "@/components/icons";
 import "./industry.css";
 
-const CTA = { label: "Request candidates", href: "/find-candidates" };
+const CTA = { label: "Find candidates", href: "/find-candidates" };
 
 type Tone = "paper" | "white" | "blue" | "dark";
 
@@ -151,7 +151,7 @@ export function Hero({ ind }: { ind: Industry }) {
           <div className="ind-actions">
             <CtaButton />
             <Link href="/submit-job" className="ind-btn is-ghost">
-              Post a free job
+              Start a custom search
             </Link>
           </div>
         </div>

@@ -113,8 +113,8 @@ export function FounderCta({ className = "" }: { className?: string }) {
   return (
     <p className={`fdr-cta ${className}`.trim()}>
       Have an open position to fill?{" "}
-      <Link href="/hire-attorneys">
-        Post a free job <ArrowIcon />
+      <Link href="/submit-job">
+        Start a custom search <ArrowIcon />
       </Link>
     </p>
   );

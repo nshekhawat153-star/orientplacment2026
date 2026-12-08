@@ -2016,10 +2016,10 @@ export const employerTools = [
   },
   {
     "key": "submitJob",
-    "title": "Submit an open position",
-    "get": "Paste the posting you already have. We read it, check the pay against the market and show who fits.",
+    "title": "Start a custom search",
+    "get": "Specific needs our search can't capture? Share the job description and we'll find candidates who fit.",
     "time": "About 1 minute",
-    "cta": "Paste your posting"
+    "cta": "Start a custom search"
   },
   {
     "key": "fees",

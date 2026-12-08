@@ -93,7 +93,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   const isHireAttorneys = pathname.startsWith("/hire-attorneys");
   const cta = isCandidatePage
     ? { label: "Submit resume", href: "/upload-resume" }
-    : { label: "Request candidates", href: "/find-candidates" };
+    : { label: "Find candidates", href: "/find-candidates" };
 
   const justin = people.find((p) => p.id === "justin") || people[0];
 
@@ -232,7 +232,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                 boxShadow: "0 6px 18px rgba(29, 78, 216, 0.4)",
               }}
             >
-              <span>Request Candidates</span>
+              <span>Find Candidates</span>
               <span aria-hidden="true">→</span>
             </a>
           )}
@@ -294,10 +294,10 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                         <p className="nv-feature-k">Start a search</p>
                         <p className="nv-feature-t">Screened candidates for your open position.</p>
                         <Link className="nv-feature-btn" href="/find-candidates" onClick={closeAll}>
-                          Request candidates <NvArrow />
+                          Find candidates <NvArrow />
                         </Link>
                         <Link className="nv-feature-btn is-ghost" href="/submit-job" onClick={closeAll}>
-                          Share a job description <NvArrow />
+                          Start a custom search <NvArrow />
                         </Link>
                         <span className="nv-feature-rating">
                           <RatingBadge size="sm" dark />
@@ -474,7 +474,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               onClick={closeAll}
             >
               <span>
-                <span className="mn-primary-t">{isCandidatePage ? "See open jobs" : "Request candidates"}</span>
+                <span className="mn-primary-t">{isCandidatePage ? "See open jobs" : "Find candidates"}</span>
                 <span className="mn-primary-s">
                   {isCandidatePage ? "Confidential roles, pay shown." : "Describe your open position, see candidates."}
                 </span>
@@ -487,7 +487,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               onClick={closeAll}
             >
               <span>
-                <span className="mn-primary-t">{isCandidatePage ? "Submit your resume" : "Share a job description"}</span>
+                <span className="mn-primary-t">{isCandidatePage ? "Submit your resume" : "Start a custom search"}</span>
                 <span className="mn-primary-s">
                   {isCandidatePage ? "Free and private." : "Specific needs? You only pay if you hire."}
                 </span>

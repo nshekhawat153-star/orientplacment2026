@@ -215,7 +215,7 @@ export function ScreenResults({
 
             <div className="fcr-none-actions">
               <Link href="/submit-job" className="fcr-none-btn is-primary">
-                Submit an open position
+                Start a custom search
               </Link>
               <button type="button" className="fcr-none-clear" onClick={onClearFilters}>
                 Clear all filters

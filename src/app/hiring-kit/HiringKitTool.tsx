@@ -249,7 +249,7 @@ function KitView({ r, data }: { r: Extract<KitResult, { mode: "kit" }>; data: To
       <p className="kit-attrib">{PAY_RULES_NOTE}</p>
 
       <div className="lt-noprint">
-        <ResultCtas title="Want candidates now?" primary={{ label: "Request Candidates", href: "/find-candidates" }} others={[]} />
+        <ResultCtas title="Want candidates now?" primary={{ label: "Find Candidates", href: "/find-candidates" }} others={[]} />
       </div>
     </>
   );
@@ -261,7 +261,7 @@ export function HiringKitResults({ data }: { data: ToolData }) {
   if (r.mode === "request") {
     return (
       <ResultSection id="kit" seq={seq} title="Thanks, our team will send your kit.">
-        <ResultCtas primary={{ label: "Request Candidates", href: "/find-candidates" }} others={[]} />
+        <ResultCtas primary={{ label: "Find Candidates", href: "/find-candidates" }} others={[]} />
       </ResultSection>
     );
   }

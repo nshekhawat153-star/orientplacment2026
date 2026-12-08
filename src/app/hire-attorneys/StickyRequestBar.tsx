@@ -67,7 +67,7 @@ export function StickyRequestBar() {
         }
       `}</style>
       <a href="#intake-form" data-open-intake-modal="true" tabIndex={show ? 0 : -1}>
-        <span>Request Candidates</span>
+        <span>Find Candidates</span>
         <span aria-hidden="true">→</span>
       </a>
     </div>

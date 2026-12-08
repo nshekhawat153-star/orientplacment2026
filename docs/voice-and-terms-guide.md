@@ -116,3 +116,9 @@ Never copy a competitor's slogans or adjectives ("America's Premier...", "Global
 - No reviews on the finance and executive pages until role-matched reviews exist.
 - Per-page noindex removed; the three old URLs 301 to the new pages.
 
+## 13. Custom search CTA (decided 9 Dec 2026)
+- The employer's secondary action (link to `/submit-job`) is **"Start a custom search"** everywhere: nav mega menu (description "Specific needs? Send your job description to our team"), phone menu, footer, sticky bars, closing sections, industry heroes, find-candidates, fees, roles, cities, guides. Retired labels: "Post a free job", "Submit an open position", "Share a job description", "Paste your posting".
+- `/submit-job` is the **custom candidate search** page: for employers whose needs our candidate search can't capture (a particular school, a niche specialty, a specific system or licence). Title "Custom Candidate Search for Hard-to-Fill Roles | Orion"; hero eyebrow "For hard-to-fill positions"; closing button "Start your custom search"; form's final button "Get my candidates". No "post a job" wording on the page.
+- The primary employer CTA is **"Find candidates"** (to `/find-candidates`), renamed from "Request candidates" on 9 Dec 2026 (owner: it resonates better). Title Case "Find Candidates" where the old label was Title Case (hire-attorneys page, header).
+- Find-candidates teaser cards: experience and expected base use the same serif font and size (34px) on the same bottom line; experience in black, expected base in blue; a card whose resume was already opened shows "Resume reviewed" with a green check (still reopens it).
+

@@ -463,7 +463,7 @@ export function LowerSections() {
                 textDecoration: "none",
               }}
             >
-              <span>Submit an open position</span>
+              <span>Start a custom search</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>

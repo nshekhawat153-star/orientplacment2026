@@ -63,7 +63,7 @@ const NEXT = [
 
 const FAQ = [
   {
-    q: "When should I use this instead of searching candidates?",
+    q: "When should I start a custom search?",
     a: (
       <>
         When you have needs our <Link href="/find-candidates">candidate search</Link> can&apos;t capture, like a particular school, a niche practice area or a certain system. Share the details and we&apos;ll find people who match.
@@ -932,7 +932,7 @@ export function SubmitJobClient() {
               ))}
             </ul>
             <button type="button" className="sj-cta" onClick={goToForm}>
-              Share your job description <span aria-hidden="true">→</span>
+              Start your custom search <span aria-hidden="true">→</span>
             </button>
           </div>
           <div className="sj-next-card">

@@ -233,7 +233,7 @@ function RequestCard({
             aria-invalid={!!error}
             aria-describedby={error ? "hhs-req-err" : undefined}
           />
-          <button type="submit">Request candidates</button>
+          <button type="submit">Find candidates</button>
           {error && (
             <p id="hhs-req-err" className="hhs-req-err">
               {error}
@@ -418,7 +418,7 @@ export function HomeHeroSearch() {
             type="submit"
             className="hhs-submit hhs-submit-top"
             disabled={!text.trim() || phase === "thinking"}
-            aria-label="Request candidates for this open position"
+            aria-label="Find candidates for this open position"
           >
             {phase === "thinking" ? <span className="hhs-spin" aria-hidden="true" /> : <ArrowIcon />}
           </button>

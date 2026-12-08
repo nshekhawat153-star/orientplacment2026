@@ -11,6 +11,12 @@ const ArrowIcon = () => (
   </svg>
 );
 
+const CheckIcon = () => (
+  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4.5 10.5l3.5 3.5 7.5-8" />
+  </svg>
+);
+
 const PinIcon = () => (
   <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M10 17.5s5.5-4.9 5.5-9.2a5.5 5.5 0 0 0-11 0c0 4.3 5.5 9.2 5.5 9.2Z" />
@@ -34,8 +40,9 @@ export function TeaserCard({
   const s = teaserToSummary(teaser);
   const skills = clean(teaser.top_skills).slice(0, 3);
   const bars = clean(teaser.bar_admissions);
-  const actionLabel = unlocked ? "Open resume" : "Show full resume";
-  const linkClass = `cdc-link${unlocked ? " is-quiet" : ""}`;
+  // Already opened in this browser: say so (owner, 9 Dec 2026); clicking still reopens it.
+  const actionLabel = unlocked ? "Resume reviewed" : "Show full resume";
+  const linkClass = `cdc-link${unlocked ? " is-quiet is-reviewed" : ""}`;
 
   return (
     <article className="cdc">
@@ -84,8 +91,21 @@ export function TeaserCard({
       )}
 
       <footer className="cdc-foot">
-        <button type="button" className={linkClass} onClick={onOpen} aria-label={`${actionLabel}: ${s.headline}`}>
-          {actionLabel} <ArrowIcon />
+        <button
+          type="button"
+          className={linkClass}
+          onClick={onOpen}
+          aria-label={unlocked ? `Resume reviewed, open it again: ${s.headline}` : `${actionLabel}: ${s.headline}`}
+        >
+          {unlocked ? (
+            <>
+              <CheckIcon /> {actionLabel}
+            </>
+          ) : (
+            <>
+              {actionLabel} <ArrowIcon />
+            </>
+          )}
         </button>
       </footer>
     </article>

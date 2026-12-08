@@ -162,7 +162,7 @@ export default function HomePage() {
         <HomeResources />
       <div className="mbar">
         <Link className="btn btn-primary" href="/find-candidates">
-          Request candidates
+          Find candidates
         </Link>
       </div>
     </>

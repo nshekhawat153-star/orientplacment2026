@@ -525,7 +525,7 @@ export function SearchProtocolInteractive() {
               Every search follows the same three simple steps. We work on a contingency basis, with no upfront fees. It&apos;s non-exclusive, and you only pay if you hire our candidate and they start.
             </p>
             <Link href="/find-candidates" className="btn-editorial-cta">
-              <span>Request candidates</span>
+              <span>Find candidates</span>
               <svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
                 <path d="M10.3 3.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4l4.3-4.3H3a1 1 0 1 1 0-2h11.6l-4.3-4.3a1 1 0 0 1 0-1.4Z" />
               </svg>

@@ -6,12 +6,12 @@ const Arrow = () => (
   </svg>
 );
 
-/** Request Candidates button with the small "Looking for a job? Apply Now" line beneath it. */
+/** Find Candidates button with the small "Looking for a job? Apply Now" line beneath it. */
 export function CtaPair({ tone = "light", className = "" }: { tone?: "light" | "dark"; className?: string }) {
   return (
     <div className={`rs-cta is-${tone} ${className}`.trim()}>
       <Link href="/find-candidates" className="rs-btn">
-        Request Candidates
+        Find Candidates
         <Arrow />
       </Link>
       <p className="rs-cta-sub">

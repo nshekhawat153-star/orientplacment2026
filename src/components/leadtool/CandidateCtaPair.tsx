@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Arrow } from "@/components/guide/Arrow";
 
-/** Candidate-facing CTA pair: Submit your resume is the main button, with the small "Hiring? Request Candidates" line beneath. */
+/** Candidate-facing CTA pair: Submit your resume is the main button, with the small "Hiring? Find Candidates" line beneath. */
 export function CandidateCtaPair({ tone = "dark" }: { tone?: "light" | "dark" }) {
   return (
     <div className={`rs-cta is-${tone}`}>
@@ -10,7 +10,7 @@ export function CandidateCtaPair({ tone = "dark" }: { tone?: "light" | "dark" })
         <Arrow />
       </Link>
       <p className="rs-cta-sub">
-        Hiring? <Link href="/find-candidates">Request Candidates</Link>
+        Hiring? <Link href="/find-candidates">Find Candidates</Link>
       </p>
     </div>
   );

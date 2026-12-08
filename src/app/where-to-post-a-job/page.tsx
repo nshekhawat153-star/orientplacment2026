@@ -29,7 +29,7 @@ export default function WhereToPostPage() {
           <p className="guide-text">{orionPromo.text}</p>
           <div className="guide-actions guide-promo-actions">
             <Link href="/find-candidates" className="rs-btn">
-              Request Candidates
+              Find Candidates
               <Arrow />
             </Link>
             <Link href="/fees" className="guide-int">

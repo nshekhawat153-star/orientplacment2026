@@ -220,7 +220,7 @@ export function SalaryResults({ data }: { data: ToolData }) {
       <p className="lt-footline">Pay bands from Orion placement data and verified market records, {data.asOf}. Base pay only; bonuses and equity are separate.</p>
 
       <ResultCtas
-        primary={{ label: "Request Candidates", href: "/find-candidates" }}
+        primary={{ label: "Find Candidates", href: "/find-candidates" }}
         others={[
           { label: "Check your own salary", href: "/salary-check" },
           { label: "Book a call", href: data.calendly, external: true },

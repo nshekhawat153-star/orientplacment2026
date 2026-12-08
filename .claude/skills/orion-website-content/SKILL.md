@@ -39,8 +39,8 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 - **"Redacted resume" stays where it explains the process** (How it works, the FAQ, the confidentiality notes, the fee agreement chat). **Do not use it in CTAs and headings**: say "candidates", "see who fits", "get resumes" (the owner asked for this on 8 Dec 2026).
 
 ## 4. CTA system (current decisions)
-- **Employers, primary:** "Request candidates" (to `/find-candidates`). Header button, mobile sticky bar, closing section.
-- **Employers, secondary:** "Post a free job" (to `/submit-job`). It is the secondary action the owner wants to push gently: outline style next to the primary. Elsewhere it still appears as a main action (founder section link, mobile bar secondary, header and footer labels); do not promote it, and ask before changing those.
+- **Employers, primary:** "Find candidates" (to `/find-candidates`; renamed from "Request candidates" on 9 Dec 2026). Header button, mobile sticky bar, closing sections. Hire-attorneys page uses "Find Candidates for Your Firm".
+- **Employers, secondary:** "Start a custom search" (to `/submit-job`, the custom candidate search page for needs our search can't capture), used everywhere since 9 Dec 2026; "Post a free job", "Submit an open position" and "Share a job description" are retired. See voice guide section 13.
 - **Hire-attorneys page (paid-ad landing page):** primary "Request Candidates for Your Firm"; phone hero button "Request Candidates"; form step 2 button "Get Resumes" and "Back"; bottom bar heading "Get candidates for your open position."; the old label "Submit an Open Position" is retired.
 - **Candidates:** "See open jobs", "Submit your resume" (in confidence).
 - **Fee agreement window:** "Sign the fee agreement". It opens an external signing page (`NEXT_PUBLIC_FEE_AGREEMENT_SIGN_URL`, new tab). No signing fields live on the site.
@@ -52,7 +52,7 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 - Section order: hero search, who we are (founders), industries, reviews, mission, how it works (with the faint 60px grid background, no corner glow), resources, FAQ, closing section, footer.
 - Hero: the typing phrase "juridical hire / executive hire / finance hire" and the "100,000+ legal professionals" line were deliberately left as they were.
 - Industries section: a selector on the left (name plus one short line) and the chosen industry's photo, one warm industry-specific paragraph and three tags on the right; auto-rotates every 6 seconds, pauses on hover, no left-side shift on hover. Card lines: Legal "Attorneys, of counsel and paralegals" / Executives "Confidential senior leadership searches" / Finance "Accounting and finance professionals". Keep finance and executive copy free of statistics, client names and results claims.
-- Closing section: employers "Find the right candidate for your opening." (primary Request candidates, secondary Post a free job); candidates "Find your next role, on your terms."
+- Closing section: employers "Find the right candidate for your opening." (primary Find candidates, secondary Start a custom search); candidates "Find your next role, on your terms."
 - Resources heading: "Hiring on your own? We've got you." Warm, no "free" in the heading.
 - FAQ: "How much does a recruiter cost?", "What does a recruiter do?", "How do I choose a recruiter?", "Which industries do you recruit for?" and the rest. No founder names in answers.
 - Footer line: "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance and accounting professionals and senior leaders with employers across the US since 2022."
@@ -96,7 +96,7 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 2. The signing link (`NEXT_PUBLIC_FEE_AGREEMENT_SIGN_URL`) and whether it opens in a new tab or the same tab; how the site learns that someone signed (the old fake "signed" state is gone).
 3. ~~Page title and meta description~~ Decided 8 Dec 2026: homepage title broadened to "Legal, Finance & Executive Recruiters | Orion Placement"; the legal industry page takes "Legal Recruiters for Law Firms".
 4. "Redacted resume" in the remaining homepage lines (the process step, the FAQ, two lines in the hero search results): keep or reword.
-5. Demote "Post a free job" elsewhere (founder link, mobile sticky bar, header and footer labels)?
+5. ~~Demote "Post a free job"~~ Decided 9 Dec 2026: every such link now reads "Start a custom search".
 6. Timing promises: one consistent line across the hire-attorneys page.
 7. The `/fees` page FAQ still says a refund can be discussed with a named person and names Justin and Jon; it contradicts the agreement and the new rules.
 8. Founder card stats (1,000+, 700+) and "3 to 5 candidates sent per open role".
