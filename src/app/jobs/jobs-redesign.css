@@ -1396,3 +1396,82 @@
   animation: jb-skel-shimmer 1.3s linear infinite;
 }
 .js-desc-skel span.is-short { width: 55%; }
+
+/* ---------------- HERO: same look as the /find-candidates hero ----------------
+   The section uses the find-candidates hero classes (background, eyebrow, typed heading, search box).
+   Only the height differs: the jobs list starts right under it, so the hero is not full-screen. */
+.jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec {
+  min-height: 0 !important;
+  padding: 132px 0 104px !important;
+}
+.jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec > .wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1128px !important;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.jb-fc-hero h1.jb-fc-h1 {
+  font-size: clamp(38px, 4.9vw, 66px) !important;
+  line-height: 1.1 !important;
+  max-width: 1080px !important;
+  margin: 0 auto 20px !important;
+}
+.jb-fc-hero .jb-fc-h1 .hero-accent-serif { display: inline; }
+.jb-fc-hero p.jb-fc-lead {
+  font-size: clamp(16px, 1.6vw, 20px) !important;
+  line-height: 1.6 !important;
+  max-width: 760px !important;
+  margin: 0 auto 34px !important;
+}
+.jb-fc-reassure {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 22px;
+  font-size: 13.5px;
+  color: #94A3B8;
+}
+.jb-fc-reassure li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jb-fc-reassure svg { color: #60A5FA; flex: none; }
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  .jb-fc-hero h1.jb-fc-h1 {
+    font-size: clamp(42px, 5vw, 64px) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 auto 14px !important;
+  }
+  .jb-fc-hero p.jb-fc-lead {
+    font-size: clamp(18px, 1.9vw, 21px) !important;
+    line-height: 1.7 !important;
+    margin: 0 auto 22px !important;
+  }
+}
+@media (max-width: 640px) {
+  .jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec { padding: 104px 0 84px !important; }
+  .jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec > .wrap { padding: 0 16px !important; }
+  .jb-fc-hero .jb-fc-h1 .hero-accent-serif { display: block; }
+  .jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec h1.jb-fc-h1 {
+    font-size: 50px !important;
+    line-height: 1.1 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0 auto 14px !important;
+  }
+  .jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec p.jb-fc-lead {
+    font-size: 18px !important;
+    line-height: 1.6 !important;
+    margin: 0 auto 20px !important;
+  }
+}
+@media (max-width: 424px) {
+  .jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec h1.jb-fc-h1 { font-size: 42px !important; }
+}

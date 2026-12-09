@@ -4,21 +4,24 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
+import "@/app/find-candidates/find-candidates.css";
 import "./jobs-redesign.css";
-import { cities, trust } from "@/data";
+import { trust } from "@/data";
+import { TypingPhrase } from "@/components/TypingPhrase";
 import { OrionApiError, type JobsQuery } from "@/lib/orion-api";
 import { apiJobToView, practiceAreaLabel, roleFamilyLabel, type JobView } from "@/lib/job-view";
 import { JobListCard } from "./components/JobListCard";
 import { JobSeatPane } from "./components/JobSeatPane";
 import { loadJobDetail, useLiveJobs } from "./components/useLiveJobs";
+import { composeJobQuery, parseJobQuery } from "./components/parseJobQuery";
 
 const PAGE_SIZE = 20;
 
 type Sort = "newest" | "salary" | "title";
 const SORTS: Sort[] = ["newest", "salary", "title"];
 
-const QUICK_CITIES = ["Houston", "Dallas", "Austin", "San Antonio"];
-const POPULAR = ["Estate planning", "Litigation", "Real estate", "Paralegal"];
+/** Phrases the hero heading types out, one after the other (same pattern as /find-candidates) */
+const JOB_PHRASES = ["attorney role", "paralegal role", "finance role"];
 const PAY_OPTIONS = [110, 130, 150];
 
 const STATE_NAMES: Record<string, string> = {
@@ -44,8 +47,6 @@ export function parseLocation(raw: string): { city?: string; state?: string; rem
   if (byName) return { state: byName };
   return { city: l };
 }
-
-const LOCATION_SUGGESTIONS = ["Remote", ...cities.map((c) => `${c.name}, ${c.state}`)];
 
 const Caret = () => (
   <svg className="jb-caret" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -76,14 +77,16 @@ export function JobsSearchClient() {
 
   // The URL is the source of truth. null = the URL has not been read yet (no request is sent before that).
   const [qs, setQs] = useState<string | null>(null);
-  const [qInput, setQInput] = useState("");
-  const [lInput, setLInput] = useState("");
+  // The hero search box: one plain-language line, read into q / l / remote / pay on submit
+  const [text, setText] = useState("");
+  const [focused, setFocused] = useState(false);
+  const taRef = useRef<HTMLTextAreaElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pinned, setPinned] = useState<{ id: string; status: "ok" | "closed" | "error"; view?: JobView } | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const firstParams = useRef(true);
-  const lastQL = useRef<[string, string]>(["", ""]);
+  const lastQL = useRef("");
 
   const params = useMemo(() => new URLSearchParams(qs ?? ""), [qs]);
   const q = params.get("q") || "";
@@ -100,13 +103,11 @@ export function JobsSearchClient() {
   const onParams = useCallback((next: string) => {
     setQs(next);
     const p = new URLSearchParams(next);
-    const nq = p.get("q") || "";
-    const nl = p.get("l") || "";
-    // keep what the visitor is typing unless the URL's own q / l changed
-    if (nq !== lastQL.current[0] || nl !== lastQL.current[1] || firstParams.current) {
-      setQInput(nq);
-      setLInput(nl);
-      lastQL.current = [nq, nl];
+    const composed = composeJobQuery(p.get("q") || "", p.get("l") || "", p.get("remote") === "true", Number(p.get("pay")) > 0 ? Number(p.get("pay")) : null);
+    // keep what the visitor is typing unless the URL's own search changed
+    if (composed !== lastQL.current || firstParams.current) {
+      setText(composed);
+      lastQL.current = composed;
     }
     const j = p.get("job");
     const jid = j && /^\d+$/.test(j) ? j : null;
@@ -127,20 +128,34 @@ export function JobsSearchClient() {
     if (!("job" in patch)) p.delete("job"); // a new search drops the pinned job
     const next = p.toString();
     setQs(next);
-    const nq = p.get("q") || "";
-    const nl = p.get("l") || "";
-    setQInput(nq);
-    setLInput(nl);
-    lastQL.current = [nq, nl];
+    const composed = composeJobQuery(p.get("q") || "", p.get("l") || "", p.get("remote") === "true", Number(p.get("pay")) > 0 ? Number(p.get("pay")) : null);
+    if (!("q" in patch) && !("l" in patch)) setText(composed);
+    lastQL.current = composed;
     const url = next ? `/jobs?${next}` : "/jobs";
     if (opts.push) router.push(url, { scroll: false });
     else router.replace(url, { scroll: false });
   };
 
+  // One line tall until the text wraps, then grow (max 168px), same as the find-candidates box
+  useEffect(() => {
+    const el = taRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
+  }, [text]);
+
+  const runSearch = () => {
+    const s = parseJobQuery(text);
+    update(
+      { q: s.q || null, l: s.l || null, remote: s.remote ? "true" : null, pay: s.payK ? String(s.payK) : null },
+      { push: true },
+    );
+    window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    update({ q: qInput.trim(), l: lInput.trim() }, { push: true });
-    window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    runSearch();
   };
 
   const clearAll = () => update({ q: null, l: null, area: null, role: null, remote: null, pay: null, sort: null });
@@ -234,107 +249,81 @@ export function JobsSearchClient() {
       ? `Legal jobs in ${l}`
       : "All open positions";
 
-  const isCityOn = (name: string) => {
-    const x = l.toLowerCase();
-    return x === name.toLowerCase() || x === `${name.toLowerCase()}, tx`;
-  };
-
   return (
     <div className="jb">
       <Suspense fallback={null}>
         <ParamsReader onParams={onParams} />
       </Suspense>
 
-      {/* HERO + SEARCH */}
-      <section className="jb-hero" aria-labelledby="jb-h1">
-        <div className="jb-hero-wrap">
-          <p className="jb-eyebrow">
-            <span aria-hidden="true" />
-            {globalTotal !== null
-              ? `${globalTotal.toLocaleString("en-US")} open ${globalTotal === 1 ? "position" : "positions"}`
-              : "Open positions across the country"}{" "}
-            · Pay shown when the firm shares it
-          </p>
-          <h1 id="jb-h1" className="jb-h1">
-            Legal jobs nationwide, <em>with the pay up front.</em>
+      {/* HERO + SEARCH: same look as the /find-candidates hero (eyebrow, typed heading, one-line search box) */}
+      <section className="emp-luxury-hero-sec fc-luxury-hero-sec jb-fc-hero" aria-labelledby="jb-h1">
+        <div className="wrap jb-fc-wrap">
+          <div className="fc-eyebrow-wrap">
+            <div className="hero-eyebrow-capsule">
+              <span className="hero-eyebrow-dot" aria-hidden="true" />
+              <span>
+                {globalTotal !== null
+                  ? `${globalTotal.toLocaleString("en-US")} open ${globalTotal === 1 ? "position" : "positions"}`
+                  : "Open positions nationwide"}
+              </span>
+            </div>
+          </div>
+
+          <h1 id="jb-h1" className="hero-display-h1 fc-hero-h1 jb-fc-h1">
+            Your next <TypingPhrase phrases={JOB_PHRASES} />
+            <br className="tp-br" />
+            could be <span className="hero-accent-serif">one search away</span>
           </h1>
-          <p className="jb-lead">
+
+          <p className="hero-lead-p fc-hero-lead jb-fc-lead">
             Lateral open positions at boutique and mid-size firms. Our team screens every open position, and your name
             stays private until you say yes.
           </p>
 
-          <form className="jb-search" role="search" aria-label="Search jobs" onSubmit={submit}>
-            <label className="jb-field">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" />
-              </svg>
-              <span className="jb-sr">Job title or practice</span>
-              <input
-                type="text"
-                value={qInput}
-                onChange={(e) => setQInput(e.target.value)}
-                placeholder="Job title or practice area"
+          <div className={`fc-box-wrap${focused ? " is-focused" : ""}`}>
+            <form className="fc-box" role="search" aria-label="Search jobs" onSubmit={submit}>
+              <label htmlFor="jb-hero-q" className="jb-sr">
+                Describe the job you want
+              </label>
+              <textarea
+                ref={taRef}
+                id="jb-hero-q"
+                className="fc-box-input"
+                rows={1}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    runSearch();
+                  }
+                }}
+                placeholder="e.g. Estate planning paralegal in Houston, $80k+"
               />
-              {qInput && (
-                <button type="button" className="jb-x" aria-label="Clear job title" onClick={() => update({ q: null }, { push: true })}>
-                  ×
-                </button>
-              )}
-            </label>
-            <span className="jb-divider" aria-hidden="true" />
-            <label className="jb-field">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span className="jb-sr">City or state</span>
-              <input
-                type="text"
-                value={lInput}
-                onChange={(e) => setLInput(e.target.value)}
-                placeholder="City, state or remote"
-                list="jb-cities"
-              />
-              <datalist id="jb-cities">
-                {LOCATION_SUGGESTIONS.map((m) => (
-                  <option key={m} value={m} />
-                ))}
-              </datalist>
-              {lInput && (
-                <button type="button" className="jb-x" aria-label="Clear location" onClick={() => update({ l: null }, { push: true })}>
-                  ×
-                </button>
-              )}
-            </label>
-            <button type="submit" className="jb-go">
-              Find jobs
-            </button>
-          </form>
-
-          <div className="jb-quick" aria-label="Quick searches">
-            {QUICK_CITIES.map((name) => (
-              <button
-                key={name}
-                type="button"
-                className={`jb-qchip${isCityOn(name) ? " is-on" : ""}`}
-                onClick={() => update({ l: isCityOn(name) ? null : name })}
-              >
-                {name}
+              <button type="submit" className="fc-box-submit" disabled={!text.trim() && !hasSearch} aria-label="Find jobs">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </button>
-            ))}
-            <span className="jb-quick-sep" aria-hidden="true" />
-            {POPULAR.map((pw) => (
-              <button
-                key={pw}
-                type="button"
-                className={`jb-qchip${q.toLowerCase() === pw.toLowerCase() ? " is-on" : ""}`}
-                onClick={() => update({ q: q.toLowerCase() === pw.toLowerCase() ? null : pw })}
-              >
-                {pw}
-              </button>
-            ))}
+            </form>
           </div>
+
+          <ul className="fc-reassure jb-fc-reassure" aria-label="About these jobs">
+            <li>
+              <Check />
+              <span>Pay shown when the firm shares it</span>
+            </li>
+            <li>
+              <Check />
+              <span>Your name stays private</span>
+            </li>
+            <li className="fc-rm-m">
+              <Check />
+              <span>Always free for candidates</span>
+            </li>
+          </ul>
         </div>
       </section>
 
