@@ -358,7 +358,14 @@ export function FindCandidatesClient() {
     if (opening.current) return;
     opening.current = true;
     try {
-      const res = await unlockTeaser(t.teaser_id, email);
+      let told = false;
+      const res = await unlockTeaser(t.teaser_id, email, {
+        onPreparing: () => {
+          if (told) return;
+          told = true;
+          setToastMessage("Preparing this resume. It takes a few seconds…");
+        },
+      });
       setUnlocked((prev) => ({ ...prev, [t.teaser_id]: { ...res, html: undefined } }));
       // Verified and unlocked: go to the resume's own page, /candidate/<resume id>.
       // If this tab cannot store the resume for that page, keep it inline here instead.

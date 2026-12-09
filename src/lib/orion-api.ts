@@ -64,7 +64,8 @@ export class OrionApiError extends Error {
 }
 
 /* ---- Timeouts (ms) ---- */
-const T_SEARCH = 25_000;
+// A search can now build fresh resumes when the database has none that fit, so it may take longer
+const T_SEARCH = 45_000;
 const T_PAGE = 15_000;
 const T_JOBS = 15_000;
 const T_JOB = 15_000;
@@ -205,13 +206,42 @@ export function getTeaserPage(searchId: string, page: number, pageSize = 9): Pro
   );
 }
 
-export function unlockTeaser(teaserId: string, email: string): Promise<UnlockResponse> {
-  return request<UnlockResponse>(
-    "POST",
-    `/teasers/${encodeURIComponent(teaserId)}/unlock`,
-    { json: { email } },
-    { timeoutMs: T_DEFAULT },
-  );
+/** What unlock answers (HTTP 202) while a freshly built resume is still being prepared. */
+interface PreparingReply {
+  status: "preparing";
+  retry_after_seconds?: number;
+}
+
+function isPreparing(v: unknown): v is PreparingReply {
+  return !!v && typeof v === "object" && (v as { status?: unknown }).status === "preparing";
+}
+
+const PREPARING_MAX_MS = 90_000;
+
+/**
+ * Unlock a teaser. A resume the API has just built may answer 202 { status: "preparing" }:
+ * wait retry_after_seconds (1 to 10 s) and ask again, up to 90 s, until the resume is ready.
+ */
+export async function unlockTeaser(
+  teaserId: string,
+  email: string,
+  opts: { onPreparing?: () => void } = {},
+): Promise<UnlockResponse> {
+  const started = Date.now();
+  for (;;) {
+    const res = await request<UnlockResponse | PreparingReply>(
+      "POST",
+      `/teasers/${encodeURIComponent(teaserId)}/unlock`,
+      { json: { email } },
+      { timeoutMs: T_DEFAULT },
+    );
+    if (!isPreparing(res) && (res as UnlockResponse).resume) return res as UnlockResponse;
+    if (Date.now() - started > PREPARING_MAX_MS) throw new OrionApiError(202, "preparing");
+    opts.onPreparing?.();
+    const n = Number(isPreparing(res) ? res.retry_after_seconds : NaN);
+    const wait = Math.min(10, Math.max(1, Number.isFinite(n) && n > 0 ? n : 3)) * 1000;
+    await new Promise((r) => setTimeout(r, wait));
+  }
 }
 
 /* ---- Jobs (CRM) ---- */
@@ -454,6 +484,9 @@ export function friendlyError(err: unknown, context: ErrorContext = "search"): s
       return context === "search"
         ? `You're searching quickly. Please wait ${n} seconds and try again.`
         : `Please wait ${n} seconds and try again.`;
+    }
+    if (err.code === "preparing") {
+      return "This resume is still being prepared. Please try again in a minute.";
     }
     if (err.code === "config") {
       return context === "search"

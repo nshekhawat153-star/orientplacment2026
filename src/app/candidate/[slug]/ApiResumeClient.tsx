@@ -42,6 +42,7 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
   const [termsOpen, setTermsOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [openingOther, setOpeningOther] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const asked = useRef(false);
 
   const resume = cached ?? fetched;
@@ -57,12 +58,14 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
       return;
     }
     asked.current = true;
-    unlockTeaser(resumeId, lead.email)
+    unlockTeaser(resumeId, lead.email, { onPreparing: () => setPreparing(true) })
       .then((res) => {
+        setPreparing(false);
         cacheUnlock(res);
         setFetched({ ...res, html: undefined });
       })
       .catch((err) => {
+        setPreparing(false);
         if (cached) return; // already showing the cached copy; the record call can fail silently
         setFailed(true);
         setToast(friendlyError(err));
@@ -77,7 +80,9 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
     if (!lead?.email || openingOther) return;
     setOpeningOther(true);
     try {
-      const res = await unlockTeaser(id, lead.email);
+      const res = await unlockTeaser(id, lead.email, {
+        onPreparing: () => setToast("Preparing this resume. It takes a few seconds…"),
+      });
       cacheUnlock(res);
       router.push(resumeHref(id));
     } catch (err) {
@@ -135,6 +140,11 @@ export function ApiResumeClient({ resumeId }: { resumeId: string }) {
         />
       ) : (
         <div className="cr-wait" aria-busy={!failed}>
+          {preparing && !failed && (
+            <p className="cr-preparing" role="status" aria-live="polite">
+              Preparing this resume. It takes a few seconds…
+            </p>
+          )}
           {failed && (
             <p style={{ textAlign: "center", padding: "40px 20px" }}>
               We couldn&apos;t open this resume. <Link href={backHref}>Back to candidates</Link>

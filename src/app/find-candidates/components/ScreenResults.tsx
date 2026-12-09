@@ -79,6 +79,16 @@ export function ScreenResults({
   onOpenTeaser,
 }: ScreenResultsProps) {
   const cityActive = !!seat.city && seat.city !== "any";
+  // A search can build fresh resumes when none on file fit, which takes longer: say so after a few seconds
+  const [slow, setSlow] = React.useState(false);
+  React.useEffect(() => {
+    if (status !== "loading") return;
+    const t = window.setTimeout(() => setSlow(true), 6000);
+    return () => {
+      window.clearTimeout(t);
+      setSlow(false);
+    };
+  }, [status]);
   const noMatches = status === "done" && teasers.length === 0;
   const total = Math.max(totalMatches || 0, teasers.length);
 
@@ -225,6 +235,11 @@ export function ScreenResults({
         )}
 
 
+        {status === "loading" && slow && (
+          <p className="fcr-slow" role="status" aria-live="polite">
+            Still searching. We&apos;re preparing fresh profiles that fit, which can take up to half a minute.
+          </p>
+        )}
         {status === "loading" && (
           <div className="fc-cards-grid fcr-grid" role="status" aria-busy="true" aria-label="Finding candidates">
             {Array.from({ length: 6 }).map((_, i) => (
