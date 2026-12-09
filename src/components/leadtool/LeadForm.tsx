@@ -11,6 +11,8 @@ function crmFormFor(kind: LeadPayload["kind"], details: Record<string, string | 
   if (kind === "salary") return details.audience === "firm" ? "salary_guide" : null;
   if (kind === "kit") return "hiring_kit";
   if (kind === "kit-request") return "hiring_kit_request";
+  if (kind === "post") return "where_to_post";
+  if (kind === "hire-from") return "where_to_hire";
   return null;
 }
 
@@ -92,7 +94,7 @@ export function LeadForm({ kind, label, submitLabel, emailLabel = "Work email", 
     // CRM copy: fire and forget, never changes what the visitor sees.
     const crmForm = crmFormFor(kind, details);
     if (crmForm) {
-      const role = String(details.role ?? details.roleText ?? "");
+      const role = String(details.role ?? details.roleText ?? details.roleType ?? "");
       const summary = Object.entries(details)
         .map(([k, v]) => `${k}: ${v}`)
         .join("; ");

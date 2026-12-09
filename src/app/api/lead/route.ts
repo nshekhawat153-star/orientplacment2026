@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     // Honeypot: bots fill the hidden field. Pretend it worked, send nothing.
     if (body && typeof body === "object" && !Array.isArray(body)) {
       const hp = (body as Record<string, unknown>).website;
-      if (hp !== undefined && hp !== null && hp !== "") return reply({ ok: true, delivered: false });
+      if (hp !== undefined && hp !== null && hp !== "") return reply({ ok: true, delivered: false, sent: false });
     }
 
     if (!parsed.ok) return reply({ ok: false, error: parsed.error, message: parsed.message }, parsed.status);
@@ -55,8 +55,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { delivered } = await saveLead({ ...parsed.lead, receivedAt: new Date().toISOString() });
-    return reply({ ok: true, delivered });
+    const { delivered, sent } = await saveLead({ ...parsed.lead, receivedAt: new Date().toISOString() });
+    return reply({ ok: true, delivered, sent });
   } catch {
     return reply({ ok: false, error: "server_error", message: SERVER_ERROR }, 500);
   }

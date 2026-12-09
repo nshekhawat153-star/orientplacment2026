@@ -122,3 +122,9 @@ Never copy a competitor's slogans or adjectives ("America's Premier...", "Global
 - The primary employer CTA is **"Find candidates"** (to `/find-candidates`), renamed from "Request candidates" on 9 Dec 2026 (owner: it resonates better). Title Case "Find Candidates" where the old label was Title Case (hire-attorneys page, header).
 - Find-candidates teaser cards: experience and expected base use the same serif font and size (34px) on the same bottom line; experience in black, expected base in blue; a card whose resume was already opened shows "Resume reviewed" with a green check (still reopens it).
 
+
+## 14. Free resources sent by email, and the jobs hero (decided 9 Dec 2026)
+- The free resources are delivered by email, not shown on the page (owner, after a talk with KP: the long pages had copy nobody needed). `/resources` shows one card per resource; "Get it by email" opens a short popup. Each resource page (`/salaries`, `/hiring-kit`, `/where-to-post-a-job`, `/where-to-hire-from`, `/best-law-firms`) is one screen: H1, one lead line, "What you'll get by email" (three lines) and the request form. After sending: "Check your inbox".
+- The email is built on the server from the same site data (`src/lib/resource-email.ts`), sent through Resend from `OTP_FROM_EMAIL` with replies going to `LEAD_NOTIFY_EMAIL`. Our team still gets the lead notification. Best firms: the email confirms the request and includes interview questions; the list itself comes from our team.
+- `/salary-check` stays an instant tool (linked from the resources page, not emailed).
+- `/jobs` hero matches `/find-candidates`: eyebrow capsule with the open-position count, typed heading "Your next [attorney role / paralegal role / finance role] could be one search away", one plain-language search box (read into title words, place, remote and minimum pay), no quick chips. The results list, filters and job pane are unchanged; the hero keeps its shorter height so the list stays in view.

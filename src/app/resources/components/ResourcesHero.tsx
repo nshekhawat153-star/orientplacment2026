@@ -6,10 +6,10 @@ export function ResourcesHero() {
     <section className="rs-hero">
       <div className="rs-wrap rs-hero-grid">
         <div className="rs-hero-copy">
-          <h1 className="rs-h1">Legal hiring resources for firms and job seekers</h1>
+          <h1 className="rs-h1">Hiring on your own? We&apos;ve got you.</h1>
           <p className="rs-lead">
-            Hiring an attorney or paralegal takes more than a job post. Finding your next move takes more than a
-            resume. Here&apos;s what we&apos;ve put together to help, and it&apos;s all free to use.
+            Pick what you need, answer two or three quick questions and we&apos;ll email it to you. Free, with no
+            account to set up.
           </p>
           <CtaPair tone="dark" />
         </div>

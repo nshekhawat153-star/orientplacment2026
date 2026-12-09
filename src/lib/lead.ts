@@ -1,7 +1,10 @@
 import { cities, roles, expBands } from "@/data";
+import { buildResourceEmail } from "@/lib/resource-email";
 
 /**
- * Lead capture for the three lead-magnet pages (/salaries, /hiring-kit, /best-law-firms).
+ * Lead capture for the free resources (/salaries, /hiring-kit, /best-law-firms, /where-to-post-a-job, /where-to-hire-from,
+ * and the request popup on /resources). Each request emails the resource to the visitor (src/lib/resource-email.ts)
+ * and a notification to our team.
  *
  * Everything the /api/lead route needs lives here: validation, spam checks, rate limiting, the
  * notification email and the single saveLead() seam. The CRM (Manatal) copy of each employer lead is NOT written here:
@@ -18,8 +21,8 @@ import { cities, roles, expBands } from "@/data";
  *   no Origin header (curl and similar); the honeypot, validation and rate limits cover those.
  */
 
-export type LeadKind = "salary" | "kit" | "kit-request" | "firms";
-export const LEAD_KINDS: readonly LeadKind[] = ["salary", "kit", "kit-request", "firms"];
+export type LeadKind = "salary" | "kit" | "kit-request" | "firms" | "post" | "hire-from";
+export const LEAD_KINDS: readonly LeadKind[] = ["salary", "kit", "kit-request", "firms", "post", "hire-from"];
 
 export const LEAD_NOTIFY_DEFAULT = "justin@orionplacement.com";
 export const MAX_BODY_BYTES = 6_000;
@@ -110,8 +113,15 @@ const SPECS: Record<LeadKind, Record<string, FieldSpec>> = {
     city: { required: true, check: oneOf([...CITY_SLUGS, "other"]) },
     cityOther: { required: false, check: freeText },
     exp: { required: true, check: oneOf(EXP_KEYS) },
-    arrangement: { required: true, check: oneOf(["on-site", "hybrid", "remote", "any"]) },
-    firmSize: { required: true, check: oneOf(["small", "mid", "any"]) },
+    arrangement: { required: false, check: oneOf(["on-site", "hybrid", "remote", "any"]) },
+    firmSize: { required: false, check: oneOf(["small", "mid", "any"]) },
+  },
+  post: {
+    roleType: { required: true, check: oneOf(["attorney", "new", "paralegal"]) },
+    city: { required: false, check: oneOf(CITY_SLUGS) },
+  },
+  "hire-from": {
+    roleType: { required: true, check: oneOf(["clerk", "new", "attorney", "inhouse", "paralegal", "litigator"]) },
   },
 };
 
@@ -245,6 +255,8 @@ const KIND_LABEL: Record<LeadKind, string> = {
   kit: "Hiring kit",
   "kit-request": "Hiring kit request",
   firms: "Best firms list",
+  post: "Where to post a job",
+  "hire-from": "Where to hire from",
 };
 
 const DETAIL_LABEL: Record<string, string> = {
@@ -259,6 +271,7 @@ const DETAIL_LABEL: Record<string, string> = {
   roleText: "Role they are hiring",
   cityOther: "Other city",
   firmSize: "Firm size preference",
+  roleType: "Hiring for",
 };
 
 export type LeadEmail = { from: string; to: string; replyTo: string; subject: string; html: string; text: string };
@@ -317,7 +330,7 @@ async function sendViaResend(key: string, mail: LeadEmail): Promise<boolean> {
  * Without RESEND_API_KEY / OTP_FROM_EMAIL it logs the lead to the server console and reports delivered:false.
  * It never throws, so the visitor's result is never blocked. The CRM copy is sent from the browser (src/lib/crm-lead.ts), not from here.
  */
-export async function saveLead(lead: LeadRecord): Promise<{ delivered: boolean }> {
+export async function saveLead(lead: LeadRecord): Promise<{ delivered: boolean; sent: boolean }> {
   try {
     const key = process.env.RESEND_API_KEY;
     const from = process.env.OTP_FROM_EMAIL;
@@ -325,13 +338,28 @@ export async function saveLead(lead: LeadRecord): Promise<{ delivered: boolean }
     const to = EMAIL_RE.test(configured) && !HAS_CONTROL_RE.test(configured) ? configured : LEAD_NOTIFY_DEFAULT;
     if (!key || !from) {
       console.log(`[lead] not emailed (RESEND_API_KEY or OTP_FROM_EMAIL not set). Lead: ${JSON.stringify(lead)}`);
-      return { delivered: false };
+      return { delivered: false, sent: false };
     }
-    const delivered = await sendViaResend(key, buildLeadNotification(from, to, lead));
+    // The visitor's copy of the resource (replies go to our team) and the team notification, sent together
+    const [sent, delivered] = await Promise.all([sendResourceToVisitor(key, from, to, lead), sendViaResend(key, buildLeadNotification(from, to, lead))]);
     if (!delivered) console.error(`[lead] notification failed; lead kept in the log: ${JSON.stringify(lead)}`);
-    return { delivered };
+    return { delivered, sent };
   } catch (err) {
     console.error("[lead] saveLead failed:", err instanceof Error ? err.message : err);
-    return { delivered: false };
+    return { delivered: false, sent: false };
+  }
+}
+
+/** Emails the visitor the resource they asked for. Never throws; false when it could not be built or sent. */
+async function sendResourceToVisitor(key: string, from: string, team: string, lead: LeadRecord): Promise<boolean> {
+  try {
+    const mail = buildResourceEmail(lead);
+    if (!mail) return false;
+    const ok = await sendViaResend(key, { from, to: lead.email, replyTo: team, subject: oneLine(mail.subject).slice(0, 200), html: mail.html, text: mail.text });
+    if (!ok) console.error(`[lead] could not email the ${lead.kind} resource to the visitor`);
+    return ok;
+  } catch (err) {
+    console.error("[lead] building the resource email failed:", err instanceof Error ? err.message : err);
+    return false;
   }
 }
