@@ -309,7 +309,7 @@ export function JobsSearchClient() {
                     runSearch();
                   }
                 }}
-                placeholder={narrow ? "e.g. Paralegal in Houston, $80k+" : "e.g. Estate planning paralegal in Houston, $80k+"}
+                placeholder={narrow ? "What job are you looking for?" : "What job are you looking for? e.g. Litigation paralegal in Houston, remote"}
               />
               <button type="submit" className="fc-box-submit" disabled={!text.trim() && !hasSearch} aria-label="Find jobs">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
