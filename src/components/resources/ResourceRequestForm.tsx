@@ -46,7 +46,6 @@ function Request({ id, data, params }: Props & { params: URLSearchParams | Retur
       {id === "kit" && <KitFields {...common} />}
       {id === "post" && <PostFields {...common} />}
       {id === "hire" && <HireFields {...common} />}
-      {id === "firms" && <FirmsFields {...common} />}
     </div>
   );
 }
@@ -238,41 +237,6 @@ function HireFields({ params, submit, onDone }: FieldsProps) {
   );
 }
 
-/* ---------------- Best firms (candidates) ---------------- */
-function FirmsFields({ data, params, submit, onDone }: FieldsProps) {
-  const [role, setRole] = useState(() => param(params, "role", data.roles.map((r) => r.slug)));
-  const [city, setCity] = useState(() => param(params, "city", data.cities.map((c) => c.slug)));
-  const [cityOther, setCityOther] = useState("");
-  const [exp, setExp] = useState(() => param(params, "exp", data.expBands.map((b) => b.key)));
-  return (
-    <Shell
-      kind="firms"
-      submit={submit}
-      onDone={onDone}
-      emailLabel="Email"
-      showFirm={false}
-      validate={() => {
-        const e: Record<string, string> = {};
-        if (!role) e.role = "Please choose your practice area.";
-        if (!city) e.city = "Please choose a city.";
-        else if (city === "other" && !cityOther.trim()) e.cityOther = "Please tell us the city.";
-        if (!exp) e.exp = "Please choose your years of experience.";
-        return e;
-      }}
-      getDetails={() => ({ role, city, cityOther: city === "other" ? cityOther.trim() : undefined, exp })}
-    >
-      {({ errors, clear }) => (
-        <>
-          <SelectField name="role" label="Practice area" wide value={role} onChange={(v) => { setRole(v); clear("role"); }} placeholder="Choose one" options={roleOptions(data)} error={errors.role} />
-          <SelectField name="city" label="City" value={city} onChange={(v) => { setCity(v); clear("city"); }} placeholder="Choose a city" options={[...cityOptions(data), { value: "other", label: "Somewhere else" }]} error={errors.city} />
-          <SelectField name="exp" label="Experience" value={exp} onChange={(v) => { setExp(v); clear("exp"); }} placeholder="Choose years" options={expOptions(data)} error={errors.exp} />
-          {city === "other" && <TextField name="cityOther" label="Which city?" wide value={cityOther} onChange={(v) => { setCityOther(v); clear("cityOther"); }} error={errors.cityOther} autoComplete="address-level2" />}
-        </>
-      )}
-    </Shell>
-  );
-}
-
 /* ---------------- Sent ---------------- */
 function Sent({ id, done, onAgain }: { id: ResourceId; done: Done; onAgain: () => void }) {
   const res = RESOURCES[id];
@@ -317,7 +281,6 @@ function Sent({ id, done, onAgain }: { id: ResourceId; done: Done; onAgain: () =
           </>
         )}
       </p>
-      {id === "firms" && done.emailed && <p className="rr-sent-note">Your list of firms follows from our team, after they&apos;ve looked at what fits.</p>}
       <div className="rr-sent-actions">
         {candidate ? (
           <Link href="/jobs" className="rs-btn">

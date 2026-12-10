@@ -14,11 +14,12 @@ const nextConfig: NextConfig = {
     return [
       { source: "/where-to-post/:path*", destination: "/where-to-post-a-job", permanent: true },
       { source: "/where-to-hire/:path*", destination: "/where-to-hire-from", permanent: true },
-      // Salary guides, hiring kits and best firms are now single lead-magnet pages. `:path+` needs at least one
+      // Salary guides and hiring kits are now single lead-magnet pages. `:path+` needs at least one
       // segment, so the main pages themselves are NOT redirected.
       { source: "/salaries/:path+", destination: "/salaries", permanent: true },
       { source: "/hiring-kit/:path+", destination: "/hiring-kit", permanent: true },
-      { source: "/best-law-firms/:path+", destination: "/best-law-firms", permanent: true },
+      // The best-firms page was removed (owner, 10 Dec 2026): its old links go to the job board.
+      { source: "/best-law-firms/:path*", destination: "/jobs", permanent: true },
       // Old site URLs for the three industry pages (with or without a trailing slash).
       { source: "/recruiting-for-legal-teams-and-law-firms", destination: "/industries/legal", permanent: true },
       { source: "/recruiting-for-finance-accounting-roles", destination: "/industries/finance", permanent: true },

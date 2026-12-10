@@ -3,7 +3,7 @@
  * One entry per resource: the copy for its own page, its card on /resources and its request popup.
  * Facts follow CLAUDE.md: verified only, no fee percentage, no phone numbers.
  */
-export type ResourceId = "salary" | "kit" | "post" | "hire" | "firms";
+export type ResourceId = "salary" | "kit" | "post" | "hire";
 
 export type Resource = {
   id: ResourceId;
@@ -93,23 +93,7 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     submit: "Email me the sources",
     img: { src: "/images/resources/tool-where-to-hire.jpg", alt: "A long library hall with marble busts beside shelves of old books", w: 1000, h: 667 },
   },
-  firms: {
-    id: "firms",
-    href: "/best-law-firms",
-    audience: "candidate",
-    title: "Best firms to work for",
-    card: "A confidential list of firms that fit your practice area and city.",
-    h1: "The best law firms",
-    accent: "to work for.",
-    lead: "Tell us what you practice and where. Our team will email you a list of firms that fit, confidentially and free.",
-    gets: [
-      "Firms we work with that match your practice and city",
-      "Questions to ask in your interviews, sent right away",
-      "Confidential: no firm sees your name until you say yes",
-    ],
-    submit: "Send me the list",
-    img: { src: "/images/resources/job-seekers-courthouse.jpg", alt: "A tall stone courthouse-style building rising above a city street at dusk", w: 900, h: 1200 },
-  },
+
 };
 
 export const EMPLOYER_RESOURCES: ResourceId[] = ["salary", "kit", "post", "hire"];

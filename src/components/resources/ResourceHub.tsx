@@ -20,11 +20,10 @@ const Arrow = () => (
   </svg>
 );
 
-/** The /resources cards. Every resource opens the request popup; Salary Check is an instant tool, so it links straight to it. */
+/** The /resources cards. Every employer resource opens the request popup; the candidate tools link straight to their pages. */
 export function ResourceHub({ data }: { data: ToolData }) {
   const [open, setOpen] = useState<ResourceId | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  const firms = RESOURCES.firms;
 
   return (
     <>
@@ -55,21 +54,21 @@ export function ResourceHub({ data }: { data: ToolData }) {
         <ul className="rh-row">
           <li className="rh-wide">
             <div>
-              <h3>{firms.title}</h3>
-              <p>{firms.card}</p>
-            </div>
-            <button type="button" className="rh-get" onClick={() => setOpen("firms")} aria-haspopup="dialog">
-              <Mail />
-              Get my list
-            </button>
-          </li>
-          <li className="rh-wide">
-            <div>
               <h3>Salary check</h3>
               <p>Put your current base next to your city and level. Instant, nothing to sign up for.</p>
             </div>
             <Link href="/salary-check" className="rh-get is-outline">
               Check my salary
+              <Arrow />
+            </Link>
+          </li>
+          <li className="rh-wide">
+            <div>
+              <h3>Open jobs</h3>
+              <p>Positions at small and mid-size firms, with the pay shown when the firm shares it.</p>
+            </div>
+            <Link href="/jobs" className="rh-get is-outline">
+              Browse open jobs
               <Arrow />
             </Link>
           </li>

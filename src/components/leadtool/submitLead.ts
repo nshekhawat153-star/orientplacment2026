@@ -1,5 +1,5 @@
 export type LeadPayload = {
-  kind: "salary" | "kit" | "kit-request" | "firms" | "post" | "hire-from";
+  kind: "salary" | "kit" | "kit-request" | "post" | "hire-from";
   name: string;
   email: string;
   firm?: string;

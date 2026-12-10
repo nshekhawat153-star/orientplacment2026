@@ -2,7 +2,7 @@ import { cities, roles, expBands } from "@/data";
 import { buildResourceEmail } from "@/lib/resource-email";
 
 /**
- * Lead capture for the free resources (/salaries, /hiring-kit, /best-law-firms, /where-to-post-a-job, /where-to-hire-from,
+ * Lead capture for the free resources (/salaries, /hiring-kit, /where-to-post-a-job, /where-to-hire-from,
  * and the request popup on /resources). Each request emails the resource to the visitor (src/lib/resource-email.ts)
  * and a notification to our team.
  *
@@ -21,8 +21,8 @@ import { buildResourceEmail } from "@/lib/resource-email";
  *   no Origin header (curl and similar); the honeypot, validation and rate limits cover those.
  */
 
-export type LeadKind = "salary" | "kit" | "kit-request" | "firms" | "post" | "hire-from";
-export const LEAD_KINDS: readonly LeadKind[] = ["salary", "kit", "kit-request", "firms", "post", "hire-from"];
+export type LeadKind = "salary" | "kit" | "kit-request" | "post" | "hire-from";
+export const LEAD_KINDS: readonly LeadKind[] = ["salary", "kit", "kit-request", "post", "hire-from"];
 
 export const LEAD_NOTIFY_DEFAULT = "justin@orionplacement.com";
 export const MAX_BODY_BYTES = 6_000;
@@ -108,14 +108,7 @@ const SPECS: Record<LeadKind, Record<string, FieldSpec>> = {
     industry: { required: true, check: oneOf(["finance", "executives"]) },
     roleText: { required: true, check: freeText },
   },
-  firms: {
-    role: { required: true, check: oneOf(ROLE_SLUGS) },
-    city: { required: true, check: oneOf([...CITY_SLUGS, "other"]) },
-    cityOther: { required: false, check: freeText },
-    exp: { required: true, check: oneOf(EXP_KEYS) },
-    arrangement: { required: false, check: oneOf(["on-site", "hybrid", "remote", "any"]) },
-    firmSize: { required: false, check: oneOf(["small", "mid", "any"]) },
-  },
+
   post: {
     roleType: { required: true, check: oneOf(["attorney", "new", "paralegal"]) },
     city: { required: false, check: oneOf(CITY_SLUGS) },
@@ -142,7 +135,6 @@ function parseDetails(kind: LeadKind, raw: unknown): { ok: true; details: LeadDe
     if (checked === null) return bad;
     details[key] = checked;
   }
-  if (kind === "firms" && details.city === "other" && !details.cityOther) return bad;
   return { ok: true, details };
 }
 
@@ -254,7 +246,6 @@ const KIND_LABEL: Record<LeadKind, string> = {
   salary: "Salary guide",
   kit: "Hiring kit",
   "kit-request": "Hiring kit request",
-  firms: "Best firms list",
   post: "Where to post a job",
   "hire-from": "Where to hire from",
 };

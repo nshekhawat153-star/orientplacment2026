@@ -9,7 +9,7 @@ import "./global-sticky-cta.css";
    or where the button would only point back to the same page (the resume upload form). */
 const OWN_BAR = ["/hire-attorneys", "/candidate/", "/upload-resume"];
 /* Candidate-side pages: the nav button there is "Submit resume" (same list as the header). */
-const CANDIDATE_SIDE = ["/candidates", "/upload-resume", "/salary-check", "/best-law-firms", "/jobs"];
+const CANDIDATE_SIDE = ["/candidates", "/upload-resume", "/salary-check", "/jobs"];
 
 function ctaFor(pathname: string): { label: string; href: string } | null {
   if (pathname === "/" || OWN_BAR.some((p) => pathname.startsWith(p))) return null;

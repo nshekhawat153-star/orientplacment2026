@@ -44,7 +44,6 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
       ["Open jobs", "/jobs"],
       ["Submit your resume", "/upload-resume"],
       ["Check your salary", "/salary-check"],
-      ["Best firms to work for", "/best-law-firms"],
     ],
   },
   {

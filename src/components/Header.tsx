@@ -14,7 +14,6 @@ const CANDIDATE_PATHS = [
   "/candidates",
   "/upload-resume",
   "/salary-check",
-  "/best-law-firms",
   "/jobs",
 ];
 
@@ -64,7 +63,6 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
     pathname === "/salaries" ||
     pathname.startsWith("/locations/") ||
     pathname.startsWith("/roles/") ||
-    pathname === "/best-law-firms" ||
     pathname === "/where-to-post-a-job" ||
     pathname === "/where-to-hire-from" ||
     pathname === "/hiring-kit" ||

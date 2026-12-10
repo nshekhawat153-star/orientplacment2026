@@ -78,7 +78,6 @@ export const related: LinkItem[] = [
   { label: "Salary check", href: "/salary-check" },
   { label: "Where to post a job", href: "/where-to-post-a-job" },
   { label: "Where to hire from", href: "/where-to-hire-from" },
-  { label: "Best firms to work for", href: "/best-law-firms" },
 ];
 
 export const sourcesLine =

@@ -1,6 +1,6 @@
 /*
   The email a visitor gets after asking for a free resource (salary guide, hiring kit, where to post a job,
-  where to hire from, best firms list). Built on the server from the same data the site uses, so the numbers
+  where to hire from). Built on the server from the same data the site uses, so the numbers
   and lists match the site exactly. Wrapped in the branded shell from email-template.ts.
 
   Content rules (CLAUDE.md, orion-website-content skill): verified facts only, never a fee percentage,
@@ -10,7 +10,6 @@ import { bands, cities, expBands, roles, asOf } from "@/data";
 import { wrapEmail, siteUrl, EMAIL_COLORS, EMAIL_FONTS } from "@/lib/email-template";
 import { buildKit, PAY_RULES_NOTE } from "@/app/hiring-kit/kitBuild";
 import { getToolData } from "@/components/leadtool/toolData";
-import { questions as interviewQuestions } from "@/app/best-law-firms/content";
 import * as post from "@/data/whereToPost";
 import * as hire from "@/data/whereToHire";
 import type { LeadRecord } from "@/lib/lead";
@@ -233,25 +232,6 @@ function kitRequest(lead: LeadRecord) {
   return { subject: "We're putting your hiring kit together", preheader: "Our team will email it to you.", html, text };
 }
 
-const CITY_OTHER = "other";
-
-function firms(lead: LeadRecord) {
-  const d = lead.details;
-  const role = roleName(d.role);
-  const city = d.city === CITY_OTHER ? String(d.cityOther ?? "") : (() => {
-    const c = cityOf(d.city);
-    return c ? `${c.name}, ${c.state}` : "";
-  })();
-  const html =
-    P(`Thanks. Our team will look at the firms we work with for <strong>${esc(role.toLowerCase())}</strong> roles${city ? ` in <strong>${esc(city)}</strong>` : ""} and email you a list of the ones that fit. It&rsquo;s free and confidential.`) +
-    H2("Questions to ask in your interviews") +
-    P("While you wait, these questions tell you a lot about what a firm is like to work for.") +
-    UL(interviewQuestions.map(esc)) +
-    candidateClose().html;
-  const text = `Thanks. Our team will look at the firms we work with for ${role.toLowerCase()} roles${city ? ` in ${city}` : ""} and email you a list of the ones that fit. It's free and confidential.\n\nQuestions to ask in your interviews:\n${interviewQuestions.map((q) => `- ${q}`).join("\n")}\n\n${candidateClose().text}`;
-  return { subject: "Your best law firms list is on its way", preheader: "Our team will email your list. Here are questions to ask meanwhile.", html, text };
-}
-
 /* Where to post a job: the boards that fit the role, with the published prices */
 const ROLE_TYPES: Record<string, string> = {
   attorney: "an experienced attorney",
@@ -354,13 +334,11 @@ export function buildResourceEmail(lead: LeadRecord): ResourceEmail | null {
         ? kit(lead)
         : lead.kind === "kit-request"
           ? kitRequest(lead)
-          : lead.kind === "firms"
-            ? firms(lead)
-            : lead.kind === "post"
-              ? postJob(lead)
-              : lead.kind === "hire-from"
-                ? hireFrom(lead)
-                : null;
+          : lead.kind === "post"
+            ? postJob(lead)
+            : lead.kind === "hire-from"
+              ? hireFrom(lead)
+              : null;
   if (!b) return null;
   const greeting = `<p style="margin:0 0 18px;font-family:${SERIF};font-size:22px;line-height:1.3;color:${INK};">Hi ${esc(first(lead.name))},</p>`;
   const signoff = P("Questions about any of it? Just reply to this email.", "margin-top:24px;") + P("The Orion Placement team", "margin:0;");

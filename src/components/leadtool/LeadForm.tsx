@@ -6,7 +6,7 @@ import { validateContact, type Contact } from "./validate";
 import { submitLead, type LeadOutcome, type LeadPayload } from "./submitLead";
 import { sendLeadToCrm } from "@/lib/crm-lead";
 
-/** CRM form name per tool. "firms" (best-law-firms) is not an employer lead, so it is not sent. Salary is sent for the firm audience only. */
+/** CRM form name per tool. Salary is sent for the firm audience only. */
 function crmFormFor(kind: LeadPayload["kind"], details: Record<string, string | number>): string | null {
   if (kind === "salary") return details.audience === "firm" ? "salary_guide" : null;
   if (kind === "kit") return "hiring_kit";

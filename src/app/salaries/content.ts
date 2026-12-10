@@ -72,7 +72,6 @@ export const hiringOrHunting = [
 export const related: LinkItem[] = [
   { label: "Hiring kit", href: "/hiring-kit" },
   { label: "Salary check", href: "/salary-check" },
-  { label: "Best firms to work for", href: "/best-law-firms" },
   { label: "Where to post a job", href: "/where-to-post-a-job" },
   { label: "Where to hire from", href: "/where-to-hire-from" },
 ];
