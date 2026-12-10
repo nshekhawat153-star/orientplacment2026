@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ToolData } from "@/components/leadtool/toolData";
+import { PkSection } from "@/components/PageKit";
 import { ResourceModal } from "./ResourceModal";
 import { EMPLOYER_RESOURCES, RESOURCES, type ResourceId } from "./resourceConfig";
 
@@ -27,63 +28,53 @@ export function ResourceHub({ data }: { data: ToolData }) {
 
   return (
     <>
-      <section className="rs-sec is-white rh-sec" aria-labelledby="rh-emp">
-        <div className="rs-wrap">
-          <h2 className="rs-h2 rh-h2" id="rh-emp">
-            For employers
-          </h2>
-          <ul className="rh-grid">
-            {EMPLOYER_RESOURCES.map((id) => {
-              const r = RESOURCES[id];
-              return (
-                <li key={id} className="rh-card">
-                  <div className="rh-photo">
-                    <Image src={r.img.src} alt={r.img.alt} width={r.img.w} height={r.img.h} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 290px" />
-                  </div>
-                  <div className="rh-body">
-                    <h3 className="rs-h3">{r.title}</h3>
-                    <p>{r.card}</p>
-                    <button type="button" className="rh-get" onClick={() => setOpen(id)} aria-haspopup="dialog">
-                      <Mail />
-                      Get it by email
-                    </button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
+      <PkSection tone="light" kicker="For employers" title="Free tools for" accent="your next hire." lead="Pick one, answer two or three quick questions and it lands in your inbox.">
+        <ul className="rh-grid">
+          {EMPLOYER_RESOURCES.map((id) => {
+            const r = RESOURCES[id];
+            return (
+              <li key={id} className="rh-card">
+                <div className="rh-photo">
+                  <Image src={r.img.src} alt={r.img.alt} width={r.img.w} height={r.img.h} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 290px" />
+                </div>
+                <div className="rh-body">
+                  <h3>{r.title}</h3>
+                  <p>{r.card}</p>
+                  <button type="button" className="rh-get" onClick={() => setOpen(id)} aria-haspopup="dialog">
+                    <Mail />
+                    Get it by email
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </PkSection>
 
-      <section className="rs-sec is-paper rh-sec" aria-labelledby="rh-cand">
-        <div className="rs-wrap">
-          <h2 className="rs-h2 rh-h2" id="rh-cand">
-            For attorneys and paralegals
-          </h2>
-          <ul className="rh-row">
-            <li className="rh-wide">
-              <div>
-                <h3 className="rs-h3">{firms.title}</h3>
-                <p>{firms.card}</p>
-              </div>
-              <button type="button" className="rh-get" onClick={() => setOpen("firms")} aria-haspopup="dialog">
-                <Mail />
-                Get my list
-              </button>
-            </li>
-            <li className="rh-wide">
-              <div>
-                <h3 className="rs-h3">Salary check</h3>
-                <p>Put your current base next to your city and level. Instant, nothing to sign up for.</p>
-              </div>
-              <Link href="/salary-check" className="rh-get is-outline">
-                Check my salary
-                <Arrow />
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <PkSection tone="dark" kicker="For attorneys and paralegals" title="Tools for" accent="your next move.">
+        <ul className="rh-row">
+          <li className="rh-wide">
+            <div>
+              <h3>{firms.title}</h3>
+              <p>{firms.card}</p>
+            </div>
+            <button type="button" className="rh-get" onClick={() => setOpen("firms")} aria-haspopup="dialog">
+              <Mail />
+              Get my list
+            </button>
+          </li>
+          <li className="rh-wide">
+            <div>
+              <h3>Salary check</h3>
+              <p>Put your current base next to your city and level. Instant, nothing to sign up for.</p>
+            </div>
+            <Link href="/salary-check" className="rh-get is-outline">
+              Check my salary
+              <Arrow />
+            </Link>
+          </li>
+        </ul>
+      </PkSection>
 
       {open && <ResourceModal id={open} data={data} onClose={close} />}
     </>

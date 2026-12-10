@@ -13,8 +13,9 @@ export type Resource = {
   title: string;
   /** One line on the card */
   card: string;
-  /** Page H1 */
+  /** Page H1, then its italic accent (homepage heading style) */
   h1: string;
+  accent: string;
   /** Page and popup lead: what to tell us, what we send */
   lead: string;
   /** What arrives in the inbox (three short lines) */
@@ -30,7 +31,8 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     audience: "both",
     title: "Salary guide",
     card: "Attorney and paralegal pay by role, city and years of experience.",
-    h1: "Attorney and paralegal salary guide",
+    h1: "Attorney and paralegal",
+    accent: "salary guide.",
     lead: "Tell us the role, the city and the experience level. We'll email you the pay band, whether you're setting an offer or checking your own pay.",
     gets: [
       "The base pay range for 1–3, 4–7 and 8+ years",
@@ -46,7 +48,8 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     audience: "employer",
     title: "Hiring kit",
     card: "A job description, interview questions, a scorecard and an offer outline.",
-    h1: "Free hiring kit for attorneys and paralegals",
+    h1: "A hiring kit,",
+    accent: "ready to edit.",
     lead: "Choose the role and we'll email you a kit you can edit and use today.",
     gets: [
       "A job description written for the role",
@@ -62,7 +65,8 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     audience: "employer",
     title: "Where to post a job",
     card: "The legal job boards that fit your open position, with published prices.",
-    h1: "Where to post your legal job",
+    h1: "Where to post",
+    accent: "your legal job.",
     lead: "Tell us who you're hiring and we'll email you the job boards worth paying for, and the free ones too.",
     gets: [
       "The boards that fit attorney, new-lawyer or paralegal hiring",
@@ -78,7 +82,8 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     audience: "employer",
     title: "Where to hire from",
     card: "Law schools, bar groups, paralegal programs and lateral sources worth knowing.",
-    h1: "Where to find attorneys and paralegals",
+    h1: "Where to find",
+    accent: "attorneys and paralegals.",
     lead: "Tell us who you're hiring and we'll email you the sources worth your time, and how to reach each one.",
     gets: [
       "Where to start for your role, and what to try next",
@@ -94,7 +99,8 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     audience: "candidate",
     title: "Best firms to work for",
     card: "A confidential list of firms that fit your practice area and city.",
-    h1: "Find the best law firms to work for",
+    h1: "The best law firms",
+    accent: "to work for.",
     lead: "Tell us what you practice and where. Our team will email you a list of firms that fit, confidentially and free.",
     gets: [
       "Firms we work with that match your practice and city",

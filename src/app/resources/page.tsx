@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { ResourcesHero } from "./components/ResourcesHero";
-import { ClosingCta } from "./components/ClosingCta";
+import { PkHero, PkSection, PkCallCard } from "@/components/PageKit";
 import { ResourceHub } from "@/components/resources/ResourceHub";
 import { getToolData } from "@/components/leadtool/toolData";
 import "./resources.css";
@@ -35,14 +34,24 @@ const jsonLd = {
   ],
 };
 
-/** Resources hub: every resource is a card; "Get it by email" opens a short request popup and the resource arrives by email. */
+/** Resources hub in the homepage look: every resource is a card; "Get it by email" opens a short request popup. */
 export default function ResourcesPage() {
   return (
-    <>
+    <div className="rk">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <ResourcesHero />
+      <PkHero
+        eyebrow="Free resources · Sent by email"
+        title="Hiring on your own? "
+        accent="We've got you."
+        lead="Pick what you need, answer two or three quick questions and we'll email it to you. Free, with no account to set up."
+        primary={{ label: "Find candidates", href: "/find-candidates" }}
+        secondary={{ label: "Start a custom search", href: "/submit-job" }}
+        trustItems={["Free", "Sent to your inbox", "No account needed"]}
+      />
       <ResourceHub data={getToolData()} />
-      <ClosingCta />
-    </>
+      <PkSection tone="light">
+        <PkCallCard secondary={{ label: "Find candidates", href: "/find-candidates" }} />
+      </PkSection>
+    </div>
   );
 }
