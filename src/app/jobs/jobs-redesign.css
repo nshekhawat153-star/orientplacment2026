@@ -1475,3 +1475,7 @@
 @media (max-width: 424px) {
   .jb-fc-hero.fc-luxury-hero-sec.emp-luxury-hero-sec h1.jb-fc-h1 { font-size: 42px !important; }
 }
+/* One-line example on phones: the box is one line tall too (find-candidates keeps two for its longer example) */
+@media (max-width: 640px) {
+  .jb-fc-hero .fc-box textarea.fc-box-input { min-height: 38px !important; }
+}

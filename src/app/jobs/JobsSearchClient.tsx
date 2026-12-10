@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
@@ -19,6 +19,13 @@ const PAGE_SIZE = 20;
 
 type Sort = "newest" | "salary" | "title";
 const SORTS: Sort[] = ["newest", "salary", "title"];
+
+const NARROW_Q = "(max-width: 640px)";
+const subscribeNarrow = (cb: () => void) => {
+  const mq = window.matchMedia(NARROW_Q);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
 
 /** Phrases the hero heading types out, one after the other (same pattern as /find-candidates) */
 const JOB_PHRASES = ["attorney role", "paralegal role", "finance role"];
@@ -81,6 +88,8 @@ export function JobsSearchClient() {
   const [text, setText] = useState("");
   const [focused, setFocused] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
+  // Phones get a shorter example so the placeholder stays on one line
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW_Q).matches, () => false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pinned, setPinned] = useState<{ id: string; status: "ok" | "closed" | "error"; view?: JobView } | null>(null);
@@ -142,7 +151,7 @@ export function JobsSearchClient() {
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
-  }, [text]);
+  }, [text, narrow]);
 
   const runSearch = () => {
     const s = parseJobQuery(text);
@@ -300,7 +309,7 @@ export function JobsSearchClient() {
                     runSearch();
                   }
                 }}
-                placeholder="e.g. Estate planning paralegal in Houston, $80k+"
+                placeholder={narrow ? "e.g. Paralegal in Houston, $80k+" : "e.g. Estate planning paralegal in Houston, $80k+"}
               />
               <button type="submit" className="fc-box-submit" disabled={!text.trim() && !hasSearch} aria-label="Find jobs">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
