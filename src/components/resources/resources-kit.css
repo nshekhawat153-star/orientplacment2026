@@ -162,3 +162,5 @@
 @media (max-width: 640px) {
   .rk .pk-hero.has-side .pk-trust { display: none; }
 }
+/* A fieldset's legend ignores the flex gap, so give the pill rows their own space below the label */
+.rr .lt-radio > legend.lt-label { margin-bottom: 10px; }
