@@ -273,11 +273,11 @@ function Sent({ id, done, onAgain }: { id: ResourceId; done: Done; onAgain: () =
       <p className="rr-sent-p">
         {done.emailed ? (
           <>
-            We&apos;ve sent your {res.title.toLowerCase()} to <b>{done.contact.email}</b>. It can take a minute to arrive. If you don&apos;t see it, check your spam folder.
+            We&apos;ve sent your {res.noun} to <b>{done.contact.email}</b>. It can take a minute to arrive. If you don&apos;t see it, check your spam folder.
           </>
         ) : (
           <>
-            Our team will email your {res.title.toLowerCase()} to <b>{done.contact.email}</b> shortly.
+            Our team will email your {res.noun} to <b>{done.contact.email}</b> shortly.
           </>
         )}
       </p>

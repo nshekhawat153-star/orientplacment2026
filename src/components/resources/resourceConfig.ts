@@ -11,6 +11,8 @@ export type Resource = {
   audience: "employer" | "candidate" | "both";
   /** Card and popup title */
   title: string;
+  /** What the email holds, for "We've sent your …" */
+  noun: string;
   /** One line on the card */
   card: string;
   /** Page H1, then its italic accent (homepage heading style) */
@@ -30,6 +32,7 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     href: "/salaries",
     audience: "both",
     title: "Salary guide",
+    noun: "salary guide",
     card: "Attorney and paralegal pay by role, city and years of experience.",
     h1: "Attorney and paralegal",
     accent: "salary guide.",
@@ -47,6 +50,7 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     href: "/hiring-kit",
     audience: "employer",
     title: "Hiring kit",
+    noun: "hiring kit",
     card: "A job description, interview questions, a scorecard and an offer outline.",
     h1: "A hiring kit,",
     accent: "ready to edit.",
@@ -64,6 +68,7 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     href: "/where-to-post-a-job",
     audience: "employer",
     title: "Where to post a job",
+    noun: "list of job boards",
     card: "The legal job boards that fit your open position, with published prices.",
     h1: "Where to post",
     accent: "your legal job.",
@@ -81,6 +86,7 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     href: "/where-to-hire-from",
     audience: "employer",
     title: "Where to hire from",
+    noun: "list of hiring sources",
     card: "Law schools, bar groups, paralegal programs and lateral sources worth knowing.",
     h1: "Where to find",
     accent: "attorneys and paralegals.",

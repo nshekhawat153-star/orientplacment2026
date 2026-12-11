@@ -20,7 +20,7 @@ export async function submitLead(payload: LeadPayload): Promise<LeadOutcome> {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(30000), // the server sends the resource email before it answers
     });
     let data: { ok?: boolean; delivered?: boolean; sent?: boolean; message?: string } = {};
     try {
