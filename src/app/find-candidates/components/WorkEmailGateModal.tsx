@@ -69,7 +69,9 @@ export function WorkEmailGateModal({ candidate, onClose, onSuccess }: WorkEmailG
       }
       const msg =
         res.status === 429
-          ? `Please wait ${data.retryAfter ?? 30} seconds before asking for another code.`
+          ? (data.retryAfter ?? 30) > 90
+            ? `Please wait about ${Math.ceil((data.retryAfter as number) / 60)} minutes before asking for another code.`
+            : `Please wait ${data.retryAfter ?? 30} seconds before asking for another code.`
           : res.status === 400 && data.message
             ? data.message
             : "We couldn't send the code. Please try again.";

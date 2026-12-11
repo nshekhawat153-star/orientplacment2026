@@ -5,7 +5,8 @@ const EMAIL_FONTS_AND_COLORS = { ...EMAIL_FONTS, ...EMAIL_COLORS };
 
 /**
  * Email OTP helpers: stateless signed tokens, code generation, in-memory rate
- * limiting and Resend email helpers.
+ * limiting and email helpers. Codes are sent from Orion's own mailbox through the Website API
+ * (src/lib/orion-mail.ts); Resend is the fallback.
  *
  * NOTE: rate-limit state lives in module-level Maps, so it is PER SERVER
  * INSTANCE (it resets on restart and is not shared across serverless
@@ -198,7 +199,8 @@ export function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-export const devMode = () => !process.env.RESEND_API_KEY && !isProduction();
+/** Local development with no mail sender configured: the code is logged and returned instead of emailed. */
+export const devMode = () => !process.env.RESEND_API_KEY && !process.env.WEBSITE_API_KEY && !isProduction();
 
 export type EmailPayload = {
   from: string;

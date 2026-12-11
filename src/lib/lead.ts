@@ -1,5 +1,6 @@
 import { cities, roles, expBands } from "@/data";
 import { buildResourceEmail } from "@/lib/resource-email";
+import { orionMailConfigured, sendOrionMail } from "@/lib/orion-mail";
 
 /**
  * Lead capture for the free resources (/salaries, /hiring-kit, /where-to-post-a-job, /where-to-hire-from,
@@ -327,13 +328,19 @@ export async function saveLead(lead: LeadRecord): Promise<{ delivered: boolean; 
     const from = process.env.OTP_FROM_EMAIL;
     const configured = (process.env.LEAD_NOTIFY_EMAIL || "").trim();
     const to = EMAIL_RE.test(configured) && !HAS_CONTROL_RE.test(configured) ? configured : LEAD_NOTIFY_DEFAULT;
-    if (!key || !from) {
-      console.log(`[lead] not emailed (RESEND_API_KEY or OTP_FROM_EMAIL not set). Lead: ${JSON.stringify(lead)}`);
+    const resend = key && from ? { key, from } : null;
+    if (!resend && !orionMailConfigured()) {
+      console.log(`[lead] not emailed (no WEBSITE_API_KEY, and RESEND_API_KEY or OTP_FROM_EMAIL not set). Lead: ${JSON.stringify(lead)}`);
       return { delivered: false, sent: false };
     }
-    // The visitor's copy of the resource (replies go to our team) and the team notification, sent together
-    const [sent, delivered] = await Promise.all([sendResourceToVisitor(key, from, to, lead), sendViaResend(key, buildLeadNotification(from, to, lead))]);
-    if (!delivered) console.error(`[lead] notification failed; lead kept in the log: ${JSON.stringify(lead)}`);
+    // The visitor's resource goes out from Orion's own mailbox (Website API), with Resend as the fallback.
+    // The team notification stays on Resend: the Website API allows only 5 emails per address in 10 minutes,
+    // which a busy day of leads to one inbox would hit.
+    const [sent, delivered] = await Promise.all([
+      sendResourceToVisitor(resend, to, lead),
+      resend ? sendViaResend(resend.key, buildLeadNotification(resend.from, to, lead)) : Promise.resolve(false),
+    ]);
+    if (!delivered) console.error(`[lead] notification not emailed; lead kept in the log: ${JSON.stringify(lead)}`);
     return { delivered, sent };
   } catch (err) {
     console.error("[lead] saveLead failed:", err instanceof Error ? err.message : err);
@@ -342,11 +349,17 @@ export async function saveLead(lead: LeadRecord): Promise<{ delivered: boolean; 
 }
 
 /** Emails the visitor the resource they asked for. Never throws; false when it could not be built or sent. */
-async function sendResourceToVisitor(key: string, from: string, team: string, lead: LeadRecord): Promise<boolean> {
+async function sendResourceToVisitor(resend: { key: string; from: string } | null, team: string, lead: LeadRecord): Promise<boolean> {
   try {
     const mail = buildResourceEmail(lead);
     if (!mail) return false;
-    const ok = await sendViaResend(key, { from, to: lead.email, replyTo: team, subject: oneLine(mail.subject).slice(0, 200), html: mail.html, text: mail.text });
+    const subject = oneLine(mail.subject).slice(0, 200);
+    if (orionMailConfigured()) {
+      const r = await sendOrionMail({ to: lead.email, subject, html: mail.html, text: mail.text });
+      if (r.ok) return true;
+    }
+    if (!resend) return false;
+    const ok = await sendViaResend(resend.key, { from: resend.from, to: lead.email, replyTo: team, subject, html: mail.html, text: mail.text });
     if (!ok) console.error(`[lead] could not email the ${lead.kind} resource to the visitor`);
     return ok;
   } catch (err) {

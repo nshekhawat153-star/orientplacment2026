@@ -392,3 +392,12 @@ The job is saved in Manatal for our recruiters and never published. The answer s
 const form = new FormData(e.target);           // name, email, resume (file), job_id, honeypot …
 const res = await fetch(`${API}/applications`, { method: 'POST', body: form });
 ```
+
+## Website setup notes (11 Dec 2026)
+
+The backend team keeps the latest full API doc in their repo (docs/integrations/website-api.md, sections 7 email and 8 limits).
+
+- `WEBSITE_API_KEY`: server-only Vercel variable for `POST /emails/send` (never `NEXT_PUBLIC_`). Used by `/api/otp/send` (unlock code) and `/api/lead` (free resources) through `src/lib/orion-mail.ts`. Resend (`RESEND_API_KEY`, `OTP_FROM_EMAIL`) stays as the fallback and still sends the team's lead notification.
+- Optional `ORION_API_URL`: server-side base URL for the mail call; falls back to `NEXT_PUBLIC_ORION_API_URL`.
+- POST calls are accepted only from the allowed domains (orionplacement-v2.vercel.app, orionplacment2026.vercel.app). Vercel preview URLs and the future live domain must be added by the backend team first. Local development uses the dev backend (`https://orion-placeme-cdfd4f-development-smallgroup.onewisp.app`) for `NEXT_PUBLIC_ORION_API_URL`.
+- Unlock waits up to 60 s (the API can take 45 s for a freshly built resume), then retries on `202 preparing`.

@@ -12,6 +12,7 @@ import {
   sendResendEmail,
   signToken,
 } from "@/lib/otp";
+import { orionMailConfigured, sendOrionMail } from "@/lib/orion-mail";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -38,7 +39,9 @@ export async function POST(request: Request) {
   const secret = getSecret();
   const dev = devMode();
   const from = process.env.OTP_FROM_EMAIL;
-  if (!secret || (!dev && (!process.env.RESEND_API_KEY || !from))) {
+  const viaOrion = orionMailConfigured();
+  const viaResend = !!process.env.RESEND_API_KEY && !!from;
+  if (!secret || (!dev && !viaOrion && !viaResend)) {
     return json({ ok: false, error: "server_error", message: GENERIC_SERVER_ERROR }, 500);
   }
 
@@ -59,7 +62,22 @@ export async function POST(request: Request) {
     return json({ ok: true, token, devCode: code });
   }
 
-  const sent = await sendResendEmail(buildOtpEmail(from as string, email, name, code));
+  // Orion's own mailbox first (Website API, from justin@orionplacement.com); Resend only if that fails
+  const mail = buildOtpEmail(from || "", email, name, code);
+  let sent = false;
+  if (viaOrion) {
+    const r = await sendOrionMail({ to: mail.to, subject: mail.subject, html: mail.html, text: mail.text });
+    sent = r.ok;
+    if (!r.ok && r.status === 429) {
+      const wait = r.retryAfter ?? 60;
+      return json(
+        { ok: false, error: "rate_limited", message: "We've sent a few codes to this email already. Please try again in a few minutes.", retryAfter: wait },
+        429,
+        { "Retry-After": String(wait) }
+      );
+    }
+  }
+  if (!sent && viaResend) sent = await sendResendEmail(mail);
   if (!sent) {
     return json({ ok: false, error: "send_failed", message: "We couldn't send the code. Please try again." }, 502);
   }

@@ -74,6 +74,8 @@ const T_APPLICATION = 60_000;
 const T_JOB_LINK = 50_000;
 const T_JOB_SUBMISSION = 50_000;
 const T_DEFAULT = 25_000;
+// Unlock: for a freshly built resume the API waits up to 45 s before it answers (then 202 "preparing")
+const T_UNLOCK = 60_000;
 
 const SID_KEY = "orion-sid";
 const SID_RE = /^[A-Za-z0-9_-]{8,100}$/;
@@ -233,7 +235,7 @@ export async function unlockTeaser(
       "POST",
       `/teasers/${encodeURIComponent(teaserId)}/unlock`,
       { json: { email } },
-      { timeoutMs: T_DEFAULT },
+      { timeoutMs: T_UNLOCK },
     );
     if (!isPreparing(res) && (res as UnlockResponse).resume) return res as UnlockResponse;
     if (Date.now() - started > PREPARING_MAX_MS) throw new OrionApiError(202, "preparing");
