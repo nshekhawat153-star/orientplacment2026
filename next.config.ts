@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
       { source: "/recruiting-for-legal-teams-and-law-firms", destination: "/industries/legal", permanent: true },
       { source: "/recruiting-for-finance-accounting-roles", destination: "/industries/finance", permanent: true },
       { source: "/recruiting-for-executive-leadership-roles", destination: "/industries/executives", permanent: true },
+      // Removed pages (owner, 14 Dec 2026). `/jobs/:role/:city` has exactly two segments, so /jobs itself is not redirected.
+      { source: "/employers", destination: "/find-candidates", permanent: true },
+      { source: "/candidates", destination: "/jobs", permanent: true },
+      { source: "/practice-areas", destination: "/industries/legal", permanent: true },
+      { source: "/roles/:role", destination: "/industries/legal", permanent: true },
+      { source: "/cities", destination: "/find-candidates", permanent: true },
+      { source: "/locations/:path*", destination: "/find-candidates", permanent: true },
+      { source: "/jobs/:role/:city", destination: "/jobs", permanent: true },
     ];
   },
   partialPrefetching: true,

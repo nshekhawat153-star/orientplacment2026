@@ -9,7 +9,7 @@ import { OrionApiError, friendlyError, postApplication, resumeFileProblem } from
 import { isLeadEmail } from "@/lib/crm-lead";
 import { payText, paySub, staticJobToView, yearlyMidK, type JobView } from "@/lib/job-view";
 
-/* Confidential application popup for an open position.
+/* Application popup for an open position.
    Same flow as before (resume → contact → pay & bar → privacy → review → done),
    redesigned: dark open-position summary + stepper on the left, form on the right,
    sticky footer with Back / Continue. Full screen on phones. */
@@ -27,7 +27,7 @@ const STEPS: Array<{ id: Exclude<ApplyStep, "success">; label: string }> = [
   { id: "resume", label: "Resume" },
   { id: "contact", label: "Contact details" },
   { id: "compensation", label: "Pay & bar status" },
-  { id: "agreement", label: "Privacy" },
+  { id: "agreement", label: "Agreement" },
   { id: "review", label: "Review & send" },
 ];
 
@@ -229,7 +229,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
     (step === "resume" && !resumeFile) || (step === "contact" && !contactOk) || (step === "agreement" && !agreedToPrivacy) || (step === "review" && submitting);
 
   const nextLabel =
-    step === "agreement" ? "Review application" : step === "review" ? (submitting ? "Sending…" : "Send confidentially") : "Continue";
+    step === "agreement" ? "Review application" : step === "review" ? (submitting ? "Sending…" : "Send application") : "Continue";
 
   const editLink = (to: ApplyStep, label = "Edit") => (
     <button type="button" className="jam-edit" onClick={() => setStep(to)}>
@@ -280,7 +280,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
           <div className="jam-side-justin">
             <Image src={justin.photo} alt="Orion Placement" width={40} height={40} />
             <p>
-              <b>Our team</b> reads every application. Nothing goes to the firm without your yes.
+              <b>Our team</b> reads every application and reaches out to talk it through.
             </p>
           </div>
         </aside>
@@ -374,10 +374,9 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                 )}
 
                 <p className="jam-note">
-                  <Lock />
+                  <Check />
                   <span>
-                    <b>Your name stays private.</b> Orion never shares your identity with a firm without your written
-                    approval.
+                    <b>Our team reads every application.</b> We&apos;ll reach out to talk it through with you.
                   </span>
                 </p>
 
@@ -390,7 +389,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                 <h2 id="apply-modal-title" className="jam-h2">
                   How can our team <em>reach you?</em>
                 </h2>
-                <p className="jam-sub">Use personal details. Our team contacts you privately, never at your current firm.</p>
+                <p className="jam-sub">We&apos;ll use these to talk the position through with you.</p>
 
                 <div className="jam-grid">
                   <label className="jam-field">
@@ -420,7 +419,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                   </label>
                   <label className="jam-field is-wide">
                     <span>
-                      Current firm <em>optional · kept private</em>
+                      Current firm <em>optional</em>
                     </span>
                     <input type="text" placeholder="e.g. Texas boutique, AmLaw 200 firm" value={currentFirm} onChange={(e) => setCurrentFirm(e.target.value)} />
                   </label>
@@ -499,16 +498,13 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
             {step === "agreement" && (
               <section className="jam-step">
                 <h2 id="apply-modal-title" className="jam-h2">
-                  Your privacy, <em>in writing</em>
+                  How we work, <em>in writing</em>
                 </h2>
                 <p className="jam-sub">How Orion handles your application.</p>
 
                 <ul className="jam-promises">
                   <li>
-                    <Check /> Your name and resume go to a firm only after you say yes to that firm.
-                  </li>
-                  <li>
-                    <Check /> Your current firm is never contacted.
+                    <Check /> We talk with you before we put you forward for any position.
                   </li>
                   <li>
                     <Check /> Orion is paid by the hiring firm. It costs you nothing.
@@ -526,7 +522,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                     {agreedToPrivacy && <Check size={13} />}
                   </span>
                   <span>
-                    I agree that Orion Placement can keep my details to represent me confidentially for this and similar
+                    I agree that Orion Placement can keep my details to represent me for this and similar
                     open positions. <i>*</i>
                   </span>
                 </button>
@@ -605,7 +601,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                     </dl>
                   </div>
                   <p className="jam-note is-ok">
-                    <Check /> <span>Privacy agreed. No contact with your current firm.</span>
+                    <Check /> <span>Agreement accepted.</span>
                   </p>
                 </div>
               </section>
@@ -618,7 +614,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                   <Check size={30} />
                 </span>
                 <h2 id="apply-modal-title" className="jam-h2">
-                  Sent, <em>confidentially.</em>
+                  Application <em>sent.</em>
                 </h2>
                 <p className="jam-sub">
                   Thanks{fullName ? `, ${fullName.split(" ")[0]}` : ""}. Your application for <b>{job.title}</b> is with Orion
@@ -635,7 +631,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                   <li>
                     <span>2</span>
                     <div>
-                      <b>A private chat</b>
+                      <b>A quick chat</b>
                       <p>
                         We&apos;ll reach out to you at <b>{email || "your email"}</b> to talk through pay, the team and the firm.
                       </p>
@@ -645,7 +641,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                     <span>3</span>
                     <div>
                       <b>You decide</b>
-                      <p>Your name goes to the firm only with your written OK.</p>
+                      <p>You choose whether to go ahead with the firm.</p>
                     </div>
                   </li>
                 </ol>
@@ -686,7 +682,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                   </button>
                 ) : (
                   <span className="jam-foot-note">
-                    <Lock /> Confidential
+                    <Check /> Free for candidates
                   </span>
                 )}
                 <button type="button" className="jam-next-btn" disabled={nextDisabled} onClick={handleNext}>

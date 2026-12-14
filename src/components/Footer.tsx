@@ -17,7 +17,6 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
       ["Find candidates", "/find-candidates"],
       ["Start a custom search", "/submit-job"],
       ["Fees and guarantee", "/fees"],
-      ["Recruiting for employers", "/employers"],
     ],
   },
   {
@@ -42,8 +41,7 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
     title: "For candidates",
     links: [
       ["Open jobs", "/jobs"],
-      ["Submit your resume", "/upload-resume"],
-      ["Check your salary", "/salary-check"],
+      // Only pages being promoted (owner, 14 Dec 2026); resume upload and salary check are not linked here for now
     ],
   },
   {

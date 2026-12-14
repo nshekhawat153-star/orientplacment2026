@@ -150,7 +150,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
 
         <div className="js-actions">
           <button type="button" className="js-apply" onClick={() => setApplyOpen(true)}>
-            Apply confidentially <Arrow />
+            Apply now <Arrow />
           </button>
           <button
             type="button"
@@ -267,7 +267,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
           <Image src="/images/orion-logo.png" alt="Orion Placement" width={56} height={56} className="js-justin-photo" />
           <div>
             <h3>Screened by our team</h3>
-            <p>Our team speaks with you privately before your resume goes to any firm.</p>
+            <p>Our team speaks with you before your resume goes to any firm.</p>
             <div className="js-justin-meta">
               <span>
                 <span className="js-star" aria-hidden="true">★</span> {trust.rating} · {trust.reviews} Google reviews
@@ -282,9 +282,9 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
         {/* CLOSING APPLY */}
         <section className="js-close">
           <h3>Interested in this open position?</h3>
-          <p>Send your resume, bar status and pay expectations. Nothing goes to the firm without your yes.</p>
+          <p>Send your resume, bar status and pay expectations. Our team will be in touch.</p>
           <button type="button" className="js-apply" onClick={() => setApplyOpen(true)}>
-            Apply confidentially <Arrow />
+            Apply now <Arrow />
           </button>
         </section>
       </div>

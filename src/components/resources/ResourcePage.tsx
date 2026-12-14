@@ -33,7 +33,7 @@ export function ResourcePage({ id }: { id: ResourceId }) {
 
   const form = (
     <div className="pk-form rk-card">
-      <span className="pk-form-k">Free · Sent to your inbox</span>
+      <span className="pk-form-k">Sent to your inbox</span>
       <h2 className="pk-form-h">What should we send?</h2>
       <Suspense fallback={<FormSkeleton cells={[true, true, false, false, true, true]} />}>
         <ResourceRequestForm id={id} data={data} readParams />
@@ -45,11 +45,11 @@ export function ResourcePage({ id }: { id: ResourceId }) {
     <div className="rk">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: crumbs }} />
       <PkHero
-        eyebrow={candidate ? "Free for attorneys and paralegals" : "Free resource · Sent by email"}
+        eyebrow={candidate ? "For job seekers" : "Resource · Sent by email"}
         title={`${r.h1} `}
         accent={r.accent}
         lead={r.lead}
-        trustItems={["Free", "Sent to your inbox", "No account needed"]}
+        trustItems={["Sent to your inbox", "No account needed"]}
         side={form}
       >
         <div className="rk-gets">
@@ -67,7 +67,7 @@ export function ResourcePage({ id }: { id: ResourceId }) {
         </div>
       </PkHero>
 
-      <PkSection tone="light" kicker="More free resources" title="Anything else" accent="we can send?">
+      <PkSection tone="light" kicker="More resources" title="Anything else" accent="we can send?">
         <ul className="rk-more">
           {others.map((oid) => {
             const o = RESOURCES[oid];
@@ -108,8 +108,8 @@ export function ResourcePage({ id }: { id: ResourceId }) {
             audience="candidate"
             title="Ready for a move"
             accentWords="on your terms?"
-            text="Submit your resume in confidence. No firm sees your name until you say yes."
-            secondary={{ label: "Submit your resume in confidence", href: "/upload-resume" }}
+            text="Submit your resume and our team will match you to positions that fit."
+            secondary={{ label: "Submit your resume", href: "/upload-resume" }}
           />
         ) : (
           <PkCallCard

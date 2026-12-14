@@ -42,6 +42,8 @@ interface ScreenResultsProps {
   onUpdateSeat: (updated: Partial<ParsedSeat>) => void;
   onClearFilters: () => void;
   onOpenTeaser: (teaser: Teaser) => void;
+  /** Opens the custom search modal from the bottom section */
+  onRequestCandidate: () => void;
 }
 
 const EXP_OPTIONS: Array<{ id: ParsedSeat["years"]; label: string }> = [
@@ -77,6 +79,7 @@ export function ScreenResults({
   onUpdateSeat,
   onClearFilters,
   onOpenTeaser,
+  onRequestCandidate,
 }: ScreenResultsProps) {
   const cityActive = !!seat.city && seat.city !== "any";
   // A search can build fresh resumes when none on file fit, which takes longer: say so after a few seconds
@@ -309,6 +312,21 @@ export function ScreenResults({
               Next →
             </button>
           </nav>
+        )}
+
+        {/* Few results (1 to 6 cards): offer the custom search. The same modal opens from here. */}
+        {status === "done" && teasers.length >= 1 && teasers.length <= 6 && (
+          <aside className="fcr-request" aria-labelledby="fcr-request-title">
+            <div>
+              <h3 id="fcr-request-title">
+                Don&apos;t see your <em>ideal candidate</em> here?
+              </h3>
+              <p>Tell us exactly what you&apos;re looking for, and we&apos;ll send you candidates who fit your role.</p>
+            </div>
+            <button type="button" className="fcr-request-btn" onClick={onRequestCandidate}>
+              Request a Candidate
+            </button>
+          </aside>
         )}
       </div>
     </section>

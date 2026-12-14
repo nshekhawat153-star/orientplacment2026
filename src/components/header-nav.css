@@ -116,6 +116,14 @@
   width: min(900px, calc(100vw - 48px));
 }
 
+/* Single-column panel (For candidates: links only, no feature card) */
+.site-header .nv-panel.is-solo {
+  width: min(420px, calc(100vw - 48px));
+}
+.site-header .nv-panel.is-solo .nv-panel-in {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .site-header .nv-panel:not([hidden]) {
   animation: nvIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }

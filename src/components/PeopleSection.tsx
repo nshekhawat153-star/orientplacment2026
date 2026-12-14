@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import "./people-section.css";
-import { people, trust } from "@/data";
+import { people } from "@/data";
 
 /* ------------------------------------------------------------------
    Founders: used on the homepage and /about.
@@ -18,7 +18,7 @@ const ArrowIcon = () => (
 
 interface FounderView {
   id: "justin" | "jon";
-  /** Two facts the client confirmed in the questionnaire */
+  /** Verified facts only: years in recruiting */
   stats: Array<{ value: string; label: string }>;
   link?: { label: string; href: string; external?: boolean };
   /** Phrases from the bio to highlight (must appear word for word in the bio) */
@@ -44,7 +44,6 @@ const FOUNDERS: FounderView[] = [
     id: "justin",
     stats: [
       { value: "11 yrs", label: "in recruiting" },
-      { value: trust.clientFirms, label: "signed clients" },
     ],
     marks: ["strategic hires", "land the roles"],
     focus: "50% 30%",
@@ -53,7 +52,6 @@ const FOUNDERS: FounderView[] = [
     id: "jon",
     stats: [
       { value: "20 yrs", label: "in recruiting" },
-      { value: trust.placements, label: "placements made" },
     ],
     marks: ["senior executives and influential leaders", "the right people"],
     focus: "68% 22%",

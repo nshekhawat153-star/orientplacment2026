@@ -5,6 +5,7 @@ import { trust, reviews as allReviews } from "@/data";
 import type { Industry } from "@/data/industries";
 import { HOME_INDUSTRY_CARDS } from "@/data/homeIndustries";
 import { GMark } from "@/components/icons";
+import "@/components/candidate-dossier-card.css";
 import "./industry.css";
 
 const CTA = { label: "Find candidates", href: "/find-candidates" };
@@ -42,6 +43,80 @@ const Check = () => (
     <polyline points="3.5 8.5 6.5 11.5 12.5 4.5" />
   </svg>
 );
+
+/* ---------------- ROLE ICONS (inline line icons, id set in industries.ts) ---------------- */
+const ICONS: Record<string, React.ReactNode> = {
+  briefcase: (
+    <>
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" />
+    </>
+  ),
+  scale: (
+    <>
+      <path d="M12 3v18M7 21h10M5 7h14" />
+      <path d="M5 7l-3 7a3 3 0 0 0 6 0L5 7zM19 7l-3 7a3 3 0 0 0 6 0l-3-7z" />
+    </>
+  ),
+  document: (
+    <>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" />
+      <path d="M14 3v5h5M9 13h6M9 17h6" />
+    </>
+  ),
+  building: (
+    <>
+      <path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M2 21h20" />
+      <path d="M8 8h2M8 12h2M8 16h2" />
+    </>
+  ),
+  calculator: (
+    <>
+      <rect x="5" y="3" width="14" height="18" rx="2" />
+      <path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" />
+    </>
+  ),
+  checklist: <path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M12 6.5h8M12 12.5h8M12 18.5h8" />,
+  receipt: (
+    <>
+      <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" />
+      <path d="M9 8h6M9 12h6" />
+    </>
+  ),
+  chart: <path d="M4 20h16M7 20v-7M12 20V6M17 20v-10" />,
+  card: (
+    <>
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <path d="M2.5 10h19M6 15h4" />
+    </>
+  ),
+  trending: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
+  star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" />,
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3 20a6 6 0 0 1 12 0M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.3A6 6 0 0 1 21 20" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="M12 3l9 5-9 5-9-5 9-5z" />
+      <path d="M3 13l9 5 9-5M3 17.5l9 5 9-5" />
+    </>
+  ),
+};
+
+function RoleIcon({ id }: { id?: string }) {
+  const glyph = id ? ICONS[id] : undefined;
+  if (!glyph) return null;
+  return (
+    <span className="ind-role-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        {glyph}
+      </svg>
+    </span>
+  );
+}
 
 function CtaButton() {
   return (
@@ -208,24 +283,40 @@ export function Who({ ind }: { ind: Industry }) {
   return (
     <Section tone="white">
       <Head kicker={w.kicker} title={w.title} accent={w.accent} lead={w.lead} />
-      <ul className="ind-roles">
-        {w.cards.map((c) => (
-          <li key={c.title} className="ind-role">
-            <h3>{c.title}</h3>
-            <p>{c.text}</p>
-          </li>
-        ))}
-      </ul>
-      {w.areas && (
-        <div className="ind-areas">
-          <h3 className="ind-areas-title">{w.areas.title}</h3>
-          <ul className="ind-pills">
-            {w.areas.items.map((a) => (
-              <li key={a}>{a}</li>
+      <div className="ind-who">
+        <div className={`ind-who-frame is-${ind.slug}`}>
+          <Image
+            src={ind.whoPhoto.src}
+            alt={ind.whoPhoto.alt}
+            fill
+            sizes="(min-width: 1024px) 480px, (min-width: 641px) 90vw, 100vw"
+            className="ind-who-img"
+          />
+        </div>
+        <div className="ind-who-body">
+          <ul className="ind-roles">
+            {w.cards.map((c) => (
+              <li key={c.title} className="ind-role">
+                <RoleIcon id={c.icon} />
+                <div className="ind-role-body">
+                  <h3>{c.title}</h3>
+                  <p>{c.text}</p>
+                </div>
+              </li>
             ))}
           </ul>
+          {w.areas && (
+            <div className="ind-areas">
+              <h3 className="ind-areas-title">{w.areas.title}</h3>
+              <ul className="ind-pills">
+                {w.areas.items.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </Section>
   );
 }
@@ -282,7 +373,14 @@ export function Compare({ ind }: { ind: Industry }) {
                 <th scope="row">{r[0]}</th>
                 <td data-label={c.columns[1]}>{r[1]}</td>
                 <td data-label={c.columns[2]} className="is-ours">
-                  {r[2]}
+                  <div className="ind-yes-cell">
+                    <span className="ind-yes" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 8.5 6.5 12 13 4.5" />
+                      </svg>
+                    </span>
+                    <span>{r[2]}</span>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -345,7 +443,79 @@ export function How({ ind, tone }: { ind: Industry; tone: Tone }) {
           </li>
         ))}
       </ol>
+      <ExampleCard ind={ind} />
     </Section>
+  );
+}
+
+/* What you'll see first: a static example of the candidate card (looks like the cards on /find-candidates) */
+const PinIcon = () => (
+  <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 17.5s5.5-4.9 5.5-9.2a5.5 5.5 0 0 0-11 0c0 4.3 5.5 9.2 5.5 9.2Z" />
+    <circle cx="10" cy="8.3" r="1.9" />
+  </svg>
+);
+
+function ExampleCard({ ind }: { ind: Industry }) {
+  const e = ind.exampleCard;
+  return (
+    <div className="ind-ex" aria-label="Example candidate card">
+      <div className="ind-ex-copy">
+        <span className="ind-kicker">
+          <span aria-hidden="true" />
+          What you&apos;ll see first
+        </span>
+        <h3 className="ind-ex-h3">
+          A clear summary, <em>before any names.</em>
+        </h3>
+        <p className="ind-ex-text">
+          Each candidate arrives as a short summary: experience, expected base pay and core skills, with the name and current employer removed. Open the full resume when you&apos;re ready.
+        </p>
+      </div>
+      <div className="ind-ex-card">
+        <article className="cdc">
+          <header className="cdc-top">
+            <span className="ind-ex-pill">Example</span>
+            <span className="cdc-loc">
+              <PinIcon />
+              {e.location}
+            </span>
+          </header>
+          <h4 className="cdc-title">{e.title}</h4>
+          {e.credential && (
+            <p className="cdc-bar">
+              {e.credential.label && <span>{e.credential.label}:</span>}
+              {e.credential.value}
+            </p>
+          )}
+          <div className="cdc-panel">
+            <p className="cdc-cell is-key">
+              <span>Experience</span>
+              <strong>
+                {e.years}
+                <small>yrs</small>
+              </strong>
+            </p>
+            <p className="cdc-cell">
+              <span>Expected base</span>
+              <strong>{e.pay}</strong>
+            </p>
+          </div>
+          <ul className="cdc-skills" aria-label="Core skills">
+            {e.skills.map((sk) => (
+              <li key={sk}>{sk}</li>
+            ))}
+          </ul>
+          <footer className="cdc-foot">
+            <Link href="/find-candidates" className="cdc-link">
+              Show full resume
+              <Arrow />
+            </Link>
+          </footer>
+        </article>
+        <p className="ind-ex-note">Example only. Real candidate details appear on Find candidates.</p>
+      </div>
+    </div>
   );
 }
 

@@ -49,7 +49,7 @@ export function TrustLine({
 }) {
   const tail =
     kind === "candidate"
-      ? "free for candidates, always confidential"
+      ? "always free for candidates"
       : "no fee unless you hire";
   return (
     <p
@@ -155,7 +155,7 @@ export function TrustBar({
         },
         {
           num: "$0",
-          label: <span className="tb-sub">cost to candidates, always confidential</span>,
+          label: <span className="tb-sub">cost to candidates, always</span>,
         },
         {
           num: trust.since,

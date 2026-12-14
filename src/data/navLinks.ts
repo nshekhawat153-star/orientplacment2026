@@ -21,7 +21,5 @@ export const FIRM_TOOLS: NavLink[] = [
 ];
 
 export const CAND_LINKS: NavLink[] = [
-  { label: "Open jobs", href: "/jobs", desc: "Confidential roles, pay on every listing", icon: "briefcase" },
-  { label: "Submit your resume", href: "/upload-resume", desc: "See matching roles, in confidence", icon: "doc" },
-  { label: "Check your salary", href: "/salary-check", desc: "Your base against your city and level", icon: "chart" },
+  { label: "Open jobs", href: "/jobs", desc: "Open roles, pay on every listing", icon: "briefcase" },
 ];

@@ -71,7 +71,7 @@ export function HomeFinalCta() {
             <p className="hfc-k">For candidates</p>
             <h3 className="hfc-title">Find your next role, on your terms.</h3>
             <p className="hfc-copy">
-              Always free for candidates. No firm sees your name until you say yes.
+              Always free for candidates. Our team matches you to the roles that fit.
             </p>
             <ul className="hfc-facts">
               <li>
@@ -81,7 +81,7 @@ export function HomeFinalCta() {
                 <Check /> Permanent, direct-hire positions
               </li>
               <li>
-                <Check /> Your resume stays private until you approve
+                <Check /> Every resume read by our team
               </li>
             </ul>
             <div className="hfc-actions">

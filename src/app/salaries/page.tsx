@@ -6,7 +6,7 @@ import { meta } from "./content";
 // The earlier long-form page content is no longer shown; its data and components are kept in the repo.
 export const metadata = guideMetadata({
   ...meta,
-  description: "Tell us the role, city and years of experience and we'll email you the attorney or paralegal pay band, from Orion placement data. Free.",
+  description: "Tell us the role, city and years of experience and we'll email you the attorney or paralegal pay band, from Orion placement data.",
 });
 
 export default function SalariesPage() {

@@ -11,7 +11,6 @@ import { Chevron } from "./icons";
 import { FIRM_HIRE, INDUSTRY_LINKS, CAND_LINKS } from "@/data/navLinks";
 
 const CANDIDATE_PATHS = [
-  "/candidates",
   "/upload-resume",
   "/salary-check",
   "/jobs",
@@ -49,8 +48,6 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   const pathname = usePathname();
   const isHome =
     pathname === "/" ||
-    pathname === "/employers" ||
-    pathname === "/candidates" ||
     pathname === "/jobs" ||
     pathname.startsWith("/jobs/") ||
     pathname === "/hire-attorneys" ||
@@ -61,14 +58,10 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
     pathname === "/salary-check" ||
     pathname.startsWith("/candidate/") ||
     pathname === "/salaries" ||
-    pathname.startsWith("/locations/") ||
-    pathname.startsWith("/roles/") ||
     pathname === "/where-to-post-a-job" ||
     pathname === "/where-to-hire-from" ||
     pathname === "/hiring-kit" ||
     pathname === "/resources" ||
-    pathname === "/practice-areas" ||
-    pathname === "/cities" ||
     pathname.startsWith("/industries/") ||
     pathname === "/about" ||
     pathname === "/design-concept";
@@ -90,7 +83,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   const isCandidatePage = CANDIDATE_PATHS.some((p) => pathname.startsWith(p));
   const isHireAttorneys = pathname.startsWith("/hire-attorneys");
   const cta = isCandidatePage
-    ? { label: "Submit resume", href: "/upload-resume" }
+    ? { label: "See open jobs", href: "/jobs" } // resume upload page not deployed for now (owner, 14 Dec 2026)
     : { label: "Find candidates", href: "/find-candidates" };
 
   const justin = people.find((p) => p.id === "justin") || people[0];
@@ -165,7 +158,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   };
 
   const isActive = (href: string) => pathname === href.split("#")[0];
-  const RESOURCE_PREFIXES = ["/resources", "/practice-areas", "/cities", "/salaries", "/hiring-kit", "/where-to-post-a-job", "/where-to-hire-from", "/roles", "/locations"];
+  const RESOURCE_PREFIXES = ["/resources", "/salaries", "/hiring-kit", "/where-to-post-a-job", "/where-to-hire-from"];
   const resourcesCurrent = RESOURCE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   return (
@@ -320,7 +313,8 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                   >
                     For candidates <Chevron />
                   </button>
-                  <div className="nv-panel is-mid" id="np-cand" hidden={activeGroup !== "cand"}>
+                  {/* Candidate menu: links only, no feature panel (owner, 14 Dec 2026); more pages will be added to CAND_LINKS */}
+                  <div className="nv-panel is-solo" id="np-cand" hidden={activeGroup !== "cand"}>
                     <div className="nv-panel-in">
                       <div className="nv-col">
                         <p className="nv-k">Your next move</p>
@@ -337,20 +331,6 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
                             </li>
                           ))}
                         </ul>
-                      </div>
-                      <div className="nv-feature is-cand">
-                        <p className="nv-feature-k">Free and confidential</p>
-                        <p className="nv-feature-t">No firm sees your name until you say yes.</p>
-                        <p className="nv-feature-s">Always free for candidates. Every role shows the pay range.</p>
-                        <Link className="nv-feature-btn" href="/jobs" onClick={closeAll}>
-                          See open jobs <NvArrow />
-                        </Link>
-                        <Link className="nv-feature-btn is-ghost" href="/upload-resume" onClick={closeAll}>
-                          Submit your resume <NvArrow />
-                        </Link>
-                        <span className="nv-feature-rating">
-                          <RatingBadge size="sm" dark />
-                        </span>
                       </div>
                     </div>
                   </div>
@@ -474,24 +454,21 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
               <span>
                 <span className="mn-primary-t">{isCandidatePage ? "See open jobs" : "Find candidates"}</span>
                 <span className="mn-primary-s">
-                  {isCandidatePage ? "Confidential roles, pay shown." : "Describe your open position, see candidates."}
+                  {isCandidatePage ? "Open roles, pay shown." : "Describe your open position, see candidates."}
                 </span>
               </span>
               <NvArrow />
             </Link>
-            <Link
-              className="mn-primary is-ghost"
-              href={isCandidatePage ? "/upload-resume" : "/submit-job"}
-              onClick={closeAll}
-            >
-              <span>
-                <span className="mn-primary-t">{isCandidatePage ? "Submit your resume" : "Start a custom search"}</span>
-                <span className="mn-primary-s">
-                  {isCandidatePage ? "Free and private." : "Specific needs? You only pay if you hire."}
+            {/* Resume upload page is not being deployed for now (owner, 14 Dec 2026): no resume button on candidate pages */}
+            {!isCandidatePage && (
+              <Link className="mn-primary is-ghost" href="/submit-job" onClick={closeAll}>
+                <span>
+                  <span className="mn-primary-t">Start a custom search</span>
+                  <span className="mn-primary-s">Specific needs? You only pay if you hire.</span>
                 </span>
-              </span>
-              <NvArrow />
-            </Link>
+                <NvArrow />
+              </Link>
+            )}
           </div>
 
           {/* Sections */}

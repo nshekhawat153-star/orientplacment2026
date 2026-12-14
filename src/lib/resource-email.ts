@@ -112,10 +112,10 @@ function candidateClose(): { html: string; text: string } {
   return {
     html:
       H2("When you're ready for a move") +
-      P("Send us your resume in confidence. No firm sees your name until you say yes.") +
+      P("Send us your resume and our team will reach out when a position fits.") +
       BUTTON("Submit your resume", "/upload-resume") +
       P(`Or browse <a href="${esc(abs("/jobs"))}" target="_blank" style="color:${BLUE};">open jobs</a>, with the pay shown when the firm shares it.`),
-    text: `When you're ready for a move\nSend us your resume in confidence. No firm sees your name until you say yes.\nSubmit your resume: ${abs("/upload-resume")}\nOpen jobs: ${abs("/jobs")}`,
+    text: `When you're ready for a move\nSend us your resume and our team will reach out when a position fits.\nSubmit your resume: ${abs("/upload-resume")}\nOpen jobs: ${abs("/jobs")}`,
   };
 }
 
@@ -282,7 +282,7 @@ function postJob(lead: LeadRecord) {
 
   html += H2(post.tips.title) + UL(post.tips.items.map(rich));
   text += `\n${post.tips.title.toUpperCase()}\n${post.tips.items.map((i) => `- ${plain(i)}`).join("\n")}\n`;
-  html += P(`Need the job description itself? <a href="${esc(abs("/hiring-kit"))}" target="_blank" style="color:${BLUE};">Get a free hiring kit</a>.`);
+  html += P(`Need the job description itself? <a href="${esc(abs("/hiring-kit"))}" target="_blank" style="color:${BLUE};">Get a hiring kit</a>.`);
   const close = employerClose();
   return {
     subject: `Where to post a job for ${ROLE_TYPES[t] ?? "your open position"}`,
@@ -341,10 +341,10 @@ export function buildResourceEmail(lead: LeadRecord): ResourceEmail | null {
               : null;
   if (!b) return null;
   const greeting = `<p style="margin:0 0 18px;font-family:${SERIF};font-size:22px;line-height:1.3;color:${INK};">Hi ${esc(first(lead.name))},</p>`;
-  const signoff = P("Questions about any of it? Just reply to this email.", "margin-top:24px;") + P("The Orion Placement team", "margin:0;");
+  const signoff = P("Questions about any of it? Just reply to this email. We&rsquo;re happy to help.", "margin-top:24px;") + P(`Warmly,<br/><strong>The Orion Placement team</strong>`, "margin:0;");
   return {
     subject: b.subject,
-    html: wrapEmail(greeting + b.html + signoff, { preheader: esc(b.preheader), eyebrow: "Free resource" }),
-    text: `Hi ${first(lead.name)},\n\n${b.text}\n\nQuestions about any of it? Just reply to this email.\nThe Orion Placement team\n\nOrion Placement LLC, 510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301`,
+    html: wrapEmail(greeting + b.html + signoff, { preheader: esc(b.preheader) }),
+    text: `Hi ${first(lead.name)},\n\n${b.text}\n\nQuestions about any of it? Just reply to this email. We're happy to help.\n\nWarmly,\nThe Orion Placement team\n\nOrion Placement LLC, 510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301`,
   };
 }

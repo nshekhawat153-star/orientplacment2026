@@ -6,7 +6,7 @@ import { meta } from "./content";
 // The earlier long-form page content is no longer shown; its data and components are kept in the repo.
 export const metadata = guideMetadata({
   ...meta,
-  description: "Pick a role and we'll email you a free job description, interview questions, scorecard and offer outline for attorneys and paralegals.",
+  description: "Pick a role and we'll email you a job description, interview questions, scorecard and offer outline for attorneys and paralegals.",
 });
 
 export default function HiringKitPage() {

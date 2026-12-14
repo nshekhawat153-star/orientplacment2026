@@ -34,7 +34,7 @@ const WHEN_ICONS = [
 ];
 
 const STEPS = [
-  { t: "Share your job description", d: "Tell us exactly what you need, including the details a search can't capture. It's free and stays private.", tag: "Free" },
+  { t: "Share your job description", d: "Tell us exactly what you need, including the details a search can't capture. It stays private.", tag: "Private" },
   { t: "We search for your needs", d: "We reach out to people who match and speak with each of them before you see anyone.", tag: "Screened" },
   { t: "See who fits", d: "We send resumes with names removed, so you can judge the experience first. Seeing them commits you to nothing.", tag: "No commitment" },
   { t: "Hire, then pay", d: "Sign our fee agreement to meet someone. You only pay if you hire and they start, invoiced on their first day and due in 15 days.", tag: "Net 15" },
@@ -90,7 +90,7 @@ const FAQ = [
     q: "What does it cost?",
     a: (
       <>
-        Sharing a job description and seeing candidates is free. We work on a contingency basis with no upfront fees, so you only pay if
+        There are no upfront fees to share a job description or see candidates. We work on a contingency basis with no upfront fees, so you only pay if
         you hire, invoiced on the first day of employment and due in 15 days, with our 90-day replacement guarantee.{" "}
         <Link href="/fees">See the fees and fee agreement</Link>.
       </>
@@ -101,7 +101,7 @@ const FAQ = [
 const WORKPLACE = ["On-site", "Hybrid", "Remote"] as const;
 
 const STEP_LABELS = ["Your job description", "Job details", "Your details"] as const;
-const STEP_HEADINGS = ["Share your job description", "Check the job details", "Where should we send candidates?"] as const;
+const STEP_HEADINGS = ["Tell us what you're looking for", "Check the job details", "Where should we send candidates?"] as const;
 
 // Live preview only covers legal titles that match an existing `roles` entry (name match, plus a few close aliases).
 const ROLE_ALIASES: Record<string, string> = {

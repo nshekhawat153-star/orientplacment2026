@@ -285,8 +285,8 @@ export function JobsSearchClient() {
           </h1>
 
           <p className="hero-lead-p fc-hero-lead jb-fc-lead">
-            Lateral open positions at boutique and mid-size firms. Our team screens every open position, and your name
-            stays private until you say yes.
+            Lateral open positions at boutique and mid-size firms. Our team screens every open position before it
+            reaches you.
           </p>
 
           <div className={`fc-box-wrap${focused ? " is-focused" : ""}`}>
@@ -318,21 +318,6 @@ export function JobsSearchClient() {
               </button>
             </form>
           </div>
-
-          <ul className="fc-reassure jb-fc-reassure" aria-label="About these jobs">
-            <li>
-              <Check />
-              <span>Pay shown when the firm shares it</span>
-            </li>
-            <li>
-              <Check />
-              <span>Your name stays private</span>
-            </li>
-            <li className="fc-rm-m">
-              <Check />
-              <span>Always free for candidates</span>
-            </li>
-          </ul>
         </div>
       </section>
 
@@ -472,7 +457,7 @@ export function JobsSearchClient() {
           ) : shown.length === 0 ? (
             <div className="jb-empty">
               <h3>No open position matches that search yet.</h3>
-              <p>New open positions come in every week. Submit your resume in confidence and our team will reach out when one fits.</p>
+              <p>New open positions come in every week. Submit your resume and our team will reach out when one fits.</p>
               <div className="jb-empty-actions">
                 <button type="button" className="jb-btn is-dark" onClick={clearAll}>
                   See all open positions
@@ -502,10 +487,10 @@ export function JobsSearchClient() {
 
                 <div className="jb-listnote">
                   <p>
-                    <b>No firm sees your name until you say yes.</b> Every open position is screened by our team before it
+                    <b>Every open position is screened by our team</b> before it
                     reaches you.
                   </p>
-                  <Link href="/upload-resume">Submit your resume in confidence →</Link>
+                  <Link href="/upload-resume">Submit your resume →</Link>
                 </div>
               </div>
 
@@ -520,13 +505,13 @@ export function JobsSearchClient() {
         <div className="jb-wrap">
           <div className="jb-cl-card">
             <div className="jb-cl-copy">
-              <span className="jb-cl-k">Confidential matching</span>
+              <span className="jb-cl-k">Matched by our team</span>
               <h2 id="jb-cl-h">
                 Don’t see the right open position? <em>Let our team bring it to you.</em>
               </h2>
               <ul>
                 <li>
-                  <Check /> Your current firm is never contacted
+                  <Check /> Roles matched to your experience
                 </li>
                 <li>
                   <Check /> Free for candidates, always
@@ -538,7 +523,7 @@ export function JobsSearchClient() {
             </div>
             <div className="jb-cl-actions">
               <Link href="/upload-resume" className="jb-btn is-primary">
-                Submit your resume in confidence
+                Submit your resume
               </Link>
               <Link href="/salary-check" className="jb-btn is-ghost">
                 Check your salary

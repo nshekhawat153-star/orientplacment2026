@@ -2323,41 +2323,41 @@ export const hiringKit: Record<string, HiringKitData> = {
     ]
   }
 };
-export const recruiterQuestions: Array<{ q: string; why: string; term?: string; text?: string }> = [
+export const recruiterQuestions: Array<{ q: string; why: string; answer: string }> = [
   {
     "q": "What is the fee, and is it a share of base salary or total pay?",
     "why": "A share of total pay includes bonus and can cost far more.",
-    "term": "fee"
+    "answer": "A percentage of first-year base salary plus any guaranteed first-year bonus or commission. Discretionary pay isn't included."
   },
   {
     "q": "Do we pay anything before we hire?",
     "why": "Upfront fees are paid even if no one is hired.",
-    "term": "upfront"
+    "answer": "No. There are no upfront fees, and nothing is owed unless you hire someone we introduced."
   },
   {
     "q": "How long is the guarantee, and is it a refund or a replacement?",
     "why": "Length and remedy decide what you get back if a hire leaves.",
-    "term": "guaranteeDetail"
+    "answer": "90 days, and it's a replacement: if your hire leaves within 90 days of starting and the invoice was paid on time, we search again at no extra cost."
   },
   {
     "q": "When is the invoice due?",
     "why": "Some recruiters invoice on the offer, before the hire starts.",
-    "term": "payment"
+    "answer": "Within 15 days of the start date. We never invoice before someone starts."
   },
   {
     "q": "Do you need exclusivity?",
     "why": "Exclusivity would stop you posting the role yourself.",
-    "term": "exclusivity"
+    "answer": "No. Our fee agreement is non-exclusive."
   },
   {
     "q": "If we hire someone you introduced months later, do we owe a fee?",
     "why": "The window decides when an old introduction still costs money.",
-    "text": "[introduction window to confirm]"
+    "answer": "Only within 12 months of our introduction, and only if we introduced them first."
   },
   {
     "q": "Will candidates learn my firm's name before I agree?",
     "why": "Protects a confidential search.",
-    "text": "No. Candidates see a description of the open role until you say yes."
+    "answer": "No. Candidates see a description of the open position until you're ready."
   }
 ];
 export const jobTags: Record<string, string[]> = {

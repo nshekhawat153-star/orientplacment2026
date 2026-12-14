@@ -49,7 +49,7 @@ export function ResourceModal({ id, data, onClose }: { id: ResourceId; data: Too
           </svg>
         </button>
         <div className="rm-head">
-          <p className="rm-kicker">Free · Sent to your inbox</p>
+          <p className="rm-kicker">Sent to your inbox</p>
           <h2 className="rm-title" id="rm-title">
             {res.title}
           </h2>

@@ -21,6 +21,6 @@ export const FAQS: Faq[] = [
   },
   {
     q: "Does it cost anything to apply?",
-    a: "No. It’s always free for candidates, and your details stay confidential until you say yes.",
+    a: "No. It’s always free for candidates.",
   },
 ];

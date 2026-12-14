@@ -1,8 +1,18 @@
 /**
- * The free resources, each delivered by email (see src/lib/resource-email.ts).
- * One entry per resource: the copy for its own page, its card on /resources and its request popup.
+ * The resource library behind /resources.
+ *
+ * HOW TO ADD A RESOURCE: add ONE entry to the LIBRARY list at the bottom of this file. The hub (cards, filters, featured slot) renders from it.
+ *  - Link resource (a tool or page, no email): { delivery: "link", id, hub, title, card, href, cta, type, industries, icon }. Nothing else to wire.
+ *  - Email resource: add it to RESOURCES (its page copy, card and popup copy), widen ResourceId, then wire its popup fields in
+ *    ResourceRequestForm.tsx and its email in src/lib/resource-email.ts, then add it to LIBRARY.
+ * Filters only offer industries and types that at least one resource has for the chosen audience, so an empty industry never shows.
  * Facts follow CLAUDE.md: verified only, no fee percentage, no phone numbers.
  */
+export type Industry = "legal" | "finance" | "executive";
+export type ResourceType = "guide" | "template" | "tool";
+/** Which side of the hub's audience switch the resource appears on. */
+export type Hub = "employer" | "candidate";
+
 export type ResourceId = "salary" | "kit" | "post" | "hire";
 
 export type Resource = {
@@ -24,6 +34,29 @@ export type Resource = {
   gets: string[];
   submit: string;
   img: { src: string; alt: string; w: number; h: number };
+  /* Library fields (the /resources hub) */
+  hub: Hub;
+  industries: Industry[];
+  type: ResourceType;
+  delivery: "email";
+  featured?: boolean;
+};
+
+/** A library entry that links straight to a page (no popup, no email). */
+export type LinkResource = {
+  id: string;
+  delivery: "link";
+  hub: Hub;
+  title: string;
+  card: string;
+  href: string;
+  /** Button label */
+  cta: string;
+  type: ResourceType;
+  industries: Industry[];
+  /** Small icon panel shown instead of a photo */
+  icon: "salary" | "jobs";
+  featured?: boolean;
 };
 
 export const RESOURCES: Record<ResourceId, Resource> = {
@@ -44,6 +77,11 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     ],
     submit: "Email me the pay band",
     img: { src: "/images/resources/tool-salary-guides.jpg", alt: "A stack of hardcover books beside an open notebook and pen on a dark desk", w: 1000, h: 563 },
+    hub: "employer",
+    industries: ["legal"],
+    type: "guide",
+    delivery: "email",
+    featured: true,
   },
   kit: {
     id: "kit",
@@ -62,6 +100,10 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     ],
     submit: "Email me the hiring kit",
     img: { src: "/images/resources/tool-hiring-kits.jpg", alt: "Pages of open books laid out side by side in a grid", w: 1000, h: 667 },
+    hub: "employer",
+    industries: ["legal"],
+    type: "template",
+    delivery: "email",
   },
   post: {
     id: "post",
@@ -72,7 +114,7 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     card: "The legal job boards that fit your open position, with published prices.",
     h1: "Where to post",
     accent: "your legal job.",
-    lead: "Tell us who you're hiring and we'll email you the job boards worth paying for, and the free ones too.",
+    lead: "Tell us who you're hiring and we'll email you the job boards worth paying for, and the no-cost ones too.",
     gets: [
       "The boards that fit attorney, new-lawyer or paralegal hiring",
       "Published prices where the board shares them",
@@ -80,6 +122,10 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     ],
     submit: "Email me the job boards",
     img: { src: "/images/resources/tool-where-to-post.jpg", alt: "An empty office hallway lined with glass-panel walls and pendant lamps", w: 1000, h: 668 },
+    hub: "employer",
+    industries: ["legal"],
+    type: "guide",
+    delivery: "email",
   },
   hire: {
     id: "hire",
@@ -98,8 +144,47 @@ export const RESOURCES: Record<ResourceId, Resource> = {
     ],
     submit: "Email me the sources",
     img: { src: "/images/resources/tool-where-to-hire.jpg", alt: "A long library hall with marble busts beside shelves of old books", w: 1000, h: 667 },
+    hub: "employer",
+    industries: ["legal"],
+    type: "guide",
+    delivery: "email",
   },
-
 };
 
 export const EMPLOYER_RESOURCES: ResourceId[] = ["salary", "kit", "post", "hire"];
+
+export type LibraryItem = Resource | LinkResource;
+export type LibraryId = string;
+
+/** Everything the hub renders, in order. Add new resources here. */
+export const LIBRARY: LibraryItem[] = [
+  ...EMPLOYER_RESOURCES.map((id) => RESOURCES[id]),
+  {
+    id: "salary-check",
+    delivery: "link",
+    hub: "candidate",
+    title: "Salary check",
+    card: "Put your current base next to your city and level. Instant, nothing to sign up for.",
+    href: "/salary-check",
+    cta: "Open tool",
+    type: "tool",
+    industries: ["legal"],
+    icon: "salary",
+  },
+  {
+    id: "open-jobs",
+    delivery: "link",
+    hub: "candidate",
+    title: "Open jobs",
+    card: "Open legal and finance positions, with the pay shown when the employer shares it.",
+    href: "/jobs",
+    cta: "Browse open jobs",
+    type: "tool",
+    industries: ["legal", "finance"],
+    icon: "jobs",
+  },
+];
+
+export const INDUSTRY_LABEL: Record<Industry, string> = { legal: "Legal", finance: "Finance and accounting", executive: "Executive" };
+export const TYPE_LABEL: Record<ResourceType, string> = { guide: "Guides", template: "Templates", tool: "Tools" };
+export const TYPE_SINGULAR: Record<ResourceType, string> = { guide: "Guide", template: "Template", tool: "Tool" };
