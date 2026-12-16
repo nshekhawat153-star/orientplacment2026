@@ -278,7 +278,7 @@ export function SalaryCheckClient() {
               <span>
                 Base pay only. Orion placement data, {asOf}.
               </span>
-              <Link href={`/salaries?role=${role}&city=${city}&exp=${exp}&for=me`}>
+              <Link href={`/salaries/legal?role=${role}&city=${city}&for=me`}>
                 Email me this guide <PkArrow size={14} />
               </Link>
             </div>
@@ -292,7 +292,7 @@ export function SalaryCheckClient() {
         id="paying-more"
         kicker="From our job board"
         title={current ? `Open positions paying more than ${fmt.k(current.base)}` : "Open positions for your role"}
-        lead={current ? "Live positions whose pay range reaches above your base. Your name stays private until you say yes." : "Live positions near you. Check your pay above to see only the ones that pay more."}
+        lead={current ? "Live positions whose pay range reaches above your base." : "Live positions near you. Check your pay above to see only the ones that pay more."}
       >
         <PayingMore role={role} citySlug={city} baseK={current ? current.base : null} onOpen={(j) => router.push(`/jobs?job=${encodeURIComponent(j.id)}`)} />
       </PkSection>
@@ -330,8 +330,8 @@ export function SalaryCheckClient() {
           audience="candidate"
           title="Ready for open positions that pay"
           accentWords="what you're worth?"
-          text="Submit your resume in confidence. Your current firm never knows you're looking."
-          secondary={{ label: "Submit your resume in confidence", href: "/upload-resume" }}
+          text="Submit your resume and our team will match you to positions that fit."
+          secondary={{ label: "Submit your resume", href: "/upload-resume" }}
         />
       </PkSection>
     </div>
@@ -418,7 +418,7 @@ function PayingMore({ role, citySlug, baseK, onOpen }: { role: string; citySlug:
             : baseK
               ? `No listed position pays more than ${fmt.k(baseK)} right now.`
               : `No listed positions for this role in ${cityName} right now.`}{" "}
-          Send your resume in confidence and our team will tell you when one opens.
+          Send your resume and our team will tell you when one opens.
         </p>
         <div className="slc-nojobs-actions">
           <Link href="/upload-resume" className="pk-btn is-primary">

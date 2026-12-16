@@ -253,7 +253,7 @@ export function buildOtpEmail(from: string, to: string, name: string, code: stri
   const content =
     `<h1 class="oe-h1" style="margin:0 0 14px;font-family:${SERIF};font-size:28px;line-height:1.2;font-weight:normal;color:${NAVY};letter-spacing:-0.01em;">Hi ${n},</h1>` +
     `<p style="margin:0 0 26px;font-family:${SANS};font-size:16px;line-height:1.6;color:#334155;">` +
-    `Thanks for taking a look at our candidates. Enter this code to open the redacted resume. It only takes a moment.</p>` +
+    `Thanks for taking a look at our candidates. Enter this code on the page to open the full resume. It only takes a moment.</p>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px;">` +
     `<tr><td align="center" style="padding:26px 16px;background-color:#F4F7FD;border:1px solid #DBE5FF;border-radius:12px;">` +
     `<p style="margin:0 0 10px;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:${BLUE};">Your verification code</p>` +
@@ -273,13 +273,13 @@ export function buildOtpEmail(from: string, to: string, name: string, code: stri
     }),
     text:
       `Hi ${name || "there"},\n\n` +
-      `Thanks for taking a look at our candidates. Enter this code to open the redacted resume:\n\n` +
+      `Thanks for taking a look at our candidates. Enter this code on the page to open the full resume:\n\n` +
       `    ${code}\n\n` +
       `This code expires in ${minutes} minutes.\n\n` +
       `Didn't ask for this? No worries, you can ignore this email. Nothing opens without the code.\n\n` +
       `Warmly,\nThe Orion Placement team\n\n` +
       `Orion Placement LLC, 510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301\n` +
-      `Questions? Just reply to this email.`,
+      `Questions? Just reply to this email. We're happy to help.`,
   };
 }
 

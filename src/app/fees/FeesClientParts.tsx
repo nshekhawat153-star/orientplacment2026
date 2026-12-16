@@ -8,7 +8,7 @@ import { sendLeadToCrmDetailed, leadFailureMessage, isLeadEmail } from "@/lib/cr
 export function CopyQuestions({ questions }: { questions: string[] }) {
   const [copied, setCopied] = useState(false);
   const copy = () => {
-    const text = "Questions to ask a legal recruiter\n" + questions.map((q, i) => `${i + 1}. ${q}`).join("\n");
+    const text = "Questions to ask any recruiter\n" + questions.map((q, i) => `${i + 1}. ${q}`).join("\n");
     navigator.clipboard?.writeText(text).then(
       () => {
         setCopied(true);
@@ -30,7 +30,7 @@ export function CopyQuestions({ questions }: { questions: string[] }) {
   );
 }
 
-/* Email me how our fee works. */
+/* Email me the fee agreement. */
 export function TermsEmail() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
@@ -64,8 +64,8 @@ export function TermsEmail() {
         </span>
         <h3>On its way.</h3>
         <p>
-          How our fee works is going to <b>{email}</b>. Nothing to sign. Justin, the owner, is happy to talk your
-          open position through.
+          The fee agreement is on its way to <span className="fe-done-email">{email}</span>. Nothing to sign yet, and we&apos;re happy to
+          answer any questions.
         </p>
       </div>
     );
@@ -73,13 +73,13 @@ export function TermsEmail() {
   return (
     <form onSubmit={submit} noValidate>
       <span className="pk-form-k">In writing</span>
-      <h2 className="pk-form-h">Email me how our fee works</h2>
+      <h2 className="pk-form-h">Email me the fee agreement</h2>
       <ul className="fe-bullets">
         <li>
-          <PkCheck /> Fee, guarantee and payment terms on one page
+          <PkCheck /> The full fee agreement
         </li>
         <li>
-          <PkCheck /> The recruiter questions, with Orion’s answers
+          <PkCheck /> Fee, guarantee and payment terms
         </li>
         <li>
           <PkCheck /> Ready to forward to a partner

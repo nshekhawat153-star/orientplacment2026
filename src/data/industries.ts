@@ -33,7 +33,7 @@ export interface Industry {
     title: string;
     accent: string;
     lead?: string;
-    cards: Array<{ title: string; text: string }>;
+    cards: Array<{ title: string; text: string; /** icon id, see ICONS in IndustryParts.tsx */ icon?: string }>;
     /** Legal only */
     areas?: { title: string; items: string[] };
   };
@@ -84,6 +84,18 @@ export interface Industry {
     accent: string;
     sub: string;
     items: Array<{ id: string; byline: string; initials: string; highlights: string[] }>;
+  };
+  /** Photo beside the "Who we place" role index (credits: .loop/21-industry-visuals/IMAGE-CREDITS.md) */
+  whoPhoto: { src: string; alt: string };
+  /** Static example candidate card shown under "How it works" (format proof, not a real person) */
+  exampleCard: {
+    location: string;
+    title: string;
+    /** Small line under the title, e.g. the bar admission or CPA */
+    credential?: { label: string; value: string };
+    years: number;
+    pay: string;
+    skills: [string, string, string];
   };
   faq: Array<{ q: string; a: string }>;
   closing: { title: string; accent: string; line: string; next: string[] };
@@ -169,18 +181,22 @@ export const industries: Industry[] = [
         {
           title: "Associate attorneys",
           text: "Junior to senior associates, including lateral moves. Most firms ask for 2 to 5 years of experience.",
+          icon: "briefcase",
         },
         {
           title: "Senior attorneys and partners",
           text: "Of counsel, trial attorneys, managing attorneys and lateral partners, including those with a book of business.",
+          icon: "scale",
         },
         {
           title: "Paralegals and legal assistants",
           text: "Litigation paralegals, legal assistants and legal secretaries who keep cases and files moving.",
+          icon: "document",
         },
         {
           title: "In-house and operations",
           text: "In-house and general counsel, compliance and contracts professionals, and intake, billing and firm administrators.",
+          icon: "building",
         },
       ],
       areas: {
@@ -234,6 +250,18 @@ export const industries: Industry[] = [
         { id: "daffner-law", byline: "Google review", initials: "DL", highlights: ["highly recommended"] },
       ],
     },
+    whoPhoto: {
+      src: "/images/industries/who-legal.jpg",
+      alt: "A woman lawyer in a law office reading through a legal document",
+    },
+    exampleCard: {
+      location: "Miami, FL",
+      title: "Litigation Associate",
+      credential: { label: "Bar", value: "Florida" },
+      years: 6,
+      pay: "$135k",
+      skills: ["Motion practice and briefing", "Depositions and discovery", "Case management"],
+    },
     faq: [
       {
         q: "How much does a legal recruiter cost?",
@@ -249,7 +277,7 @@ export const industries: Industry[] = [
       },
       {
         q: "What happens if the hire doesn’t work out?",
-        a: "Our 90-day replacement guarantee covers it. If they resign or are let go within 90 days of starting, we search again at no extra fee, other than for firm redundancy or a practice group closing.",
+        a: "Our 90-day replacement guarantee covers it. If they resign or are let go within 90 days of starting, we search again at no extra fee. It applies when the invoice was paid on time, and not if the position is eliminated, the firm reorganizes or the role changes in a material way.",
       },
       {
         q: "Do we have to work with you exclusively?",
@@ -318,23 +346,27 @@ export const industries: Industry[] = [
       accent: "finance teams.",
       lead: "Permanent hires for in-house finance teams and for CPA firms.",
       cards: [
-        { title: "Accountants", text: "Staff accountants, senior accountants and accounting managers who keep the books current." },
-        { title: "Controllers", text: "Assistant controllers and controllers who own the close and reporting." },
+        { title: "Accountants", text: "Staff accountants, senior accountants and accounting managers who keep the books current.", icon: "calculator" },
+        { title: "Controllers", text: "Assistant controllers and controllers who own the close and reporting.", icon: "checklist" },
         {
           title: "Tax and audit (CPA firms)",
           text: "Tax seniors, tax managers, audit seniors and audit managers, CPA or CPA-eligible.",
+          icon: "receipt",
         },
         {
           title: "Analysts and FP&A",
           text: "Financial analysts and FP&A managers who build budgets and forecasts.",
+          icon: "chart",
         },
         {
           title: "Operations and billing",
           text: "AP and AR, bookkeepers, payroll specialists and managers, billing coordinators and legal billing staff.",
+          icon: "card",
         },
         {
           title: "Finance leadership",
           text: "Finance directors, VPs of finance and CFOs, on the same terms.",
+          icon: "trending",
         },
       ],
     },
@@ -367,6 +399,18 @@ export const industries: Industry[] = [
       text: "We only place direct-hire, permanent positions. If you need short-term help to get through an audit or busy season, a temp agency is the better fit, and we’ll happily tell you so. If you need someone who’ll stay and own the work, that’s what we do.",
     },
     terms: { kicker: TERMS_KICKER, title: TERMS_TITLE, accent: TERMS_ACCENT, lead: TERMS_LEAD, tiles: terms() },
+    whoPhoto: {
+      src: "/images/industries/who-finance.jpg",
+      alt: "A finance professional reading printed budget spreadsheets at a table",
+    },
+    exampleCard: {
+      location: "Austin, TX",
+      title: "Controller",
+      credential: { label: "", value: "CPA" },
+      years: 9,
+      pay: "$150k",
+      skills: ["Month-end close and reporting", "NetSuite", "Audit preparation"],
+    },
     faq: [
       {
         q: "How much does an accounting recruiter cost?",
@@ -450,15 +494,17 @@ export const industries: Industry[] = [
       title: "Senior hires across",
       accent: "the business.",
       cards: [
-        { title: "C-suite", text: "CEOs, COOs, CFOs and other chief officers who lead the whole business." },
+        { title: "C-suite", text: "CEOs, COOs, CFOs and other chief officers who lead the whole business.", icon: "star" },
         {
           title: "Vice presidents and heads of function",
           text: "Vice presidents and heads of operations, sales, finance, HR and other functions.",
+          icon: "users",
         },
-        { title: "Directors", text: "Director-level leaders who run a team, a department or a key function." },
+        { title: "Directors", text: "Director-level leaders who run a team, a department or a key function.", icon: "layers" },
         {
           title: "Partners, counsel and practice leaders",
           text: "General counsel, practice leaders and lateral law firm partners, including those with a book of business.",
+          icon: "scale",
         },
       ],
     },
@@ -528,6 +574,17 @@ export const industries: Industry[] = [
       ],
     },
     terms: { kicker: TERMS_KICKER, title: TERMS_TITLE, accent: TERMS_ACCENT, lead: TERMS_LEAD, tiles: terms() },
+    whoPhoto: {
+      src: "/images/industries/who-executives.jpg",
+      alt: "Two senior professionals talking quietly in armchairs, one listening and taking notes",
+    },
+    exampleCard: {
+      location: "Chicago, IL",
+      title: "VP of Operations",
+      years: 15,
+      pay: "$240k",
+      skills: ["Multi-site operations", "P&L ownership", "Team leadership"],
+    },
     faq: [
       {
         q: "Is contingency executive search right for senior roles?",

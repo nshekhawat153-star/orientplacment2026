@@ -309,13 +309,23 @@
   color: #0B1728;
   white-space: nowrap;
 }
-/* Owner, 9 Dec 2026: both numbers use the same font and size (large serif);
-   experience in black, expected base in blue, on the same bottom line */
-.cdc .cdc-cell strong { font-size: 34px; }
-.cdc .cdc-cell.is-key strong { color: #000000; }
-.cdc .cdc-cell:not(.is-key) strong {
+/* Client feedback (Jon, 14 Dec 2026; replaces the 9 Dec equal-size rule):
+   employers care most about experience, and salary draws pushback, so
+   experience leads (bigger, blue). Expected base stays visible but quieter
+   (smaller, muted ink, no highlight). Both sit on the same bottom line. */
+.cdc .cdc-panel { grid-template-columns: 1.2fr 1fr; }
+.cdc .cdc-cell.is-key strong {
+  font-size: 40px;
   color: #1D4ED8;
+}
+.cdc .cdc-cell:not(.is-key) strong {
+  font-family: var(--body);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #475569;
   margin-top: auto;
+  padding-bottom: 5px;
 }
 .cdc .cdc-cell strong small {
   font-family: var(--body);

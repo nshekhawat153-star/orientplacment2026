@@ -249,7 +249,7 @@ export function ScreenProfile({
                   notes={notes}
                   warn={warn}
                   quiet
-                  actionLabel="Open resume"
+                  actionLabel="Show full resume"
                   action={{ onClick: () => onSelectOtherCandidate?.(simCand) }}
                 />
               ))}

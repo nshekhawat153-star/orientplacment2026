@@ -36,6 +36,7 @@ import { ScreenResults } from "./components/ScreenResults";
 import { ScreenProfile } from "./components/ScreenProfile";
 import { FcProcess } from "./components/FcProcess";
 import { WorkEmailGateModal } from "./components/WorkEmailGateModal";
+import { CustomSearchModal, type CustomSearchTrigger } from "./components/CustomSearchModal";
 import { TermsSignatureModal } from "./components/TermsSignatureModal";
 import { ToastNotification } from "./components/ToastNotification";
 import { TeaserCard } from "./components/TeaserCard";
@@ -46,6 +47,25 @@ const isEmptySeat = (s: ParsedSeat) =>
   !s.role && (!s.city || s.city === "any") && s.years === "any" && s.mode === "any" && !s.pay;
 const PILL_DEBOUNCE_MS = 700;
 const PAGE_SIZE = 9;
+// Custom search modal: session keys and thresholds (auto-open at most once per session, never after a sent request)
+const CS_SHOWN_KEY = "orion_cs_modal_shown";
+const CS_SENT_KEY = "orion_cs_modal_sent";
+const CS_OPENED_KEY = "orion_cs_opened"; // distinct resume ids opened this session (survives the trip to /candidate/<id>)
+const CS_RETURN_KEY = "orion_cs_return"; // time we sent the visitor to a resume page; read when the list loads again
+const CS_RETURN_MAX_MS = 30 * 60 * 1000;
+const CS_RESUMES_NEEDED = 3;
+const CS_PAGE_CHANGES_NEEDED = 2;
+const markLeavingForResume = () => {
+  writeStorage(CS_RETURN_KEY, String(Date.now()));
+};
+function readOpened(): string[] {
+  try {
+    const v = JSON.parse(readStorage(CS_OPENED_KEY) || "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
 const UNLOCK_FAIL_MSG = "We couldn't open that resume just now. Please try again.";
 
 /** Plain-English query built from the filter pills (sent to the API's /search). */
@@ -91,6 +111,11 @@ export function FindCandidatesClient() {
     candidate: null,
   });
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [csModal, setCsModal] = useState<{
+    trigger: CustomSearchTrigger;
+    searchText: string;
+    lead: { name: string; email: string; firm: string } | null;
+  } | null>(null);
 
   // Refs: request counter (stale guard), pill debounce timer, latest seat/query
   const reqId = useRef(0);
@@ -109,6 +134,15 @@ export function FindCandidatesClient() {
   const browsingRef = useRef(false);
   const goToPageRef = useRef<(n: number) => Promise<void>>(async () => {});
   const runSearchRef = useRef<(text: string) => Promise<void>>(async () => {});
+  // Custom search modal bookkeeping
+  const pagedCount = useRef(0); // user page changes since the last search
+  const returnPending = useRef(false); // the visitor is coming back to the list from a resume
+  const viewModeRef = useRef<"stream" | "profile">("stream");
+  const gateOpenRef = useRef(false);
+  const termsOpenRef = useRef(false);
+  const csOpenRef = useRef(false);
+  const leadRef = useRef<typeof lead>(null);
+  const statusRef = useRef<"idle" | "loading" | "error" | "done">("idle");
   // Resumes whose unlock lead already went to the CRM in this tab are skipped by sendLeadToCrm (dedupe).
 
   const clearDebounce = () => {
@@ -124,6 +158,72 @@ export function FindCandidatesClient() {
     []
   );
 
+  useEffect(() => {
+    gateOpenRef.current = !!gateTeaser;
+    termsOpenRef.current = termsModal.open;
+    csOpenRef.current = !!csModal;
+    leadRef.current = lead;
+    statusRef.current = status;
+  }, [gateTeaser, termsModal.open, csModal, lead, status]);
+
+  const showView = useCallback((m: "stream" | "profile") => {
+    viewModeRef.current = m;
+    setViewMode(m);
+  }, []);
+
+  const openCustomSearch = useCallback((trigger: CustomSearchTrigger) => {
+    const known = leadRef.current ?? parseLead(readStorage(LEAD_KEY));
+    setCsModal({
+      trigger,
+      searchText: browsingRef.current ? "" : lastQueryRef.current || heroTextRef.current,
+      lead: known ? { name: known.name, email: known.email, firm: known.firm } : null,
+    });
+  }, []);
+
+  /** Automatic opening (resumes viewed, paging): once per session, never after a send, never over another modal or a resume. */
+  const tryAutoOpen = useCallback(
+    (trigger: CustomSearchTrigger) => {
+      if (viewModeRef.current !== "stream") return;
+      if (gateOpenRef.current || termsOpenRef.current || csOpenRef.current) return;
+      if (readStorage(CS_SHOWN_KEY) === "1" || readStorage(CS_SENT_KEY) === "1") return;
+      writeStorage(CS_SHOWN_KEY, "1");
+      openCustomSearch(trigger);
+    },
+    [openCustomSearch],
+  );
+
+  // Next.js (Cache Components) hides this page instead of unmounting it when the visitor opens a resume page, and
+  // re-runs these effects when the page is shown again. So "back on the list" is detected here: the flag was set
+  // in doUnlock just before leaving. On a fresh mount the search is still running, so runSearch picks the flag up.
+  useEffect(() => {
+    const left = Number(readStorage(CS_RETURN_KEY));
+    if (left) {
+      writeStorage(CS_RETURN_KEY, "");
+      if (Date.now() - left < CS_RETURN_MAX_MS) returnPending.current = true;
+    }
+    const t = setTimeout(() => {
+      if (!returnPending.current || statusRef.current !== "done") return;
+      returnPending.current = false;
+      if (readOpened().length >= CS_RESUMES_NEEDED) tryAutoOpen("resumes-viewed");
+    }, 0);
+    return () => clearTimeout(t);
+  }, [tryAutoOpen]);
+
+  // A modal left open must not come back when the page is shown again after a navigation
+  useLayoutEffect(
+    () => () => {
+      setCsModal(null);
+    },
+    [],
+  );
+
+  // Count a resume once (by teaser id). Kept in sessionStorage because opening a resume leaves this page.
+  const rememberOpened = (id: string) => {
+    const ids = readOpened();
+    if (!ids.includes(id)) writeStorage(CS_OPENED_KEY, JSON.stringify([...ids, id]));
+  };
+  const openedCount = () => readOpened().length;
+
   const scrollToResults = (smooth: boolean) => {
     document
       .getElementById("results")
@@ -135,12 +235,14 @@ export function FindCandidatesClient() {
     const q = text.trim().slice(0, 300);
     const id = ++reqId.current;
     pageReq.current++;
+    pagedCount.current = 0;
+    if (viewModeRef.current === "profile") returnPending.current = true;
     setPaging(false);
     lastQueryRef.current = q;
     const browse = q === composeQuery(EMPTY_SEAT) && !heroTextRef.current;
     browsingRef.current = browse;
     setBrowsing(browse);
-    setViewMode("stream");
+    showView("stream");
     setStatus("loading");
     setErrorMessage(null);
     if (q && !browse) {
@@ -174,6 +276,12 @@ export function FindCandidatesClient() {
       const want = pendingPage.current;
       pendingPage.current = 1;
       if (want > 1 && (next.total_pages ?? 1) > 1) void goToPageRef.current(Math.min(want, next.total_pages ?? 1));
+      // Back on the list after opening resumes (here or on a resume page): offer the custom search once 3 were opened
+      if (returnPending.current) {
+        returnPending.current = false;
+        const ids = readOpened();
+        if (ids.length >= CS_RESUMES_NEEDED) tryAutoOpen("resumes-viewed");
+      }
     } catch (err) {
       if (id !== reqId.current) return;
       pendingPage.current = 1;
@@ -184,7 +292,7 @@ export function FindCandidatesClient() {
     } finally {
       if (id === reqId.current) setIsReading(false);
     }
-  }, []);
+  }, [showView, tryAutoOpen]);
 
   // Show one page of the current search. Cached pages cost no request; the newest page request wins.
   const goToPage = useCallback(async (n: number) => {
@@ -277,6 +385,16 @@ export function FindCandidatesClient() {
     runSearchRef.current = runSearch;
   }, [goToPage, runSearch]);
 
+  // Pager click: a change that really happened counts once; the 2nd one offers the custom search
+  const handleUserPage = async (n: number) => {
+    const before = pageRef.current;
+    const rid = reqId.current;
+    await goToPage(n);
+    if (rid !== reqId.current || pageRef.current === before) return;
+    pagedCount.current += 1;
+    if (pagedCount.current === CS_PAGE_CHANGES_NEEDED) tryAutoOpen("paged");
+  };
+
   const applySeat = (next: ParsedSeat) => {
     seatRef.current = next;
     setSeat(next);
@@ -367,13 +485,15 @@ export function FindCandidatesClient() {
         },
       });
       setUnlocked((prev) => ({ ...prev, [t.teaser_id]: { ...res, html: undefined } }));
+      rememberOpened(t.teaser_id);
       // Verified and unlocked: go to the resume's own page, /candidate/<resume id>.
       // If this tab cannot store the resume for that page, keep it inline here instead.
       if (cacheUnlock(res)) {
+        markLeavingForResume();
         router.push(resumeHref(t.teaser_id));
       } else {
         setActiveTeaserId(t.teaser_id);
-        setViewMode("profile");
+        showView("profile");
         scrollToResults(true);
       }
     } catch (err) {
@@ -465,7 +585,10 @@ export function FindCandidatesClient() {
               sections: active.resume.sections ?? [],
             }}
             pdfs={(active.pdfs ?? []).map((p) => ({ design: p.design, name: p.name, href: pdfUrl(p) }))}
-            onBackToResults={() => setViewMode("stream")}
+            onBackToResults={() => {
+              showView("stream");
+              if (openedCount() >= CS_RESUMES_NEEDED) tryAutoOpen("resumes-viewed");
+            }}
             onOpenTermsModal={(cand) => setTermsModal({ open: true, candidate: cand })}
             others={
               others.length > 0 ? (
@@ -497,7 +620,7 @@ export function FindCandidatesClient() {
             totalPages={search?.total_pages ?? 1}
             pageSize={PAGE_SIZE}
             paging={paging}
-            onPage={(n) => void goToPage(n)}
+            onPage={(n) => void handleUserPage(n)}
             understood={search?.understood ?? null}
             relaxed={search?.relaxed ?? []}
             status={status}
@@ -507,6 +630,7 @@ export function FindCandidatesClient() {
             onUpdateSeat={handleUpdateSeat}
             onClearFilters={handleClearFilters}
             onOpenTeaser={handleOpenTeaser}
+            onRequestCandidate={() => openCustomSearch("few-results")}
           />
         )}
       </div>
@@ -529,6 +653,17 @@ export function FindCandidatesClient() {
           candidate={termsModal.candidate}
           onClose={() => setTermsModal({ open: false, candidate: null })}
           onSignClick={handleSignClick}
+        />
+      )}
+
+      {/* 6b. CUSTOM SEARCH MODAL (opened by resumes viewed, paging, or the "few results" section) */}
+      {csModal && (
+        <CustomSearchModal
+          trigger={csModal.trigger}
+          searchText={csModal.searchText}
+          lead={csModal.lead}
+          onClose={() => setCsModal(null)}
+          onSent={() => writeStorage(CS_SENT_KEY, "1")}
         />
       )}
 

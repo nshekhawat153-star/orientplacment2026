@@ -63,7 +63,7 @@ export function wrapEmail(contentHtml: string, opts: { preheader?: string; eyebr
                 <img src="${base}/images/orion-logo.png" alt="Orion Placement" width="64" height="61" style="display:block;margin:0 auto 12px;width:64px;height:auto;border:0;border-radius:50%;" />
               </a>
               <p style="margin:0;font-family:${SERIF};font-size:22px;line-height:1.2;color:#FFFFFF;letter-spacing:-0.01em;">Orion Placement</p>
-              <p style="margin:8px 0 0;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#93B4F8;">${opts.eyebrow || "Recruiting for employers"}</p>
+              <p style="margin:8px 0 0;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#93B4F8;">${opts.eyebrow || "Legal, finance &amp; executive recruiting"}</p>
             </td>
           </tr>
           <tr>
@@ -79,7 +79,7 @@ export function wrapEmail(contentHtml: string, opts: { preheader?: string; eyebr
               <p style="margin:0 0 6px;font-family:${SANS};font-size:13px;font-weight:600;color:#FFFFFF;">Orion Placement LLC</p>
               <p style="margin:0 0 10px;font-family:${SANS};font-size:12px;line-height:1.6;color:#B6C2D9;">510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301</p>
               <p style="margin:0;font-family:${SANS};font-size:12px;line-height:1.6;color:#B6C2D9;">
-                Questions? Just reply to this email, we&rsquo;re happy to help. &nbsp;&bull;&nbsp;
+                Questions? Just reply to this email. We&rsquo;re happy to help. &nbsp;&bull;&nbsp;
                 <a href="${base}" target="_blank" style="color:#93B4F8;text-decoration:none;font-weight:600;">orionplacement.com</a>
               </p>
             </td>

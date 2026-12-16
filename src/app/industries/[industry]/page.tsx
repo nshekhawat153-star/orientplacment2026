@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { industries, findIndustry } from "@/data/industries";
-import { Hero, Problem, Who, Confidential, Compare, Leader, DirectHire, How, Terms, Reviews, Faq, Closing } from "./IndustryParts";
+import { Hero, Problem, Who, Confidential, Compare, Leader, DirectHire, How, Terms, Reviews, Faq, Guides, Closing } from "./IndustryParts";
 
 // Note: `dynamicParams` is not allowed with cacheComponents (see next.config.ts). Unknown slugs return 404 via notFound() below.
 
@@ -81,6 +81,7 @@ export default async function IndustryPage({ params }: PageProps) {
       <Terms ind={ind} />
       <Reviews ind={ind} />
       <Faq ind={ind} />
+      <Guides ind={ind} />
       <Closing ind={ind} />
     </>
   );

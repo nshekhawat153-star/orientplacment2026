@@ -8,22 +8,36 @@ const nextConfig: NextConfig = {
   },
   /* config options here */
   cacheComponents: true,
-  // The old per-city "where to post" / "where to hire" pages were replaced by two national guides.
-  // `:path*` also matches the bare path, and never matches /where-to-post-a-job (different segment).
+  // The four hub pages were removed (owner, 16 Dec 2026): /resources is the only hub. Every old hub URL, and every legacy URL that used to
+  // land on a hub, goes to /resources in ONE hop (no chains). The 12 industry guides (legal, accounting-finance, executive under each prefix) stay as pages.
+  // `:path+` needs at least one segment, so the bare hub paths have their own rules; the lookahead leaves the three guides alone.
   async redirects() {
     return [
-      { source: "/where-to-post/:path*", destination: "/where-to-post-a-job", permanent: true },
-      { source: "/where-to-hire/:path*", destination: "/where-to-hire-from", permanent: true },
-      // Salary guides and hiring kits are now single lead-magnet pages. `:path+` needs at least one
-      // segment, so the main pages themselves are NOT redirected.
-      { source: "/salaries/:path+", destination: "/salaries", permanent: true },
-      { source: "/hiring-kit/:path+", destination: "/hiring-kit", permanent: true },
+      { source: "/where-to-post-a-job", destination: "/resources", permanent: true },
+      { source: "/where-to-hire-from", destination: "/resources", permanent: true },
+      { source: "/salaries", destination: "/resources", permanent: true },
+      { source: "/hiring-kit", destination: "/resources", permanent: true },
+      { source: "/where-to-post-a-job/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/where-to-hire-from/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/salaries/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/hiring-kit/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
+      // Older per-city URLs (before the national guides) also end at /resources. `:path*` matches the bare path too.
+      { source: "/where-to-post/:path*", destination: "/resources", permanent: true },
+      { source: "/where-to-hire/:path*", destination: "/resources", permanent: true },
       // The best-firms page was removed (owner, 10 Dec 2026): its old links go to the job board.
       { source: "/best-law-firms/:path*", destination: "/jobs", permanent: true },
       // Old site URLs for the three industry pages (with or without a trailing slash).
       { source: "/recruiting-for-legal-teams-and-law-firms", destination: "/industries/legal", permanent: true },
       { source: "/recruiting-for-finance-accounting-roles", destination: "/industries/finance", permanent: true },
       { source: "/recruiting-for-executive-leadership-roles", destination: "/industries/executives", permanent: true },
+      // Removed pages (owner, 14 Dec 2026). `/jobs/:role/:city` has exactly two segments, so /jobs itself is not redirected.
+      { source: "/employers", destination: "/find-candidates", permanent: true },
+      { source: "/candidates", destination: "/jobs", permanent: true },
+      { source: "/practice-areas", destination: "/industries/legal", permanent: true },
+      { source: "/roles/:role", destination: "/industries/legal", permanent: true },
+      { source: "/cities", destination: "/find-candidates", permanent: true },
+      { source: "/locations/:path*", destination: "/find-candidates", permanent: true },
+      { source: "/jobs/:role/:city", destination: "/jobs", permanent: true },
     ];
   },
   partialPrefetching: true,

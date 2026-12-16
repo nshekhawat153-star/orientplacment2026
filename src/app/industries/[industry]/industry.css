@@ -57,6 +57,30 @@
 .ind-hero > .ind-hero-wrap {
   width: 100%;
 }
+/* Same gradient as the homepage hero (.hero-cinematic in globals.css): blue glow top right,
+   lighter glow bottom left, scaling with the screen; stronger on phones (owner, 14 Dec 2026) */
+.ind-hero {
+  background-image:
+    radial-gradient(circle clamp(620px, 48vw, 920px) at 96% 6%, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.16) 45%, rgba(29, 78, 216, 0) 72%),
+    radial-gradient(circle clamp(560px, 42vw, 820px) at 3% 78%, rgba(96, 165, 250, 0.24) 0%, rgba(47, 98, 184, 0.09) 45%, rgba(47, 98, 184, 0) 72%),
+    linear-gradient(180deg, #0A1A38 0%, #08142A 55%, #050B17 100%);
+}
+@media (max-width: 1023px) {
+  .ind-hero {
+    background-image:
+      radial-gradient(ellipse 120% 46% at 100% 0%, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.16) 45%, rgba(29, 78, 216, 0) 75%),
+      radial-gradient(ellipse 120% 40% at 0% 84%, rgba(96, 165, 250, 0.26) 0%, rgba(47, 98, 184, 0.09) 45%, rgba(47, 98, 184, 0) 75%),
+      linear-gradient(180deg, #0A1A38 0%, #08142A 55%, #050B17 100%);
+  }
+}
+@media (max-width: 640px) {
+  .ind-hero {
+    background-image:
+      radial-gradient(ellipse 150% 44% at 100% 0%, rgba(37, 99, 235, 0.6) 0%, rgba(29, 78, 216, 0.26) 45%, rgba(29, 78, 216, 0) 78%),
+      radial-gradient(ellipse 150% 40% at 0% 88%, rgba(96, 165, 250, 0.36) 0%, rgba(47, 98, 184, 0.14) 45%, rgba(47, 98, 184, 0) 78%),
+      linear-gradient(180deg, #0A1A38 0%, #08142A 55%, #050B17 100%);
+  }
+}
 .ind-hero-wrap {
   position: relative;
   z-index: 1;
@@ -500,39 +524,98 @@
 }
 
 /* ---------------- role index (who we place) ---------------- */
+.ind-who {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  gap: 56px;
+  align-items: start;
+}
+.ind-who-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  background: #e8eef8;
+  box-shadow: 0 40px 80px -36px rgba(8, 20, 42, 0.45), 0 18px 36px -20px rgba(8, 20, 42, 0.3);
+}
+.ind-who-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 20, 42, 0) 55%, rgba(8, 20, 42, 0.55) 100%);
+  pointer-events: none;
+}
+.ind-who-img {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+/* per-photo crop so the people stay in frame */
+.ind-who-frame.is-legal .ind-who-img {
+  object-position: 50% 50%;
+}
+.ind-who-frame.is-finance .ind-who-img {
+  object-position: 0% 50%;
+}
+.ind-who-frame.is-executives {
+  aspect-ratio: 4 / 3;
+}
+.ind-who-frame.is-executives .ind-who-img {
+  object-position: 50% 50%;
+}
+.ind-who-body {
+  min-width: 0;
+}
 .ind-roles {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 72px;
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   border-top: 1px solid #e2e8f0;
 }
 .ind-role {
   position: relative;
-  padding: 28px 0 28px 28px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: start;
+  padding: 22px 0 22px 28px;
   border-bottom: 1px solid #e2e8f0;
+}
+.ind-role-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  color: #1d4ed8;
+}
+.ind-role-ico svg {
+  display: block;
 }
 .ind-role::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 28px;
+  top: 22px;
   width: 3px;
-  height: 22px;
+  height: 44px;
   border-radius: 2px;
   background: #1d4ed8;
   transition: height 0.25s ease;
 }
 .ind-role:hover::before {
-  height: calc(100% - 56px);
+  height: calc(100% - 44px);
 }
 .ind-role h3 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-family: var(--display);
   font-weight: 400;
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1.2;
   letter-spacing: -0.01em;
   color: #08142a;
@@ -540,7 +623,7 @@
 }
 .ind-role p {
   margin: 0;
-  font-size: 17.5px;
+  font-size: 16.5px;
   line-height: 1.6;
   color: #475569;
 }
@@ -574,6 +657,81 @@
   font-size: 15.5px;
   line-height: 1.3;
   color: #1e3a8a;
+}
+
+/* ---------------- example candidate card (how it works) ---------------- */
+.ind-ex {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  gap: 64px;
+  align-items: center;
+  margin-top: 72px;
+  padding-top: 56px;
+  border-top: 1px solid #dbe5f6;
+}
+.ind-ex-h3 {
+  margin: 18px 0 14px;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: #08142a;
+  text-wrap: balance;
+}
+.ind-ex-h3 em {
+  font-style: italic;
+  color: #1d4ed8;
+}
+.ind-ex-text {
+  margin: 0;
+  max-width: 480px;
+  font-size: 17.5px;
+  line-height: 1.62;
+  color: #475569;
+}
+.ind-ex-card {
+  min-width: 0;
+  width: 100%;
+  max-width: 400px;
+  justify-self: end;
+}
+.ind-ex-card .cdc .cdc-title {
+  min-height: 0;
+}
+.ind-ex-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ind-ex-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* ---------------- comparison: green marks on our column ---------------- */
+.ind-yes-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ind-yes {
+  flex-shrink: 0;
+  display: inline-flex;
+  margin-top: 4px;
+  color: #16a34a;
+}
+.ind-yes svg {
+  display: block;
 }
 
 /* ---------------- timeline (how it works) ---------------- */
@@ -1158,8 +1316,24 @@
     border-top: 0;
     padding-top: 0;
   }
-  .ind-roles {
+  .ind-who {
     grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .ind-who-frame,
+  .ind-who-frame.is-executives {
+    aspect-ratio: 4 / 3;
+    max-height: 260px;
+    width: 100%;
+  }
+  .ind-ex {
+    grid-template-columns: 1fr;
+    gap: 36px;
+    margin-top: 56px;
+    padding-top: 44px;
+  }
+  .ind-ex-card {
+    justify-self: start;
   }
   .ind-tl {
     grid-template-columns: 1fr;
@@ -1340,13 +1514,20 @@
     font-size: 48px;
   }
   .ind-role {
-    padding: 24px 0 24px 22px;
+    padding: 20px 0 20px 18px;
+    column-gap: 14px;
   }
   .ind-role::before {
-    top: 24px;
+    top: 20px;
   }
   .ind-role:hover::before {
-    height: calc(100% - 48px);
+    height: calc(100% - 40px);
+  }
+  .ind-role h3 {
+    font-size: 22px;
+  }
+  .ind-ex-card {
+    max-width: none;
   }
   .ind-sheet-row {
     padding: 22px 20px;
@@ -1436,6 +1617,6 @@
     transition: none;
   }
   .ind-role:hover::before {
-    height: 22px;
+    height: 44px;
   }
 }

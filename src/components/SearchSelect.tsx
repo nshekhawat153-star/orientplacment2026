@@ -162,7 +162,9 @@ export function SearchSelect({
     const panel = panelRef.current;
     if (panel) {
       const r = panel.getBoundingClientRect();
-      const overflow = r.bottom + 12 - window.innerHeight;
+      // On phones a bar is fixed to the bottom of the screen (about 80px), so keep the list clear of it.
+      const guard = window.innerWidth <= 768 ? 84 : 0;
+      const overflow = r.bottom + 12 + guard - window.innerHeight;
       if (overflow > 0) window.scrollBy({ top: overflow, behavior: "smooth" });
     }
     inputRef.current?.focus({ preventScroll: true });

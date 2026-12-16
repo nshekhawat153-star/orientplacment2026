@@ -11,7 +11,6 @@ import { useLiveJobs } from "@/app/jobs/components/useLiveJobs";
 import { roleCityQuery } from "@/lib/job-view";
 import { OrionApiError, friendlyError, isValidResumeFile, postApplication, type JobsQuery } from "@/lib/orion-api";
 import { isLeadEmail } from "@/lib/crm-lead";
-import { CandidatePrivacy } from "@/components/CandidatePrivacy";
 import { PkHero, PkSection, PkFaq, PkCallCard, PkCheck, PkArrow } from "@/components/PageKit";
 
 type Mode = "any" | "on-site" | "hybrid";
@@ -19,11 +18,7 @@ type Mode = "any" | "on-site" | "hybrid";
 const FAQ = [
   {
     q: "Who reads my resume?",
-    a: "Our team, personally. It is never added to public databases, never indexed by search engines and never shared with a firm without your OK.",
-  },
-  {
-    q: "Can my current firm find out?",
-    a: "No. There is no public candidate directory, and Orion never contacts your current firm for references. Everything goes through your personal email or phone.",
+    a: "Our team, personally. We read every resume ourselves and reach out when a position fits.",
   },
   {
     q: "Does it cost me anything?",
@@ -31,7 +26,7 @@ const FAQ = [
   },
   {
     q: "What happens when I like an open role?",
-    a: "Our team calls you with the firm’s name, the partners, the culture, billable expectations and the full pay. Your resume goes to the firm only if you say yes.",
+    a: "Our team calls you with the firm’s name, the partners, the culture, billable expectations and the full pay. Then you decide whether to go ahead.",
   },
 ];
 
@@ -197,7 +192,7 @@ export function UploadResumeClient() {
 
   const uploadCard = (
     <div className="pk-form ur-up">
-      <span className="pk-form-k">Free · Private · Confidential</span>
+      <span className="pk-form-k">Free for candidates</span>
       <h2 className="pk-form-h">{ready ? "Resume added" : "Add your resume"}</h2>
 
       {ready ? (
@@ -225,7 +220,7 @@ export function UploadResumeClient() {
             </svg>
           </span>
           <b>Drop your resume here, or browse</b>
-          <span>PDF, DOC or DOCX · up to 10 MB · never posted anywhere</span>
+          <span>PDF, DOC or DOCX · up to 10 MB</span>
           {fileNote && <span role="alert" style={{ color: "#B42318" }}>{fileNote}</span>}
         </div>
       )}
@@ -252,7 +247,7 @@ export function UploadResumeClient() {
         ))}
 
       <p className="pk-form-fine">
-        <PkCheck size={12} /> No firm sees your name until you say yes.
+        <PkCheck size={12} /> Our team reads every resume personally.
       </p>
     </div>
   );
@@ -260,11 +255,11 @@ export function UploadResumeClient() {
   return (
     <div className="ur">
       <PkHero
-        eyebrow="For candidates · Free and confidential"
+        eyebrow="For candidates · Always free"
         title="Submit your resume."
         accent="See the open positions that fit."
-        lead="Your resume is shared only as a redacted resume, also called a blind resume, until you approve. Our team matches you to lateral open positions at boutique and mid-size firms across the country, with the pay shown when the firm shares it. Your current firm never finds out."
-        trustItems={["Free for candidates", "Name hidden until you say yes", "Current firm never contacted"]}
+        lead="Our team matches you to lateral open positions at boutique and mid-size firms across the country, with the pay shown when the firm shares it."
+        trustItems={["Free for candidates", "Read by our team", "Pay shown when the firm shares it"]}
         side={uploadCard}
       >
         <p className="ur-hero-alt">
@@ -340,7 +335,7 @@ export function UploadResumeClient() {
                   <span className="pk-form-done-ico" aria-hidden="true">
                     <PkCheck size={28} />
                   </span>
-                  <h3>Resume received, privately.</h3>
+                  <h3>Resume received.</h3>
                   <p>
                     Our team will reach you at <b>{email}</b> to talk about the open positions that fit.
                   </p>
@@ -392,9 +387,9 @@ export function UploadResumeClient() {
                   )}
                   {!attach && !sendError && <p style={{ margin: "10px 0 0", fontSize: 13.5, color: "#475569" }}>Attach your resume (PDF, DOC or DOCX) to send it. It&apos;s required.</p>}
                   <button type="submit" className="pk-btn is-primary ur-send-btn" disabled={sending || !name.trim() || !email.trim()} aria-busy={sending}>
-                    {sending ? "Sending…" : "Submit my resume confidentially"} {!sending && <PkArrow />}
+                    {sending ? "Sending…" : "Submit my resume"} {!sending && <PkArrow />}
                   </button>
-                  <p className="pk-form-fine">Not your work email. Nothing goes to a firm without your yes.</p>
+                  <p className="pk-form-fine">We&apos;ll reach out when a position fits.</p>
                 </form>
               )}
             </div>
@@ -445,17 +440,6 @@ export function UploadResumeClient() {
         </div>
       </PkSection>
 
-      {/* WHAT A FIRM SEES */}
-      <PkSection
-        tone="dark"
-        kicker="Your privacy"
-        title="What a firm sees"
-        accent="before you say yes."
-        lead="Firms see a redacted resume. Your identity stays with our team until you approve a specific firm."
-      >
-        <CandidatePrivacy />
-      </PkSection>
-
       {/* FAQ + CALL */}
       <PkSection tone="light">
         <div className="pk-split">
@@ -478,7 +462,7 @@ export function UploadResumeClient() {
             audience="candidate"
             title="Rather talk"
             accentWords="before you share?"
-            text="A private call with our team. We’ll tell you what the market looks like for you right now."
+            text="A quick call with our team. We’ll tell you what the market looks like for you right now."
           />
         </div>
       </PkSection>
