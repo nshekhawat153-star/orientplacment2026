@@ -56,7 +56,9 @@ export function salaryEmailModel(i: SalaryInput): SalaryEmailModel {
   const seen = new Set<string>();
   const sources: SalaryEmailModel["sources"] = [];
   const add = (text: string, url: string) => { if (!seen.has(text)) { seen.add(text); sources.push({ text, url }); } };
-  for (const id of [result.industry ? m.byLevel[i.seniority] ?? m.leadRow : null, ...Object.values(m.byLevel), m.leadRow]) {
+  // Only sources shown in this email: the industry box (if any) and the by-level rows.
+  const boxId = result.industry ? m.byLevel[i.seniority] ?? m.leadRow ?? m.industryRows[0] : null;
+  for (const id of [boxId, ...Object.values(m.byLevel)]) {
     const r = id ? INDUSTRY_ROW_BY_ID[id] : undefined;
     if (r) add(sourceName(r), r.url);
   }

@@ -25,7 +25,7 @@ import {
 import { TypingPhrase } from "./TypingPhrase";
 
 /** Phrases the hero heading types out, one after the other */
-const HIRE_PHRASES = ["juridical hire", "executive hire", "finance hire"];
+const HIRE_PHRASES = ["attorney hire", "paralegal hire", "accounting hire", "finance hire", "executive hire", "leadership hire"];
 
 const TYPE_LINES = [
   // Legal, executive and finance in turn, three examples each
@@ -499,7 +499,7 @@ export function HomeHeroSearch() {
           )}
 
           <p className="hhs-results-foot">
-            Resumes stay redacted until the fee agreement is in place and the candidate approves. Sample profiles are labelled.
+            Resumes stay redacted until the fee agreement is in place. Sample profiles are labelled.
           </p>
         </section>
       )}

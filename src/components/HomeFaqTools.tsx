@@ -38,19 +38,19 @@ export const HOME_FAQS: Array<{ q: string; a: string }> = [
 
 const TOOLS = [
   {
-    href: "/resources?industry=legal",
+    href: "/resources#legal",
     icon: "chart",
     title: "Legal hiring guides",
     line: "Pay, job boards, sources and a hiring kit",
   },
   {
-    href: "/resources?industry=finance",
+    href: "/resources#finance",
     icon: "doc",
     title: "Finance and accounting guides",
     line: "Pay, job boards, sources and a hiring kit",
   },
   {
-    href: "/resources?industry=executive",
+    href: "/resources#executive",
     icon: "post",
     title: "Executive guides",
     line: "Pay, job boards, sources and a hiring kit",

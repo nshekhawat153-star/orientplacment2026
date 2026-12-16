@@ -11,13 +11,13 @@ const STEPS = [
   {
     n: "01",
     t: "Request a profile",
-    d: "Pick the candidates you like. It’s free and the candidate’s name stays private until the fee agreement is signed and they approve.",
+    d: "Pick the candidates you like. It’s free and the candidate’s name stays private until the fee agreement is signed.",
     tag: "No fee to look",
   },
   {
     n: "02",
     t: "Get the full resume",
-    d: "Once the fee agreement is signed and the candidate approves, the name, resume and Justin’s screening notes land in your inbox soon after.",
+    d: "Once the fee agreement is signed, the name, resume and Justin’s screening notes land in your inbox soon after.",
     tag: "After you ask",
   },
   {

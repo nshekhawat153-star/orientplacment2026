@@ -1,6 +1,8 @@
 // Salary result for one input (server side only: it reads the BLS data, which must not ship to the browser).
 // Up to two labelled boxes: (1) the industry source row for the level, (2) BLS metro (else national) P25 to P75 and median.
-// "Checking my own pay" compares the current base with the first available range: the industry row for the level, else BLS P25-P75.
+// "Checking my own pay" compares the current base with the BLS figures for the mapped occupation (metro when the metro box shows
+// metro figures, else national): the 25th to 75th percentile wages when BLS publishes both, else the median only. Only when the
+// family has no BLS occupation does it fall back to the range of the industry row (NALP, ACC or CEG), if that row has one.
 // (Orion's own placement bands were removed from the salary pages on 16 Dec 2026.)
 import { FAMILY_BY_ID, INDUSTRY_LABEL, SENIORITY_LABELS, roleToFamily } from "../hiring/families";
 import type { Industry, Seniority } from "../hiring/types";
@@ -31,7 +33,6 @@ const dollars = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /** The range an industry row offers for the "below / within / above" line, or null when the row has no natural range. */
 export function rangeOfRow(r: IndustryRow): [number, number] | null {
-  if (r.publisher === "Robert Half") return [r.values[0]!, r.values[2]!];
   const lo = r.columns.indexOf("25th percentile");
   const hi = r.columns.indexOf("75th percentile");
   if (lo >= 0 && hi >= 0) return [r.values[lo]!, r.values[hi]!];
@@ -46,7 +47,8 @@ export function computeSalaryResult(i: SalaryInput): SalaryResult {
   const m = PAY_MAP_BY_FAMILY[family];
   const remote = i.city === "Remote (US)";
   const place = remote ? "remote (US)" : i.city;
-  let first: { range: [number, number]; source: string } | null = null;
+  let industryRange: { range: [number, number]; source: string } | null = null;
+  let blsUsed: { range: [number, number] | null; median: number | null; source: string } | null = null;
 
   let industry: IndustryBox | null = null;
   const rowId = m.byLevel[i.seniority] ?? m.leadRow ?? m.industryRows[0];
@@ -61,7 +63,7 @@ export function computeSalaryResult(i: SalaryInput): SalaryResult {
       url: row.url,
     };
     const r = rangeOfRow(row);
-    if (!first && r) first = { range: r, source: `${sourceName(row)}, ${row.title}` };
+    if (r) industryRange = { range: r, source: `${sourceName(row)}, ${row.title}` };
   }
 
   let bls: BlsBox | null = null;
@@ -83,17 +85,25 @@ export function computeSalaryResult(i: SalaryInput): SalaryResult {
       p75: fmtBls(src.p75),
       url: "https://www.bls.gov/oes/",
     };
-    if (!first && typeof src.p25 === "number" && typeof src.p75 === "number") first = { range: [src.p25, src.p75], source: `U.S. Bureau of Labor Statistics, ${bls.area}, ${nat.title}` };
+    const both = typeof src.p25 === "number" && typeof src.p75 === "number";
+    const med = typeof src.median === "number" ? src.median : null;
+    if (both || med !== null) blsUsed = { range: both ? [src.p25 as number, src.p75 as number] : null, median: med, source: `U.S. Bureau of Labor Statistics, OEWS May 2025, ${bls.area}, ${nat.title}` };
   }
 
   let ownPay: SalaryResult["ownPay"] = null;
-  if (i.audience === "self" && i.currentBase && first) {
+  if (i.audience === "self" && i.currentBase) {
     const base = i.currentBase;
-    ownPay = {
-      line: base < first.range[0] ? RESULT_COPY.salary.below : base > first.range[1] ? RESULT_COPY.salary.above : RESULT_COPY.salary.within,
-      usedSource: first.source,
-      usedRange: `${dollars(first.range[0])} to ${dollars(first.range[1])}`,
-    };
+    const C = RESULT_COPY.salary;
+    if (blsUsed && blsUsed.range) {
+      const [lo, hi] = blsUsed.range;
+      ownPay = { line: base < lo ? C.below(C.refBlsRange) : base > hi ? C.above(C.refBlsRange) : C.within(C.refBlsRange), usedSource: blsUsed.source, usedRange: `25th to 75th percentile wages, ${dollars(lo)} to ${dollars(hi)}` };
+    } else if (blsUsed && blsUsed.median !== null) {
+      const md = blsUsed.median;
+      ownPay = { line: base < md ? C.below(C.refBlsMedian) : base > md ? C.above(C.refBlsMedian) : C.atMedian, usedSource: blsUsed.source, usedRange: `median wage, ${dollars(md)} (BLS did not publish both percentiles here)` };
+    } else if (industryRange) {
+      const [lo, hi] = industryRange.range;
+      ownPay = { line: base < lo ? C.below(C.refIndustryRange) : base > hi ? C.above(C.refIndustryRange) : C.within(C.refIndustryRange), usedSource: industryRange.source, usedRange: `${dollars(lo)} to ${dollars(hi)}` };
+    }
   }
 
   return {

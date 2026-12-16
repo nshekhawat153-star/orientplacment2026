@@ -1,7 +1,6 @@
 // Salary data entry point: BLS (generated), industry sources, Orion bands and the family map, plus small pure helpers.
 import { BLS_CITY_TO_AREA, BLS_METROS, BLS_NATIONAL } from "./bls";
 import type { BlsCell, BlsMetroRow, BlsRow } from "./bls";
-import { INDUSTRY_ROW_BY_ID } from "./industry";
 import { PAY_MAP_BY_FAMILY } from "./payMap";
 import type { IndustryRow } from "./types";
 
@@ -10,7 +9,6 @@ export * from "./bls";
 export { INDUSTRY_ROWS, INDUSTRY_ROW_BY_ID, SOURCE_NOTES_NOT_USED } from "./industry";
 export { PAY_MAP, PAY_MAP_BY_FAMILY } from "./payMap";
 export { sourceName, sourceFraming, BLS_CAPTION, BLS_URL } from "./caption";
-import { sourceName } from "./caption";
 export { bands, roles, cities, expBands, asOf, source, ORION_LABEL, SENIORITY_TO_BAND } from "./orion";
 
 /** Employment is a head count: "754,500", never money. */
@@ -43,25 +41,18 @@ export function metroTable(soc: string): BlsMetroRow[] {
   return (BLS_METROS[soc] || []).filter((m) => m.top25).sort((a, b) => med(b) - med(a));
 }
 
-/**
- * "Market reference" line for a kit: the first industry row for the family at its mid level, else the primary BLS national
- * median when the fit is not weak. Returns null when the salary data has nothing for the family.
- */
+/** BLS OEWS page for one occupation, e.g. 23-2011 -> https://www.bls.gov/oes/current/oes232011.htm */
+export const blsOccupationUrl = (soc: string) => `https://www.bls.gov/oes/current/oes${soc.replace("-", "")}.htm`;
 
+/**
+ * "Market reference" line for a kit: the BLS OEWS national median annual wage for the family's primary mapped occupation.
+ * Returns null when the family has no BLS occupation or BLS does not publish the median.
+ */
 export function marketReference(family: string): { text: string; url: string } | null {
   const m = PAY_MAP_BY_FAMILY[family];
-  if (!m) return null;
-  const id = m.leadRow;
-  const row = id ? INDUSTRY_ROW_BY_ID[id] : undefined;
-  if (row) {
-    const i = row.columns.findIndex((c) => /median|mid/i.test(c));
-    const k = i >= 0 ? i : 0;
-    const what = row.publisher === "Robert Half" ? "mid-level starting compensation" : row.columns[k].toLowerCase();
-    return { text: `Market reference: ${row.title}, ${what} ${fmtIndustry(row, k)} (${sourceName(row)})`, url: row.url };
-  }
-  const soc = m.fit !== "weak" ? m.soc[0] : undefined;
+  const soc = m?.soc[0];
   const n = soc ? BLS_NATIONAL[soc] : undefined;
   const med = n ? fmtBls(n.median) : null;
-  if (n && med) return { text: `Market reference: ${n.title}, median wage ${med} (U.S. Bureau of Labor Statistics)`, url: "https://www.bls.gov/oes/" };
-  return null;
+  if (!n || !med || !soc) return null;
+  return { text: `Market reference: ${n.title} median annual wage ${med} (BLS OEWS, May 2025)`, url: blsOccupationUrl(soc) };
 }

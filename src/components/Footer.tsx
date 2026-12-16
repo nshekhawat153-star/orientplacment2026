@@ -30,9 +30,9 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
     title: "Hiring resources",
     links: [
-      ["Legal hiring guides", "/resources?industry=legal"],
-      ["Finance and accounting guides", "/resources?industry=finance"],
-      ["Executive guides", "/resources?industry=executive"],
+      ["Legal hiring guides", "/resources#legal"],
+      ["Finance and accounting guides", "/resources#finance"],
+      ["Executive guides", "/resources#executive"],
       ["All resources", "/resources"],
     ],
   },
@@ -40,7 +40,7 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
     title: "For candidates",
     links: [
       ["Open jobs", "/jobs"],
-      // Only pages being promoted (owner, 14 Dec 2026); resume upload and salary check are not linked here for now
+      ["Salary check", "/salary-check"],
     ],
   },
   {

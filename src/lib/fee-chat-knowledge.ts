@@ -166,7 +166,7 @@ Never describe any of these as available, possible or negotiable. Say what the a
 
 SIGNING AND PROCESS
 - The firm sees a redacted resume first, with identifying details such as the candidate's name and current firm removed so their search stays confidential. To see one you give a work email.
-- Full details are shared once the fee agreement is signed and the candidate approves. This protects the candidate's confidentiality, which is why the firm signs first.
+- Full details are shared once the fee agreement is signed.
 - Signing in this window means typing your name, title and law firm, ticking the box that confirms you can sign for your firm, and pressing the "Sign the fee agreement" button. The typed name becomes the signature.
 - "Send to my partner to sign" emails a partner a secure sign link, so someone else at the firm can sign.
 - After the firm signs, we ask the candidate to approve, then we email the firm the candidate's name and contact details.

@@ -184,11 +184,11 @@ export function ScreenProfile({
                 <h3 className="fc-meet-h">Want to meet this candidate?</h3>
                 <p className="fc-meet-p">
                   You&apos;re reading a <b>redacted resume</b>. To meet this candidate, sign our short fee agreement.
-                  Once it&apos;s signed and the candidate approves, we share their name and contact details.
+                  Once it&apos;s signed, we share their name and contact details.
                 </p>
 
                 <button type="button" className="fc-side-cta is-primary" onClick={() => onOpenTermsModal(c)}>
-                  Sign the fee agreement →
+                  Review the fee agreement →
                 </button>
               </div>
             )}
