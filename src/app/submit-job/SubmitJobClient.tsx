@@ -804,7 +804,7 @@ export function SubmitJobClient() {
                   ) : (
                     <p className="sj-verdict">Add your pay range in the form to see where it sits.</p>
                   )}
-                  <Link href={`/salaries?role=${previewRoleSlug}&city=${previewCitySlug}`} className="sj-market-link">
+                  <Link href={`/salaries/legal?role=${previewRoleSlug}&city=${previewCitySlug}`} className="sj-market-link">
                     Full salary guide <PkArrow size={14} />
                   </Link>
                 </>
@@ -899,7 +899,7 @@ export function SubmitJobClient() {
               <span className="sj-kicker"><span aria-hidden="true" />Questions</span>
               <h2 className="sj-h2">Before you <em>start.</em></h2>
               <p className="sj-lead">
-                Not sure what to include? Start from a <Link href="/hiring-kit">hiring kit</Link>, or describe the role in your own words.
+                Not sure what to include? Start from a <Link href="/resources">hiring kit</Link>, or describe the role in your own words.
               </p>
             </div>
             <div className="sj-faq">

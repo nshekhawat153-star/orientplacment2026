@@ -38,28 +38,28 @@ export const HOME_FAQS: Array<{ q: string; a: string }> = [
 
 const TOOLS = [
   {
-    href: "/salaries",
+    href: "/resources?industry=legal",
     icon: "chart",
-    title: "Salary guides",
-    line: "Pay bands by practice, city and years",
+    title: "Legal hiring guides",
+    line: "Pay, job boards, sources and a hiring kit",
   },
   {
-    href: "/hiring-kit",
+    href: "/resources?industry=finance",
     icon: "doc",
-    title: "Hiring kits",
-    line: "Job description, interview questions, scorecard",
+    title: "Finance and accounting guides",
+    line: "Pay, job boards, sources and a hiring kit",
   },
   {
-    href: "/where-to-post-a-job",
+    href: "/resources?industry=executive",
     icon: "post",
-    title: "Where to post a job",
-    line: "Legal job boards compared, with real prices",
+    title: "Executive guides",
+    line: "Pay, job boards, sources and a hiring kit",
   },
   {
-    href: "/where-to-hire-from",
+    href: "/resources",
     icon: "school",
-    title: "Where to hire from",
-    line: "Law schools, paralegal programs and bar groups",
+    title: "All hiring guides",
+    line: "Every guide in one place",
   },
 ];
 

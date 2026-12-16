@@ -30,11 +30,10 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
   {
     title: "Hiring resources",
     links: [
-      ["Salary guides", "/salaries"],
-      ["Hiring kits", "/hiring-kit"],
-      ["Where to post a job", "/where-to-post-a-job"],
-      ["Where to hire from", "/where-to-hire-from"],
-      ["Resources", "/resources"],
+      ["Legal hiring guides", "/resources?industry=legal"],
+      ["Finance and accounting guides", "/resources?industry=finance"],
+      ["Executive guides", "/resources?industry=executive"],
+      ["All resources", "/resources"],
     ],
   },
   {

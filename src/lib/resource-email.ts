@@ -6,12 +6,16 @@
   Content rules (CLAUDE.md, orion-website-content skill): verified facts only, never a fee percentage,
   no phone numbers, no founder emails, plain warm words.
 */
-import { bands, cities, expBands, roles, asOf } from "@/data";
 import { wrapEmail, siteUrl, EMAIL_COLORS, EMAIL_FONTS } from "@/lib/email-template";
-import { buildKit, PAY_RULES_NOTE } from "@/app/hiring-kit/kitBuild";
-import { getToolData } from "@/components/leadtool/toolData";
-import * as post from "@/data/whereToPost";
-import * as hire from "@/data/whereToHire";
+import { salaryEmailModel } from "@/data/pay/emailModel";
+import { kitView } from "@/data/kits/view";
+import { ONET_LINE } from "@/data/kits/attribution";
+import { NOT_ASK_NOTE, sourceShort } from "@/data/kits/whatNotToAsk";
+import { BLS_CAPTION } from "@/data/pay/caption";
+import { roleForSubject } from "@/data/hiring/emailModel";
+import { US_CITY_OPTIONS } from "@/data/usCities";
+import { buildGuideModel, detailFor, type GuideModel } from "@/data/hiring/emailModel";
+import type { Arrangement, Industry, Seniority, Timeline } from "@/data/hiring/types";
 import type { LeadRecord } from "@/lib/lead";
 
 const { BLUE, INK, MUTED, PAPER } = EMAIL_COLORS;
@@ -26,29 +30,14 @@ const esc = (s: string) =>
 
 const abs = (href: string) => (/^https?:\/\//.test(href) ? href : `${siteUrl()}${href.startsWith("/") ? "" : "/"}${href}`);
 
-const TOKEN = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g;
-const LINK = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
-
-/** The site's inline markup (**bold**, [label](url)) as email HTML. */
-function rich(text: string): string {
-  return text
-    .split(TOKEN)
-    .filter((p) => p !== "")
-    .map((p) => {
-      if (p.startsWith("**") && p.endsWith("**")) return `<strong>${esc(p.slice(2, -2))}</strong>`;
-      const m = LINK.exec(p);
-      if (m) return `<a href="${esc(abs(m[2]))}" target="_blank" style="color:${BLUE};text-decoration:underline;">${esc(m[1])}</a>`;
-      return esc(p);
-    })
-    .join("");
-}
-
 /** The same markup as plain text: "label (url)". */
 function plain(text: string): string {
   return text.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, l, h) => `${l} (${abs(h)})`);
 }
 
-const first = (name: string) => name.trim().split(/\s+/)[0] || "there";
+/** First name for the greeting: leading honorifics (Mr, Mrs, Ms, Miss, Dr, Prof, with or without a period) are skipped. */
+const HONORIFIC = /^(mr|mrs|ms|miss|dr|prof)\.?$/i;
+const first = (name: string) => name.trim().split(/\s+/).find((t) => t && !HONORIFIC.test(t.replace(/[,]+$/, ""))) ?? "there";
 
 const P = (html: string, extra = "") =>
   `<p style="margin:0 0 16px;font-family:${SANS};font-size:15.5px;line-height:1.65;color:${INK};${extra}">${html}</p>`;
@@ -64,6 +53,9 @@ const PRE = (t: string) =>
   `<div style="margin:0 0 18px;padding:18px 20px;background:${PAPER};border:1px solid #E4E2DA;border-radius:10px;font-family:${SANS};font-size:14px;line-height:1.6;color:${INK};white-space:pre-wrap;">${esc(t)}</div>`;
 const NOTE = (html: string) =>
   `<p style="margin:0 0 16px;font-family:${SANS};font-size:13px;line-height:1.6;color:${MUTED};">${html}</p>`;
+/** A source or note line: small, italic and light, so it stays in the background. */
+const SMALL = (html: string, style = "") =>
+  `<p style="margin:0 0 16px;font-family:${SANS};font-size:12.5px;line-height:1.5;font-style:italic;color:${MUTED};${style}">${html}</p>`;
 const BUTTON = (label: string, href: string) =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 20px;"><tr><td style="border-radius:10px;background:${BLUE};"><a href="${esc(
     abs(href),
@@ -90,12 +82,6 @@ function table(head: string[], rows: string[][]): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;border-collapse:collapse;border:1px solid #E2E8F0;border-radius:10px;">${th ? `<tr>${th}</tr>` : ""}${tr}</table>`;
 }
 
-const textTable = (head: string[], rows: string[][]) => [head.join(" | "), ...rows.map((r) => r.map((c) => plain(c.replace(/<[^>]+>/g, ""))).join(" | "))].join("\n");
-
-const kRange = (r: [number, number]) => `$${r[0]}k–$${r[1]}k`;
-const roleName = (slug: unknown) => roles.find((r) => r.slug === slug)?.name ?? "";
-const cityOf = (slug: unknown) => cities.find((c) => c.slug === slug);
-
 /* ---------------- closing blocks ---------------- */
 
 function employerClose(): { html: string; text: string } {
@@ -121,47 +107,81 @@ function candidateClose(): { html: string; text: string } {
 
 /* ---------------- one builder per resource ---------------- */
 
+const employerGuideClose = () => guideClose();
+
 function salary(lead: LeadRecord) {
   const d = lead.details;
-  const role = roleName(d.role);
-  const city = cityOf(d.city);
-  const exp = expBands.find((b) => b.key === d.exp);
-  const band = city ? bands[city.slug]?.[String(d.role)] : undefined;
-  const houston = city && city.slug !== "houston-tx" ? bands["houston-tx"]?.[String(d.role)] : undefined;
-  const where = city ? `${city.name}, ${city.state}` : "";
-  const rows = (b: typeof band) =>
-    expBands.map((x) => [
-      `${esc(x.label)}${x.key === exp?.key ? ` <span style="color:${BLUE};font-weight:600;">&middot; ${d.audience === "candidate" ? "your level" : "your hire&rsquo;s level"}</span>` : ""}`,
-      esc(kRange(b![x.key as "b1"])),
-    ]);
+  const m = salaryEmailModel({
+    audience: d.audience === "self" ? "self" : "hiring",
+    industry: d.industry as Industry,
+    role: String(d.role),
+    seniority: d.seniority as Seniority,
+    city: String(d.city),
+    currentBase: typeof d.currentBase === "number" ? d.currentBase : undefined,
+  });
+  const r = m.result;
+  const self = m.audience === "self";
+  let html = P(`Here is the pay report for <strong>${esc(m.role)}</strong> in ${esc(m.place)}.`);
+  let text = `Here is the pay report for ${m.role} in ${m.place}.\n`;
 
-  let html = H2(`${role} pay in ${where}`);
-  let text = `${role} pay in ${where}\n`;
-  if (band) {
-    html +=
-      P(`Median base: <strong>$${band.median}k</strong> &nbsp;&middot;&nbsp; Typical experience: ${esc(band.typical)}`) +
-      table(["Experience", "Base pay per year"], rows(band)) +
-      P(
-        d.audience === "candidate"
-          ? "Compare your own base with the range for your level. If you sit below it, that&rsquo;s worth raising at your next review, or when you talk to a new firm."
-          : "An offer inside the range for your hire&rsquo;s level is in line with the market.",
-      );
-    text += `Median base: $${band.median}k. Typical experience: ${band.typical}.\n${textTable(["Experience", "Base pay per year"], rows(band))}\n`;
-  } else {
-    html += P(`We don&rsquo;t have a verified band for ${esc(role.toLowerCase())} in ${esc(where)} yet. Our team will follow up with figures for your search.`);
-    text += `We don't have a verified band for ${role.toLowerCase()} in ${where} yet. Our team will follow up with figures for your search.\n`;
-    if (houston) {
-      html += LABEL("Houston, for reference only") + table(["Experience", "Base pay per year"], rows(houston));
-      text += `Houston, for reference only:\n${textTable(["Experience", "Base pay per year"], rows(houston))}\n`;
-    }
+  // 1. Your figures (the same boxes as on the page)
+  html += H2("1. Your figures");
+  text += "\n1. YOUR FIGURES\n";
+  if (r.industry) {
+    const i = r.industry;
+    html += LABEL(i.heading) + P(esc(i.title), "margin:0 0 6px;") + table(i.figures.map((f) => f.label), [i.figures.map((f) => esc(f.value))]) +
+      SMALL(`<a href="${esc(i.url)}" target="_blank" style="color:${MUTED};">${esc(i.source)}</a>${i.framing ? `. ${esc(i.framing)}` : "."}`);
+    text += `\n${i.heading}\n${i.title}\n${i.figures.map((f) => `- ${f.label}: ${f.value}`).join("\n")}\n${i.source}${i.framing ? `. ${i.framing}` : "."} ${i.url}\n`;
   }
-  const src = `Pay bands from Orion placement data and verified market records, ${asOf}. Base pay only; bonuses and equity are separate.`;
-  html += NOTE(esc(src));
-  text += `\n${src}\n`;
-  const close = d.audience === "candidate" ? candidateClose() : employerClose();
+  if (r.bls) {
+    const b = r.bls;
+    const scope = b.scope === "metro" ? b.area : "national";
+    html += LABEL(b.heading) + P(`${esc(b.occupation)}, ${esc(scope)}`, "margin:0 0 6px;") +
+      table(["25th to 75th percentile", "Median"], [[esc(b.p25 && b.p75 ? `${b.p25} to ${b.p75}` : "\u2013"), esc(b.median ?? "\u2013")]]) +
+      SMALL(`<a href="${esc(b.url)}" target="_blank" style="color:${MUTED};">${esc(BLS_CAPTION)}</a>.`);
+    text += `\n${b.heading}\n${b.occupation}, ${scope}\n25th to 75th percentile: ${b.p25 && b.p75 ? `${b.p25} to ${b.p75}` : "-"}. Median: ${b.median ?? "-"}.\n${BLS_CAPTION}. ${b.url}\n`;
+  }
+  if (!r.industry && !r.bls) {
+    html += P("We don&rsquo;t have a published figure we can verify for this role yet.");
+    text += "We don't have a published figure we can verify for this role yet.\n";
+  }
+  if (r.ownPay) {
+    html += P(`<strong>Your pay.</strong> ${esc(r.ownPay.line)} <span style="color:${MUTED};">Range used: ${esc(r.ownPay.usedSource)}, ${esc(r.ownPay.usedRange)}.</span>`);
+    text += `\nYour pay: ${r.ownPay.line} Range used: ${r.ownPay.usedSource}, ${r.ownPay.usedRange}.\n`;
+  }
+
+  // 2. By level
+  if (m.byLevel.length) {
+    html += H2("2. Pay by level") + m.byLevel.map((l) => LABEL(l.label) + UL(l.lines.map(esc))).join("");
+    text += `\n2. PAY BY LEVEL\n${m.byLevel.map((l) => `${l.label}\n${l.lines.map((x) => `- ${x}`).join("\n")}`).join("\n")}\n`;
+  }
+
+  // 3. How the metro compares
+  if (m.metros) {
+    const mt = m.metros;
+    html += H2(`3. How ${esc(m.place)} compares`) + NOTE(esc(mt.heading)) + table(["Metropolitan area", "Median wage"], [...mt.rows.map((x) => [esc(x.area), esc(x.median)]), ["United States (national)", esc(mt.national ?? "\u2013")]]);
+    text += `\n3. HOW ${m.place.toUpperCase()} COMPARES\n${mt.heading}\n${mt.rows.map((x) => `- ${x.area}: ${x.median}`).join("\n")}\n- United States (national): ${mt.national ?? "Not published"}\n`;
+  }
+
+  // 4. What moves pay
+  html += H2("4. What moves pay") + UL(m.moves.map(esc));
+  text += `\n4. WHAT MOVES PAY\n${m.moves.map((x) => `- ${x}`).join("\n")}\n`;
+
+  // 5. Show the pay in postings (only when a verified row exists for the state)
+  if (m.payLaw) {
+    const l = m.payLaw;
+    html += H2("5. Show the pay in postings") + P(`<strong>${esc(l.place)}.</strong> ${esc(l.rule)} Covers: ${esc(l.whoItCovers)}. ${l.from === "In effect" ? "In effect." : `Since ${esc(l.from)}.`} <a href="${esc(l.source)}" target="_blank" style="color:${BLUE};">Official page</a>`) + NOTE(esc(m.payLawLine));
+    text += `\n5. SHOW THE PAY IN POSTINGS\n${l.place}. ${l.rule} Covers: ${l.whoItCovers}. ${l.from === "In effect" ? "In effect." : `Since ${l.from}.`}\n${l.source}\n${m.payLawLine}\n`;
+  }
+
+  // 6. Sources and dates
+  html += H2("Sources") + UL(m.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" style="color:${BLUE};">${esc(x.text)}</a>`));
+  text += `\nSOURCES\n${m.sources.map((x) => `- ${x.text}: ${x.url}`).join("\n")}\n`;
+
+  const close = self ? candidateClose() : employerGuideClose();
   return {
-    subject: `Your salary guide: ${role}, ${where}`,
-    preheader: band ? `Median base $${band.median}k, with the range for each experience level.` : "Your salary guide request.",
+    subject: m.subject,
+    preheader: "Your pay figures, each with its source.",
     html: html + close.html,
     text: `${text}\n${close.text}`,
   };
@@ -169,54 +189,72 @@ function salary(lead: LeadRecord) {
 
 function kit(lead: LeadRecord) {
   const d = lead.details;
-  const k = buildKit(
-    {
-      role: String(d.role),
-      seniority: String(d.seniority),
-      arrangement: (d.arrangement as "on-site" | "hybrid" | "remote") || "on-site",
-      city: String(d.city ?? ""),
-      firm: lead.firm,
-    },
-    getToolData(),
-  );
-  const total = k.rows.reduce((a, r) => a + r.w, 0);
+  const k = kitView({
+    industry: d.industry as Industry,
+    role: String(d.role),
+    seniority: d.seniority as Seniority,
+    arrangement: d.arrangement as Arrangement,
+    city: typeof d.city === "string" ? d.city : undefined,
+  });
+  const role = roleForSubject(String(d.role)) || k.title;
+  const total = k.scorecard.reduce((a, r) => a + r.weight, 0);
   const score = table(
-    ["What to look for", "Weight"],
-    k.rows.map((r) => [`${esc(r.k)}<br><span style="font-weight:400;color:${MUTED};font-size:13.5px;">${esc(r.hint)}</span>`, String(r.w)]),
+    ["What to look for", "Suggested weight"],
+    k.scorecard.map((r) => [`${esc(r.criterion)}<br><span style="font-weight:400;color:${MUTED};font-size:13.5px;">${esc(r.hint)}</span>`, String(r.weight)]),
   );
+  const reqs = [...k.requirements.map(esc), ...k.credentials.map((c) => `${esc(c.name)}: ${esc(c.line)} <a href="${esc(c.url)}" target="_blank" style="color:${BLUE};">${esc(c.body)}</a>`)];
   const html =
-    P(`Here is your hiring kit for <strong>${esc(k.title)}</strong>. Copy each part into your own documents and edit the bracketed lines for your firm.`) +
+    P(`Here is your hiring kit for <strong>${esc(role)}</strong>. Copy the job description into your own document and add your details.`) +
     H2("1. Job description") +
-    PRE(k.jd) +
-    H2("2. Interview questions") +
-    PRE(k.questions) +
+    P(`<strong>${esc(role)}</strong>`, "margin-bottom:6px;") +
+    P(esc(k.summary)) +
+    LABEL("Duties") + UL(k.duties.map(esc)) +
+    LABEL("Requirements") + UL(reqs) +
+    P(`<strong>Work arrangement:</strong> ${esc(k.arrangementLine)}.`) +
+    (k.marketReference ? SMALL(`<a href="${esc(k.marketReference.url)}" target="_blank" style="color:${MUTED};">${esc(k.marketReference.text)}</a>`) : "") +
+    H2("2. Interview questions") + `<ol style="margin:0 0 18px;padding:0 0 0 22px;font-family:${SANS};font-size:15px;line-height:1.6;color:${INK};">${k.questions.map((q) => `<li style="margin:0 0 8px;">${esc(q)}</li>`).join("")}</ol>` +
     H2("3. Scorecard") +
-    P(`After each interview, rate every line from 1 to 5, then weigh it. The weights add up to ${total}.`) +
+    P(`After each interview, rate every line from 1 to 5, then weigh it. The weights are our suggestion and add up to ${total}. Change them to fit your role.`) +
     score +
-    H2("4. Offer outline") +
-    PRE(k.offer) +
-    NOTE(esc(PAY_RULES_NOTE)) +
-    employerClose().html;
+    H2("4. Offer outline") + UL(k.offer.map((o) => `<strong>${esc(o.item)}.</strong> ${esc(o.text)}`)) + NOTE(esc(k.offerNote)) +
+    H2("What not to ask") +
+    UL(k.notAsk.map((w) => `<strong>${esc(w.topic)}.</strong> Avoid: ${esc(w.avoid)} Instead: ${esc(w.instead)} <a href="${esc(w.url)}" target="_blank" style="color:${MUTED};font-size:13px;font-style:italic;">${esc(sourceShort(w.url))}</a>`)) +
+    SMALL(esc(NOT_ASK_NOTE)) +
+    guideClose().html +
+    SMALL(`<a href="${esc(ONET_LINE.url)}" target="_blank" style="color:${MUTED};">${esc(ONET_LINE.text)}</a>`);
   const text = [
-    `Your hiring kit: ${k.title}`,
+    `Here is your hiring kit for ${role}.`,
     "",
     "1. JOB DESCRIPTION",
-    k.jd,
+    role,
+    k.summary,
+    "Duties:",
+    ...k.duties.map((x) => `- ${x}`),
+    "Requirements:",
+    ...k.requirements.map((x) => `- ${x}`),
+    ...k.credentials.map((c) => `- ${c.name}: ${c.line} (${c.url})`),
+    `Work arrangement: ${k.arrangementLine}.`,
+    ...(k.marketReference ? [`${k.marketReference.text} (${k.marketReference.url})`] : []),
     "",
     "2. INTERVIEW QUESTIONS",
-    k.questions,
+    ...k.questions.map((q, i) => `${i + 1}. ${q}`),
     "",
-    "3. SCORECARD (rate each 1 to 5, then weigh it)",
-    ...k.rows.map((r) => `- ${r.k} (weight ${r.w}): ${r.hint}`),
+    `3. SCORECARD (rate each 1 to 5, then weigh it; suggested weights add up to ${total})`,
+    ...k.scorecard.map((r) => `- ${r.criterion} (weight ${r.weight}): ${r.hint}`),
     "",
     "4. OFFER OUTLINE",
-    k.offer,
+    ...k.offer.map((o) => `- ${o.item}. ${o.text}`),
+    k.offerNote,
     "",
-    PAY_RULES_NOTE,
+    "WHAT NOT TO ASK",
+    ...k.notAsk.map((w) => `- ${w.topic}. Avoid: ${w.avoid} Instead: ${w.instead} (${sourceShort(w.url)}: ${w.url})`),
+    NOT_ASK_NOTE,
     "",
-    employerClose().text,
+    guideClose().text,
+    "",
+    `${ONET_LINE.text} ${ONET_LINE.url}`,
   ].join("\n");
-  return { subject: `Your hiring kit: ${k.title}`, preheader: "Job description, interview questions, scorecard and offer outline.", html, text };
+  return { subject: `Your hiring kit: ${role}`, preheader: "Job description, interview questions, scorecard and offer outline.", html, text };
 }
 
 const INDUSTRY: Record<string, string> = { finance: "finance and accounting", executives: "senior leadership" };
@@ -232,93 +270,108 @@ function kitRequest(lead: LeadRecord) {
   return { subject: "We're putting your hiring kit together", preheader: "Our team will email it to you.", html, text };
 }
 
-/* Where to post a job: the boards that fit the role, with the published prices */
-const ROLE_TYPES: Record<string, string> = {
-  attorney: "an experienced attorney",
-  new: "a law clerk or first-year associate",
-  paralegal: "a paralegal or legal assistant",
+/* Where to post a job / Where to hire from: one guide per request, built from src/data/hiring */
+const CITY_VALUES = new Set(US_CITY_OPTIONS.map((o) => o.value));
+const stateOfCity = (city: unknown): string | null => {
+  if (typeof city !== "string" || !CITY_VALUES.has(city)) return null;
+  const m = /, ([A-Z]{2})$/.exec(city);
+  return m ? m[1] : null;
 };
 
-function venueHtml(v: { name: string; text: string; bestFor?: string; source?: string }) {
-  return `<li style="margin:0 0 12px;"><strong>${esc(v.name)}.</strong> ${rich(v.text)}${v.bestFor ? `<br><span style="color:${MUTED};font-size:14px;">Best for ${esc(v.bestFor)}</span>` : ""}${v.source ? `<br><span style="color:${MUTED};font-size:13px;">${rich(v.source)}</span>` : ""}</li>`;
+function guideModel(lead: LeadRecord): GuideModel {
+  const d = lead.details;
+  return buildGuideModel({
+    side: lead.kind === "post" ? "post" : "hire",
+    industry: d.industry as Industry,
+    family: String(d.family),
+    seniority: d.seniority as Seniority,
+    timeline: d.timeline as Timeline,
+    arrangement: d.arrangement as Arrangement,
+    state: stateOfCity(d.city),
+    city: d.arrangement === "remote" || typeof d.city !== "string" ? null : d.city,
+    role: String(d.role),
+  });
 }
-const venueText = (v: { name: string; text: string; bestFor?: string }) => `- ${v.name}. ${plain(v.text)}${v.bestFor ? ` Best for ${v.bestFor}` : ""}`;
 
-function postJob(lead: LeadRecord) {
-  const t = String(lead.details.roleType);
-  const state = cityOf(lead.details.city)?.state;
-  const shortIdx = t === "attorney" ? 1 : t === "new" ? 2 : 0;
-  let html = P(`Here is where to post your job for <strong>${esc(ROLE_TYPES[t] ?? "your open position")}</strong>, with the prices we could confirm on each organization&rsquo;s own page (checked ${esc("4 December 2026")}; confirm before you pay).`);
-  let text = `Where to post your job for ${ROLE_TYPES[t] ?? "your open position"}. Prices were checked on 4 December 2026; confirm before you pay.\n`;
-  html += LABEL("Start here") + P(rich(post.shortAnswer.items[shortIdx]));
-  text += `\nSTART HERE\n${plain(post.shortAnswer.items[shortIdx])}\n`;
+function entryHtml(side: "post" | "hire", e: GuideModel["all"][number], why?: string) {
+  const a = (text: string, url: string) => `<a href="${esc(url)}" target="_blank" style="color:${BLUE};text-decoration:underline;">${esc(text)}</a>`;
+  // Entries with parts (LinkedIn Jobs and Indeed) link each part; the parts read as the name when joined with " and ".
+  const link = e.parts ? e.parts.map((p) => a(p.name, p.url)).join(" and ") : e.url ? a(e.name, e.url) : esc(e.name);
+  const detail = detailFor(side, e);
+  return (
+    `<strong>${link}</strong>` +
+    (why ? `<br><span style="color:${INK};">${esc(why)}</span>` : `<br><span style="color:${MUTED};font-size:14px;">Best for ${esc(e.bestFor)}.</span>`) +
+    (detail ? `<br><span style="color:${MUTED};font-size:14px;">${esc(detail)}</span>` : "")
+  );
+}
 
-  const general = post.general.venues.filter((v) => t !== "new" || v.name === "LinkedIn Jobs");
-  html += H2(post.general.title) + `<ul style="margin:0 0 18px;padding:0 0 0 20px;font-family:${SANS};font-size:15px;line-height:1.6;color:${INK};">${general.map(venueHtml).join("")}</ul>`;
-  text += `\n${post.general.title.toUpperCase()}\n${general.map(venueText).join("\n")}\n`;
+function entryText(side: "post" | "hire", e: GuideModel["all"][number], why?: string) {
+  const lines = [`${e.name}`, why ?? `Best for ${e.bestFor}.`, detailFor(side, e), ...(e.parts ? e.parts.map((p) => `${p.name}: ${p.url}`) : [e.url ?? ""])].filter(Boolean);
+  return lines.join("\n   ");
+}
 
-  if (t === "paralegal") {
-    html += H2(post.paralegalBoards.title) + `<ul style="margin:0 0 18px;padding:0 0 0 20px;font-family:${SANS};font-size:15px;line-height:1.6;color:${INK};">${post.paralegalBoards.venues.map(venueHtml).join("")}</ul>`;
-    text += `\n${post.paralegalBoards.title.toUpperCase()}\n${post.paralegalBoards.venues.map(venueText).join("\n")}\n`;
-  } else if (t === "new") {
-    html += H2(post.lawSchools.title) + P(esc(post.lawSchools.intro)) + UL(post.lawSchools.items.map(rich)) + NOTE(rich(post.lawSchools.sources));
-    text += `\n${post.lawSchools.title.toUpperCase()}\n${post.lawSchools.items.map((i) => `- ${plain(i)}`).join("\n")}\n`;
-  } else {
-    // Bar boards: rows for the visitor's state first, then the national ones
-    const rows = post.barBoards.table.rows;
-    const stateRe = state ? new RegExp(`\\b(${state === "TX" ? "Texas|Houston" : state === "FL" ? "Florida" : state === "NY" ? "New York" : state === "DC" ? "DC" : state === "IA" ? "Iowa" : "\\u0000"})\\b`) : null;
-    const sorted = [...rows].sort((a, b) => Number(!!stateRe?.test(b[0])) - Number(!!stateRe?.test(a[0])));
-    html +=
-      H2(post.barBoards.title) +
-      P(esc(post.barBoards.intro)) +
-      table(post.barBoards.table.columns, sorted.map((r) => r.map(rich))) +
-      NOTE(rich(post.barBoards.table.note ?? ""));
-    text += `\n${post.barBoards.title.toUpperCase()}\n${textTable(post.barBoards.table.columns, sorted)}\n`;
-    html += H2(post.legalBoards.title) + `<ul style="margin:0 0 18px;padding:0 0 0 20px;font-family:${SANS};font-size:15px;line-height:1.6;color:${INK};">${post.legalBoards.venues.map(venueHtml).join("")}</ul>`;
-    text += `\n${post.legalBoards.title.toUpperCase()}\n${post.legalBoards.venues.map(venueText).join("\n")}\n`;
-    html += H2(post.affinity.title) + UL(post.affinity.items.map(rich));
-    text += `\n${post.affinity.title.toUpperCase()}\n${post.affinity.items.map((i) => `- ${plain(i)}`).join("\n")}\n`;
-  }
-
-  html += H2(post.tips.title) + UL(post.tips.items.map(rich));
-  text += `\n${post.tips.title.toUpperCase()}\n${post.tips.items.map((i) => `- ${plain(i)}`).join("\n")}\n`;
-  html += P(`Need the job description itself? <a href="${esc(abs("/hiring-kit"))}" target="_blank" style="color:${BLUE};">Get a hiring kit</a>.`);
-  const close = employerClose();
+function guideClose(): { html: string; text: string } {
   return {
-    subject: `Where to post a job for ${ROLE_TYPES[t] ?? "your open position"}`,
-    preheader: "The job boards that fit your open position, with published prices.",
-    html: html + close.html,
-    text: `${text}\nJob description template: ${abs("/hiring-kit")}\n\n${close.text}`,
+    html:
+      H2("Rather we find them for you?") +
+      P("Tell us about your open position and we&rsquo;ll take it from there.") +
+      BUTTON("Find candidates", "/find-candidates") +
+      P(`<a href="${esc(abs("/submit-job"))}" target="_blank" style="color:${BLUE};text-decoration:underline;">Start a custom search</a>`),
+    text: `Rather we find them for you?\nTell us about your open position and we'll take it from there.\nFind candidates: ${abs("/find-candidates")}\nStart a custom search: ${abs("/submit-job")}`,
   };
 }
 
-/* Where to hire from: the sources that fit the role */
-const HIRE_TYPES: Record<string, { label: string; row: number; sections: string[] }> = {
-  clerk: { label: "a law clerk or summer associate", row: 0, sections: ["law-schools"] },
-  new: { label: "a first-year associate", row: 1, sections: ["law-schools", "bar-associations"] },
-  attorney: { label: "an experienced attorney", row: 2, sections: ["laterals", "bar-associations", "diverse-bars", "referrals"] },
-  inhouse: { label: "an attorney with in-house or corporate experience", row: 3, sections: ["laterals", "referrals"] },
-  paralegal: { label: "a paralegal or legal assistant", row: 4, sections: ["paralegals", "referrals"] },
-  litigator: { label: "a litigator with trial experience", row: 5, sections: ["laterals", "bar-associations", "referrals"] },
-};
+function guideEmail(lead: LeadRecord) {
+  const m = guideModel(lead);
+  const side = m.side;
+  const ol = (items: string[]) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px;">${items
+      .map(
+        (h, i) =>
+          `<tr><td valign="top" style="padding:0 12px 14px 0;width:28px;font-family:${SERIF};font-size:22px;color:${BLUE};">${i + 1}</td><td style="padding:0 0 14px;font-family:${SANS};font-size:15px;line-height:1.55;color:${INK};">${h}</td></tr>`,
+      )
+      .join("")}</table>`;
 
-function hireFrom(lead: LeadRecord) {
-  const t = HIRE_TYPES[String(lead.details.roleType)] ?? HIRE_TYPES.attorney;
-  const row = hire.quickTable.rows[t.row];
   let html =
-    P(`Here are the sources worth your time when you&rsquo;re hiring <strong>${esc(t.label)}</strong>, and how to reach each one. We checked them against each organization&rsquo;s own pages on 4 December 2026.`) +
-    table(["Start here", "Then try"], [[rich(row[1]), rich(row[2])]]);
-  let text = `Where to hire ${t.label}. Checked against each organization's own pages on 4 December 2026.\nStart here: ${plain(row[1])}\nThen try: ${plain(row[2])}\n`;
-  for (const id of t.sections) {
-    const s = hire.sections.find((x) => x.id === id);
-    if (!s) continue;
-    html += H2(s.title) + (s.items ? UL(s.items.map(rich)) : "") + (s.text ? P(esc(s.text)) : "");
-    text += `\n${s.title.toUpperCase()}\n${s.items ? s.items.map((i) => `- ${plain(i)}`).join("\n") : plain(s.text ?? "")}\n`;
+    P(
+      side === "post"
+        ? `Thanks for telling us about your <strong>${esc(m.role)}</strong> opening at ${esc(lead.firm || "your firm")}. Here is where we would put it, and why.`
+        : `Thanks for telling us about the <strong>${esc(m.role)}</strong> you&rsquo;re looking for at ${esc(lead.firm || "your firm")}. Here is where we would look first, and why.`,
+    ) +
+    LABEL("Your top 3") +
+    ol(m.top3.map((p) => entryHtml(side, p.entry, p.why)));
+  let text = `${side === "post" ? `Thanks for telling us about your ${m.role} opening at ${lead.firm || "your firm"}. Here is where we would put it, and why.` : `Thanks for telling us about the ${m.role} you're looking for at ${lead.firm || "your firm"}. Here is where we would look first, and why.`}\n\nYOUR TOP 3\n${m.top3.map((p, i) => `${i + 1}. ${entryText(side, p.entry, p.why)}`).join("\n")}\n`;
+
+  // The top 3 are already shown above, so this list holds only the next few (at most 5), never the same ones again.
+  if (m.others.length) {
+    const heading = side === "post" ? `All other options that fit ${m.familyLabel.toLowerCase()}` : `All other sources that fit ${m.familyLabel.toLowerCase()}`;
+    html += H2(heading) + UL(m.others.map((e) => entryHtml(side, e)));
+    text += `\n${heading.toUpperCase()}\n${m.others.map((e) => `- ${entryText(side, e)}`).join("\n")}\n`;
   }
-  const close = employerClose();
+  if (side === "post") {
+    if (m.payLaw) {
+      const l = m.payLaw;
+      html +=
+        H2("Show the pay") +
+        P(`<strong>${esc(l.place)}.</strong> ${esc(l.rule)} Covers: ${esc(l.whoItCovers)}. ${l.from === "In effect" ? "In effect." : `Since ${esc(l.from)}.`} <a href="${esc(l.source)}" target="_blank" style="color:${BLUE};">Official page</a>`) +
+        NOTE(esc(m.payLawLine));
+      text += `\nSHOW THE PAY\n${l.place}. ${l.rule} Covers: ${l.whoItCovers}. ${l.from === "In effect" ? "In effect." : `Since ${l.from}.`}\n${l.source}\n${m.payLawLine}\n`;
+    }
+  } else if (m.outreach) {
+    html += H2("A message you can send") + PRE(`${m.outreach.body.join("\n\n")}`) + NOTE(`Subject line idea: ${esc(m.outreach.subject)}`);
+    text += `\nA MESSAGE YOU CAN SEND\nSubject: ${m.outreach.subject}\n\n${m.outreach.body.join("\n\n")}\n`;
+  }
+
+  html += H2(`Your plan: ${m.timelineLabel.toLowerCase()}`) + UL(m.plan.map((s) => `<strong>${esc(s.when)}.</strong> ${esc(s.text)}`));
+  text += `\nYOUR PLAN (${m.timelineLabel.toUpperCase()})\n${m.plan.map((s) => `${s.when}: ${s.text}`).join("\n")}\n`;
+  if (m.tips.length) {
+    html += H2("Three posting tips") + UL(m.tips.map(esc));
+    text += `\nTHREE POSTING TIPS\n${m.tips.map((t) => `- ${t}`).join("\n")}\n`;
+  }
+  const close = guideClose();
   return {
-    subject: `Where to find ${t.label}`,
-    preheader: "The sources that fit your open position, and how to reach each one.",
+    subject: m.subject,
+    preheader: side === "post" ? "Your top 3 places for the opening, and a few more that fit." : "Your top 3 sources, and a few more that fit.",
     html: html + close.html,
     text: `${text}\n${close.text}`,
   };
@@ -334,11 +387,9 @@ export function buildResourceEmail(lead: LeadRecord): ResourceEmail | null {
         ? kit(lead)
         : lead.kind === "kit-request"
           ? kitRequest(lead)
-          : lead.kind === "post"
-            ? postJob(lead)
-            : lead.kind === "hire-from"
-              ? hireFrom(lead)
-              : null;
+          : lead.kind === "post" || lead.kind === "hire-from"
+            ? guideEmail(lead)
+            : null;
   if (!b) return null;
   const greeting = `<p style="margin:0 0 18px;font-family:${SERIF};font-size:22px;line-height:1.3;color:${INK};">Hi ${esc(first(lead.name))},</p>`;
   const signoff = P("Questions about any of it? Just reply to this email. We&rsquo;re happy to help.", "margin-top:24px;") + P(`Warmly,<br/><strong>The Orion Placement team</strong>`, "margin:0;");

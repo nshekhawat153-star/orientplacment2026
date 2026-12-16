@@ -278,7 +278,7 @@ export function SalaryCheckClient() {
               <span>
                 Base pay only. Orion placement data, {asOf}.
               </span>
-              <Link href={`/salaries?role=${role}&city=${city}&exp=${exp}&for=me`}>
+              <Link href={`/salaries/legal?role=${role}&city=${city}&for=me`}>
                 Email me this guide <PkArrow size={14} />
               </Link>
             </div>

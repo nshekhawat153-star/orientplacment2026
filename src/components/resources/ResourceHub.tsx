@@ -1,223 +1,115 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ToolData } from "@/components/leadtool/toolData";
-import { PkSection } from "@/components/PageKit";
-import { ResourceModal } from "./ResourceModal";
-import { ResourceRequestCard } from "./ResourceRequestCard";
-import {
-  INDUSTRY_LABEL,
-  LIBRARY,
-  TYPE_LABEL,
-  TYPE_SINGULAR,
-  type Hub,
-  type Industry,
-  type LibraryItem,
-  type ResourceId,
-  type ResourceType,
-} from "./resourceConfig";
+import { INDUSTRY_LABEL, hubBlock, type Industry, type LibraryItem } from "./resourceConfig";
 
-const Mail = () => (
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <rect x="3" y="5" width="18" height="14" rx="2.5" />
-    <path d="M3.5 7l8.5 6 8.5-6" />
-  </svg>
-);
 const Arrow = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
-const ToolIcon = ({ kind }: { kind: "salary" | "jobs" }) => (
-  <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {kind === "salary" ? (
-      <>
-        <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
-        <path d="M13 5.5l3-2 3 2" />
-      </>
-    ) : (
-      <>
-        <rect x="3" y="7" width="18" height="13" rx="2.5" />
-        <path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3 13h18" />
-      </>
-    )}
-  </svg>
-);
 
-type Aud = "employers" | "jobseekers";
-const HUB: Record<Aud, Hub> = { employers: "employer", jobseekers: "candidate" };
 const INDUSTRY_ORDER: Industry[] = ["legal", "finance", "executive"];
-const TYPE_ORDER: ResourceType[] = ["guide", "template", "tool"];
+/** One short line under each industry heading. */
+const BLOCK_LINE: Record<Industry, string> = {
+  legal: "For law firms hiring attorneys, paralegals and legal staff.",
+  finance: "For teams hiring accountants, controllers and finance leaders.",
+  executive: "For leadership hires, including the ones you want kept quiet.",
+};
 
-/** Read ?for=&industry=&type= from the address; anything invalid falls back to the defaults. */
-function readQuery(): { aud: Aud; industry: string; type: string } {
-  const q = new URLSearchParams(window.location.search);
-  const f = q.get("for");
-  const i = q.get("industry");
-  const t = q.get("type");
-  return {
-    aud: f === "jobseekers" ? "jobseekers" : "employers",
-    industry: INDUSTRY_ORDER.includes(i as Industry) ? (i as string) : "all",
-    type: TYPE_ORDER.includes(t as ResourceType) ? (t as string) : "all",
-  };
-}
+/** ?industry= from the address; anything else means "all". */
+const readIndustry = (): string => {
+  const i = new URLSearchParams(window.location.search).get("industry");
+  return INDUSTRY_ORDER.includes(i as Industry) ? (i as string) : "all";
+};
+const hrefFor = (industry: string, pathname: string) => (industry === "all" ? pathname : `${pathname}?industry=${industry}`);
 
-/** The filters a view really offers: industry and type fall back to "all" when the audience has no resource for them. */
-function resolve(aud: Aud, industryQ: string, typeQ: string) {
-  const forAud = LIBRARY.filter((r) => r.hub === HUB[aud]);
-  const industries = INDUSTRY_ORDER.filter((i) => forAud.some((r) => r.industries.includes(i)));
-  const industry = industries.includes(industryQ as Industry) ? industryQ : "all";
-  const forInd = forAud.filter((r) => industry === "all" || r.industries.includes(industry as Industry));
-  const types = TYPE_ORDER.filter((t) => forInd.some((r) => r.type === t));
-  const type = types.includes(typeQ as ResourceType) ? typeQ : "all";
-  return { industries, industry, forInd, types, type };
-}
-
-function queryFor(a: Aud, i: string, t: string, pathname: string) {
-  const q = new URLSearchParams();
-  if (a !== "employers") q.set("for", a);
-  if (i !== "all") q.set("industry", i);
-  if (t !== "all") q.set("type", t);
-  const s = q.toString();
-  return s ? `${pathname}?${s}` : pathname;
-}
-
-/** The /resources library: audience switch, industry chips, type select, a featured card and the grid. Everything renders from LIBRARY. */
-export function ResourceHub({ data }: { data: ToolData }) {
+/** Hero (with the industry switch) and one block per industry (four guides each). Every card is in the server HTML; the switch only hides blocks. */
+export function ResourceHub() {
   const router = useRouter();
   const pathname = usePathname();
-  const [aud, setAud] = useState<Aud>("employers");
-  const [industryQ, setIndustryQ] = useState("all");
-  const [typeQ, setTypeQ] = useState("all");
-  const [open, setOpen] = useState<ResourceId | null>(null);
-  const close = useCallback(() => setOpen(null), []);
+  const [industry, setIndustry] = useState("all");
 
-  // Apply the query once on load (the server render always uses the defaults), and replace invalid values in the address bar.
+  // Apply the address once after load (the server render always shows everything) and drop an invalid value from the address bar.
   /* eslint-disable react-hooks/set-state-in-effect -- reads the address bar once after hydration */
   useEffect(() => {
-    const q = readQuery();
-    setAud(q.aud);
-    setIndustryQ(q.industry);
-    setTypeQ(q.type);
-    const r = resolve(q.aud, q.industry, q.type);
-    const want = queryFor(q.aud, r.industry, r.type, window.location.pathname);
-    if (want !== window.location.pathname + window.location.search) router.replace(want, { scroll: false });
+    const i = readIndustry();
+    setIndustry(i);
+    const want = hrefFor(i, window.location.pathname);
+    if (window.location.search && want !== window.location.pathname + window.location.search) router.replace(want, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  const { industries, industry, forInd, types, type } = resolve(aud, industryQ, typeQ);
-  const matches = forInd.filter((r) => type === "all" || r.type === type);
-  const featured = matches.find((r) => r.featured);
-  const rest = matches.filter((r) => r !== featured);
-
-  const update = (next: { aud?: Aud; industry?: string; type?: string }) => {
-    const a = next.aud ?? aud;
-    // Resolve against the new view so a value it doesn't offer is dropped from state and the URL.
-    const r = resolve(a, next.industry ?? industry, next.type ?? type);
-    setAud(a);
-    setIndustryQ(r.industry);
-    setTypeQ(r.type);
-    router.replace(queryFor(a, r.industry, r.type, pathname), { scroll: false });
+  const pick = (value: string) => {
+    setIndustry(value);
+    router.replace(hrefFor(value, pathname), { scroll: false });
   };
 
-  const card = (r: LibraryItem, wide = false) => {
-    const tags = (
-      <div className="rh-tags">
-        <span className="rh-tag">{TYPE_SINGULAR[r.type]}</span>
-        {r.industries.map((i) => (
-          <span key={i} className="rh-tag is-ind">
-            {INDUSTRY_LABEL[i]}
-          </span>
-        ))}
-      </div>
-    );
-    const action =
-      r.delivery === "email" ? (
-        <button type="button" className="rh-get" onClick={() => setOpen(r.id)} aria-haspopup="dialog">
-          <Mail />
-          Get it by email
-        </button>
-      ) : (
-        <Link href={r.href} className="rh-get">
+  const linkCard = (r: LibraryItem, i: Industry) => (
+    <li key={`${i}-${r.id}`} className="rx-card">
+      {r.img && (
+        <div className="rx-photo">
+          <Image src={r.img.src} alt={r.img.alt} width={r.img.w} height={r.img.h} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px" />
+        </div>
+      )}
+      <div className="rx-body">
+        <h4>{r.title}</h4>
+        <p className="rx-line">{r.card}</p>
+        <Link href={r.href} className="rx-go rx-stretch">
           {r.cta}
           <Arrow />
         </Link>
-      );
-    const media =
-      r.delivery === "email" ? (
-        <div className="rh-photo">
-          <Image src={r.img.src} alt={r.img.alt} width={r.img.w} height={r.img.h} sizes={wide ? "(max-width: 900px) 100vw, 480px" : "(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 290px"} />
-        </div>
-      ) : (
-        <div className="rh-photo rh-iconpanel">
-          <ToolIcon kind={r.icon} />
-        </div>
-      );
-    return (
-      <li key={r.id} className={`rh-card${wide ? " rh-featured" : ""}`}>
-        {media}
-        <div className="rh-body">
-          {wide && <span className="rh-pill">Featured</span>}
-          {tags}
-          <h3>{r.title}</h3>
-          <p>{r.card}</p>
-          {action}
-        </div>
-      </li>
-    );
-  };
+      </div>
+    </li>
+  );
 
-  const n = matches.length;
   const chip = (value: string, label: string) => (
-    <button key={value} type="button" className="rh-chip" aria-pressed={industry === value} onClick={() => update({ industry: value })}>
+    <button key={value} type="button" className="rx-chip" aria-pressed={industry === value} onClick={() => pick(value)}>
       {label}
     </button>
   );
 
   return (
     <>
-      <PkSection tone="light" kicker="The library" title="Find what" accent="you need." lead="Filter by who it's for, your industry and the kind of resource.">
-        <div className="rh-filters">
-          <div className="rh-seg" role="group" aria-label="Who it's for">
-            <button type="button" aria-pressed={aud === "employers"} onClick={() => update({ aud: "employers" })}>
-              For employers
-            </button>
-            <button type="button" aria-pressed={aud === "jobseekers"} onClick={() => update({ aud: "jobseekers" })}>
-              For job seekers
-            </button>
+      <section className="hp-hero rx-hero">
+        <Image src="/images/resources/hero-documents.jpg" alt="Two colleagues going over a form together at a table" fill sizes="100vw" priority className="hp-hero-img" />
+        <div className="hp-wrap">
+          <div className="rx-hero-copy">
+            <h1>
+              Hiring guides for <em>legal, finance and executive</em> roles
+            </h1>
+            <p className="hp-lead">Hiring takes enough of your week. Pick your industry and see where to post, where to look and what it costs.</p>
+            <div className="rx-chips" role="group" aria-label="Industry">
+              {chip("all", "All")}
+              {INDUSTRY_ORDER.map((i) => chip(i, INDUSTRY_LABEL[i]))}
+            </div>
           </div>
-          <div className="rh-chips" role="group" aria-label="Industry">
-            {chip("all", "All")}
-            {industries.map((i) => chip(i, INDUSTRY_LABEL[i]))}
-          </div>
-          <label className="rh-type">
-            <span>Type</span>
-            <select value={type} onChange={(e) => update({ type: e.target.value })}>
-              <option value="all">All types</option>
-              {types.map((t) => (
-                <option key={t} value={t}>
-                  {TYPE_LABEL[t]}
-                </option>
-              ))}
-            </select>
-          </label>
         </div>
-        <p className="rh-count" role="status" aria-live="polite">
-          {n} {n === 1 ? "resource" : "resources"}
-        </p>
+      </section>
 
-        {featured && <ul className="rh-feat-list">{card(featured, true)}</ul>}
-        <ul className="rh-grid">
-          {rest.map((r) => card(r))}
-          <ResourceRequestCard candidate={aud === "jobseekers"} />
-        </ul>
-      </PkSection>
+      <section className="rx-sec rx-lib" aria-labelledby="rx-lib-h">
+        <div className="hp-wrap">
+          <h2 id="rx-lib-h">
+            Guides by industry
+          </h2>
+          {INDUSTRY_ORDER.map((i) => (
+            <div key={i} className="rx-block" id={i} hidden={industry !== "all" && industry !== i} aria-labelledby={`rx-h-${i}`}>
+              <div className="rx-block-head">
+                <h3 id={`rx-h-${i}`} className="rx-h">
+                  {INDUSTRY_LABEL[i]}
+                </h3>
+                <p>{BLOCK_LINE[i]}</p>
+              </div>
+              <ul className={`rx-grid${hubBlock(i).length === 4 ? " is-4" : ""}`}>{hubBlock(i).map((r) => linkCard(r, i))}</ul>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      {open && <ResourceModal id={open} data={data} onClose={close} />}
     </>
   );
 }

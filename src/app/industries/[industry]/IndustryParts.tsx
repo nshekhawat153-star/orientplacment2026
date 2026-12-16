@@ -4,6 +4,8 @@ import Image from "next/image";
 import { trust, reviews as allReviews } from "@/data";
 import type { Industry } from "@/data/industries";
 import { HOME_INDUSTRY_CARDS } from "@/data/homeIndustries";
+import { GuideCards } from "@/components/hiring/GuideCards";
+import type { Industry as GuideIndustry } from "@/data/hiring/types";
 import { GMark } from "@/components/icons";
 import "@/components/candidate-dossier-card.css";
 import "./industry.css";
@@ -630,6 +632,24 @@ export function Faq({ ind }: { ind: Industry }) {
 }
 
 /* ---------------- CLOSING ---------------- */
+/* ---------------- GUIDES (the four hiring guides of this industry) ---------------- */
+const GUIDE_INDUSTRY: Record<Industry["slug"], GuideIndustry> = { legal: "legal", finance: "finance", executives: "executive" };
+const GUIDES_HEAD: Record<Industry["slug"], { title: string; accent: string; lead: string }> = {
+  legal: { title: "Guides for", accent: "your next legal hire", lead: "Hiring on your own as well? These four guides cover pay, job boards, where to look and the interview." },
+  finance: { title: "Guides for", accent: "your next finance hire", lead: "Hiring on your own as well? These four guides cover pay, job boards, where to look and the interview." },
+  executives: { title: "Guides for", accent: "your next leadership hire", lead: "Hiring on your own as well? These four guides cover pay, job boards, where to look and the interview." },
+};
+
+export function Guides({ ind }: { ind: Industry }) {
+  const h = GUIDES_HEAD[ind.slug];
+  return (
+    <Section tone="paper" label="Hiring guides">
+      <Head kicker="Hiring guides" title={h.title} accent={h.accent} lead={h.lead} />
+      <GuideCards industry={GUIDE_INDUSTRY[ind.slug]} />
+    </Section>
+  );
+}
+
 const CLOSING_KICKER = "Ready when you are";
 const CLOSING_CHECKS = ["No upfront fees", "90-day replacement guarantee", "Non-exclusive", "Direct hire only"];
 const CLOSING_NEXT_TITLE = "What happens next";

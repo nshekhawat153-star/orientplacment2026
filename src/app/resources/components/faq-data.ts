@@ -15,7 +15,7 @@ export const FAQS: Faq[] = [
     q: "Where can I see what attorneys and paralegals earn?",
     a: "Our salary guides show pay bands by role, city and years of experience. Candidates can also use Salary Check to compare their own base with the market.",
     links: [
-      { text: "salary guides", href: "/salaries" },
+      { text: "salary guides", href: "/salaries/legal" },
       { text: "Salary Check", href: "/salary-check" },
     ],
   },

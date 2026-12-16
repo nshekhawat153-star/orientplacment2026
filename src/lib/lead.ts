@@ -1,9 +1,10 @@
-import { cities, roles, expBands } from "@/data";
 import { buildResourceEmail } from "@/lib/resource-email";
 import { orionMailConfigured, sendOrionMail } from "@/lib/orion-mail";
+import { US_CITY_OPTIONS } from "@/data/usCities";
+import { FAMILY_BY_ID } from "@/data/hiring/families";
 
 /**
- * Lead capture for the free resources (/salaries, /hiring-kit, /where-to-post-a-job, /where-to-hire-from,
+ * Lead capture for the resources (/salaries, /hiring-kit, /where-to-post-a-job, /where-to-hire-from,
  * and the request popup on /resources). Each request emails the resource to the visitor (src/lib/resource-email.ts)
  * and a notification to our team.
  *
@@ -73,10 +74,6 @@ export function escapeHtml(s: string): string {
 
 /* ---------------- details whitelist per kind ---------------- */
 
-const ROLE_SLUGS = new Set(roles.map((r) => r.slug));
-const CITY_SLUGS = new Set(cities.map((c) => c.slug));
-const EXP_KEYS = new Set(expBands.map((b) => b.key));
-
 type FieldSpec = { required: boolean; check: (v: unknown) => string | number | null };
 
 const oneOf = (values: Iterable<string>) => {
@@ -90,33 +87,62 @@ const freeText = (v: unknown) => {
 };
 const money = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 5_000_000 ? v : null);
 
+const US_CITY_VALUES = new Set(US_CITY_OPTIONS.map((o) => o.value));
+const roleText = (v: unknown) => {
+  if (typeof v !== "string") return null;
+  const t = oneLine(v);
+  return t && t.length <= 120 ? t : null;
+};
+/** 7 to 20 digits once spaces, dashes, dots, parentheses and a leading + are removed. Stored as typed (one line). */
+const phone = (v: unknown) => {
+  if (typeof v !== "string") return null;
+  const t = oneLine(v);
+  if (!t || t.length > 40) return null;
+  const digits = t.replace(/[\s\-.()]/g, "").replace(/^\+/, "");
+  return /^\d{7,20}$/.test(digits) ? t : null;
+};
+
+/** Shared by "post" and "hire-from": the two-step form on /where-to-post-a-job and /where-to-hire-from. */
+const HIRING_SPEC: Record<string, FieldSpec> = {
+  industry: { required: true, check: oneOf(["legal", "finance", "executive"]) },
+  role: { required: true, check: roleText },
+  family: { required: true, check: oneOf(Object.keys(FAMILY_BY_ID)) },
+  seniority: { required: true, check: oneOf(["entry", "mid", "senior"]) },
+  city: { required: false, check: oneOf(US_CITY_VALUES) },
+  arrangement: { required: true, check: oneOf(["on-site", "hybrid", "remote"]) },
+  timeline: { required: true, check: oneOf(["asap", "month", "planning"]) },
+  phone: { required: false, check: phone },
+};
+
 const SPECS: Record<LeadKind, Record<string, FieldSpec>> = {
+  // Salary guide (/salaries and its guides): industry, role, family, level, city (Remote (US) counts), who is asking, optional current base.
   salary: {
-    role: { required: true, check: oneOf(ROLE_SLUGS) },
-    city: { required: true, check: oneOf(CITY_SLUGS) },
-    exp: { required: true, check: oneOf(EXP_KEYS) },
-    audience: { required: true, check: oneOf(["firm", "candidate"]) },
+    industry: { required: true, check: oneOf(["legal", "finance", "executive"]) },
+    role: { required: true, check: roleText },
+    family: { required: true, check: oneOf(Object.keys(FAMILY_BY_ID)) },
+    seniority: { required: true, check: oneOf(["entry", "mid", "senior"]) },
+    city: { required: true, check: oneOf(US_CITY_VALUES) },
+    audience: { required: true, check: oneOf(["hiring", "self"]) },
     currentBase: { required: false, check: money },
+    phone: { required: false, check: phone },
   },
+  // Hiring kit (/hiring-kit and its guides): location is optional.
   kit: {
-    industry: { required: true, check: oneOf(["legal"]) },
-    role: { required: true, check: oneOf(ROLE_SLUGS) },
-    seniority: { required: true, check: oneOf(EXP_KEYS) },
+    industry: { required: true, check: oneOf(["legal", "finance", "executive"]) },
+    role: { required: true, check: roleText },
+    family: { required: true, check: oneOf(Object.keys(FAMILY_BY_ID)) },
+    seniority: { required: true, check: oneOf(["entry", "mid", "senior"]) },
     arrangement: { required: true, check: oneOf(["on-site", "hybrid", "remote"]) },
-    city: { required: false, check: oneOf(CITY_SLUGS) },
+    city: { required: false, check: oneOf(US_CITY_VALUES) },
+    phone: { required: false, check: phone },
   },
   "kit-request": {
     industry: { required: true, check: oneOf(["finance", "executives"]) },
     roleText: { required: true, check: freeText },
   },
 
-  post: {
-    roleType: { required: true, check: oneOf(["attorney", "new", "paralegal"]) },
-    city: { required: false, check: oneOf(CITY_SLUGS) },
-  },
-  "hire-from": {
-    roleType: { required: true, check: oneOf(["clerk", "new", "attorney", "inhouse", "paralegal", "litigator"]) },
-  },
+  post: HIRING_SPEC,
+  "hire-from": HIRING_SPEC,
 };
 
 function parseDetails(kind: LeadKind, raw: unknown): { ok: true; details: LeadDetails } | LeadFailure {
@@ -136,6 +162,9 @@ function parseDetails(kind: LeadKind, raw: unknown): { ok: true; details: LeadDe
     if (checked === null) return bad;
     details[key] = checked;
   }
+  if (kind !== "kit-request" && FAMILY_BY_ID[String(details.family)]?.industry !== details.industry) return bad;
+  // A current base only makes sense for someone checking their own pay.
+  if (kind === "salary" && details.currentBase !== undefined && details.audience !== "self") return bad;
   return { ok: true, details };
 }
 
@@ -168,6 +197,10 @@ export function parseLead(body: unknown): ParseResult {
 
   const details = parseDetails(kind as LeadKind, b.details);
   if (!details.ok) return details;
+  // The firm is required for hiring managers (salary "hiring" and the kit); someone checking their own pay may leave it blank.
+  if (!firm && (kind === "kit" || (kind === "salary" && details.details.audience === "hiring"))) {
+    return fail(400, "invalid_firm", "Please enter your firm or company.");
+  }
 
   const startedAt = typeof b.startedAt === "number" && Number.isFinite(b.startedAt) ? b.startedAt : null;
   const honeypot = typeof b.website === "string" ? b.website : b.website == null ? "" : "filled";
@@ -264,6 +297,9 @@ const DETAIL_LABEL: Record<string, string> = {
   cityOther: "Other city",
   firmSize: "Firm size preference",
   roleType: "Hiring for",
+  family: "Role group",
+  timeline: "How soon",
+  phone: "Phone",
 };
 
 export type LeadEmail = { from: string; to: string; replyTo: string; subject: string; html: string; text: string };
@@ -285,9 +321,9 @@ export function buildLeadNotification(from: string, to: string, lead: LeadRecord
     replyTo: lead.email,
     subject,
     html:
-      `<p>Someone just used a free tool on the Orion Placement website.</p>` +
+      `<p>Someone just used a resource on the Orion Placement website.</p>` +
       `<ul>${rows.map(([k, v]) => `<li><b>${escapeHtml(k)}:</b> ${escapeHtml(v)}</li>`).join("")}</ul>`,
-    text: `Someone just used a free tool on the Orion Placement website.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}`,
+    text: `Someone just used a resource on the Orion Placement website.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}`,
   };
 }
 

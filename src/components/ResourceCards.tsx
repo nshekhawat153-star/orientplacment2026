@@ -19,7 +19,7 @@ export function ResourceCards({
     { href: string; icon: string; tag: string; title: string; desc: string; get: string }
   > = {
     leaf: {
-      href: "/salaries",
+      href: "/salaries/legal",
       icon: "chart",
       tag: "COMPENSATION",
       title: "Salary guides",
@@ -27,7 +27,7 @@ export function ResourceCards({
       get: "Market bands, median base pay, and bonus structures",
     },
     kit: {
-      href: "/hiring-kit",
+      href: "/hiring-kit/legal",
       icon: "doc",
       tag: "INTERVIEW KIT",
       title: "Hiring kits",
@@ -35,7 +35,7 @@ export function ResourceCards({
       get: "Job posting template, screening questions, rubric",
     },
     post: {
-      href: "/where-to-post-a-job",
+      href: "/where-to-post-a-job/legal",
       icon: "post",
       tag: "JOB BOARDS",
       title: "Where to post a job",
@@ -43,7 +43,7 @@ export function ResourceCards({
       get: "Bar association rates, free options and which board fits which role",
     },
     hire: {
-      href: "/where-to-hire-from",
+      href: "/where-to-hire-from/legal",
       icon: "school",
       tag: "TALENT POOLS",
       title: "Where to hire from",

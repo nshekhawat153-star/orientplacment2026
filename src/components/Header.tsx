@@ -57,10 +57,10 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
     pathname === "/upload-resume" ||
     pathname === "/salary-check" ||
     pathname.startsWith("/candidate/") ||
-    pathname === "/salaries" ||
-    pathname === "/where-to-post-a-job" ||
-    pathname === "/where-to-hire-from" ||
-    pathname === "/hiring-kit" ||
+    pathname.startsWith("/salaries/") ||
+    pathname.startsWith("/where-to-post-a-job/") ||
+    pathname.startsWith("/where-to-hire-from/") ||
+    pathname.startsWith("/hiring-kit/") ||
     pathname === "/resources" ||
     pathname.startsWith("/industries/") ||
     pathname === "/about" ||
@@ -158,6 +158,7 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
   };
 
   const isActive = (href: string) => pathname === href.split("#")[0];
+  // The four old hub pages are gone; the 12 guides still sit under these prefixes and keep Resources highlighted.
   const RESOURCE_PREFIXES = ["/resources", "/salaries", "/hiring-kit", "/where-to-post-a-job", "/where-to-hire-from"];
   const resourcesCurrent = RESOURCE_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
