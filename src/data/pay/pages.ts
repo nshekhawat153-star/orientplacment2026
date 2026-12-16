@@ -7,7 +7,7 @@
 // Voice: docs/voice-and-terms-guide.md and .claude/skills/orion-website-content/SKILL.md. No "free", no fee numbers, no phone numbers.
 import { BLS_NATIONAL } from "./bls";
 import type { BlsRow } from "./bls";
-import { INDUSTRY_ROW_BY_ID, rhId } from "./industry";
+import { INDUSTRY_ROW_BY_ID } from "./industry";
 import { fmtBls, fmtIndustry } from "./index";
 import type { Industry } from "../hiring/types";
 
@@ -20,9 +20,6 @@ export type Meta = { title: string; description: string; path: string };
 export type Card = { title: string; line: string; href: string; photoBrief: string };
 export type Slug = "legal" | "accounting-finance" | "executive";
 export const GUIDE_SLUG: Record<Industry, Slug> = { legal: "legal", finance: "accounting-finance", executive: "executive" };
-
-const L = (t: string) => rhId("legal", t);
-const F = (t: string) => rhId("finance", t);
 
 // ---------------------------------------------------------------------------
 // Token filler
@@ -100,13 +97,13 @@ export const SALARY_LEGAL: SalaryGuide = {
   industry: "legal",
   meta: {
     title: "Legal Salary Guide: Paralegal to General Counsel | Orion",
-    description: "Paralegal, legal assistant, associate attorney and general counsel pay by level and city, from BLS data, NALP, ACC and Robert Half.",
+    description: "Paralegal, legal assistant, associate attorney and general counsel pay by city, from BLS data, NALP and ACC.",
     path: "/salaries/legal",
   },
   hero: {
     h1: "Legal salary guide: paralegal, attorney and general counsel pay",
     lead: "A fair offer wins people you'd like to hire. Tell us the role and city and see what each source publishes.",
-    ticks: ["BLS, NALP, ACC and Robert Half", "Every figure shows its source", "Full report by email"],
+    ticks: ["BLS, NALP and ACC", "Every figure shows its source", "Full report by email"],
     photoBrief: "Law library shelves or courthouse columns in warm light, no faces",
   },
   shortAnswer: {
@@ -135,8 +132,8 @@ export const SALARY_LEGAL: SalaryGuide = {
     ],
   },
   faq: [
-    { q: "How much does a paralegal make?", a: "BLS reports a median annual wage of {{bls:23-2011:median}} for paralegals and legal assistants. Robert Half's 2027 guide shows mid-level starting compensation of {{ind:" + L("Paralegal") + ":Mid}} for a paralegal." },
-    { q: "Who gets paid more, a legal assistant or a paralegal?", a: "In Robert Half's 2027 guide, mid-level starting compensation is {{ind:" + L("Paralegal") + ":Mid}} for a paralegal and {{ind:" + L("Legal Assistant") + ":Mid}} for a legal assistant." },
+    { q: "How much does a paralegal make?", a: "BLS reports a median annual wage of {{bls:23-2011:median}} for paralegals and legal assistants. Pay is higher in many large metro areas; see the city table above." },
+    { q: "Who gets paid more, a legal assistant or a paralegal?", a: "BLS reports paralegals and legal assistants together, at a median annual wage of {{bls:23-2011:median}}. Legal secretaries and administrative assistants have a median of {{bls:43-6012:median}}." },
     { q: "What does a first-year associate make?", a: "NALP's 2025 survey reports a median first-year base salary of {{ind:nalp-first-year-median:Figure}} across participating offices, and {{ind:nalp-first-year-700-plus:Figure}} at firms with more than 700 lawyers. Smaller firms often differ." },
     { q: "What does general counsel pay?", a: "ACC's 2025 survey reports a median base salary of {{ind:acc-general-counsel-chief-legal-officer:Median base}} for a general counsel or chief legal officer. Company size changes it a great deal." },
     { q: "Does pay differ by city?", a: "Yes. The city tables above show median pay for large metro areas." },
@@ -147,13 +144,13 @@ export const SALARY_ACCT: SalaryGuide = {
   industry: "finance",
   meta: {
     title: "Accounting Salary Guide: Controller to CFO Pay | Orion",
-    description: "Accountant, controller, tax, audit, FP&A and CFO pay by level and metro, with each figure traced to BLS, Robert Half or the AICPA. Full report by email.",
+    description: "Accountant, controller, tax, audit, FP&A and CFO pay by metro, with each figure traced to BLS or the AICPA. Full report by email.",
     path: "/salaries/accounting-finance",
   },
   hero: {
     h1: "Accounting salary guide: pay from bookkeeper to CFO",
     lead: "Finance roles cover a wide range, and so does their pay. Tell us the role and city and see what each source publishes.",
-    ticks: ["BLS, Robert Half and AICPA", "Every figure shows its source", "Full report by email"],
+    ticks: ["BLS and AICPA", "Every figure shows its source", "Full report by email"],
     photoBrief: "Ledger, calculator and a laptop on a tidy desk, no faces",
   },
   shortAnswer: {
@@ -161,8 +158,8 @@ export const SALARY_ACCT: SalaryGuide = {
     intro: "Pay varies by role, level and city. These three figures are a good place to start.",
     picks: [
       { label: "Accountants and auditors, median pay (BLS)", rowId: "bls:13-2011:median", column: "median" },
-      { label: "Senior accountant, mid-level starting compensation (Robert Half)", rowId: F("Senior Accountant"), column: "Mid" },
-      { label: "Corporate controller, mid-level starting compensation (Robert Half)", rowId: F("Corporate Controller"), column: "Mid" },
+      { label: "Financial managers, including controllers, median pay (BLS)", rowId: "bls:11-3031:median", column: "median" },
+      { label: "Financial and investment analysts, median pay (BLS)", rowId: "bls:13-2051:median", column: "median" },
     ],
   },
   families: ["accounting-support", "accountant", "controller", "tax", "audit", "fpa", "compliance-risk", "finance-leader"],
@@ -181,10 +178,10 @@ export const SALARY_ACCT: SalaryGuide = {
     ],
   },
   faq: [
-    { q: "How much does an accountant make?", a: "BLS reports a median annual wage of {{bls:13-2011:median}} for accountants and auditors. Robert Half's 2027 guide shows mid-level starting compensation of {{ind:" + F("Staff Accountant") + ":Mid}} for a staff accountant." },
-    { q: "Is a controller paid more than an accountant?", a: "Usually, because the role leads the team. Robert Half's 2027 guide shows mid-level starting compensation of {{ind:" + F("Corporate Controller") + ":Mid}} for a corporate controller and {{ind:" + F("Senior Accountant") + ":Mid}} for a senior accountant." },
+    { q: "How much does an accountant make?", a: "BLS reports a median annual wage of {{bls:13-2011:median}} for accountants and auditors. A CPA license and a larger metro area usually mean higher pay." },
+    { q: "Is a controller paid more than an accountant?", a: "Usually, because the role leads the team. BLS groups controllers with financial managers, at a median annual wage of {{bls:11-3031:median}}, compared with {{bls:13-2011:median}} for accountants and auditors." },
     { q: "Do you need a CPA to be a controller?", a: "Many employers prefer one, but it's their choice. CPAs are licensed by state boards of accountancy, and the rules differ by state." },
-    { q: "How much does a CFO make?", a: "Robert Half's 2027 guide shows mid-level starting compensation of {{ind:" + F("Chief Financial Officer") + ":Mid}}. See the executive guide for a private-company survey as well." },
+    { q: "How much does a CFO make?", a: "The Chief Executive Group reports a median CFO base salary of {{ind:ceg-senior-cfo:Median base salary}} at private companies for 2022. See the executive guide for more on CFO pay." },
     { q: "What do new accounting graduates earn at CPA firms?", a: "The AICPA's 2025 MAP survey, reported in the Journal of Accountancy, found median starting pay of {{ind:aicpa-bachelors:Median starting pay}} with a bachelor's degree and {{ind:aicpa-masters:Median starting pay}} with a master's, at CPA firms." },
     { q: "Does pay differ by city?", a: "Yes. The city tables above show median pay for large metro areas." },
   ],
@@ -200,7 +197,7 @@ export const SALARY_EXEC: SalaryGuide = {
   hero: {
     h1: "Executive salary guide: CEO, COO, CFO and VP pay",
     lead: "Executive pay depends on company size more than anything else. Tell us the role and see what each source publishes.",
-    ticks: ["BLS, ACC, Robert Half and CEG", "Base and total pay kept apart", "Full report by email"],
+    ticks: ["BLS, ACC and CEG", "Base and total pay kept apart", "Full report by email"],
     photoBrief: "City skyline at dusk or an empty conference table, no faces",
   },
   shortAnswer: {
@@ -230,7 +227,7 @@ export const SALARY_EXEC: SalaryGuide = {
   },
   faq: [
     { q: "Who gets paid more, a CEO or a CFO?", a: "At private companies in 2022, the Chief Executive Group reports a median CEO base salary of {{ind:ceg-ceo-base-all:Median}} and a median CFO base salary of {{ind:ceg-senior-cfo:Median base salary}}. Company size changes both." },
-    { q: "How much does a CFO make?", a: "Robert Half's 2027 guide shows mid-level starting compensation of {{ind:" + F("Chief Financial Officer") + ":Mid}}. The Chief Executive Group reports a median base salary of {{ind:ceg-senior-cfo:Median base salary}} at private companies for 2022." },
+    { q: "How much does a CFO make?", a: "The Chief Executive Group reports a median base salary of {{ind:ceg-senior-cfo:Median base salary}} for CFOs at private companies in 2022. Company size changes it a great deal." },
     { q: "What does a CEO make at a mid-size company?", a: "It depends on revenue. For companies with $50 to $99.9 million in revenue, the Chief Executive Group reports a median CEO base salary of {{ind:ceg-ceo-rev-50-99-9m:Median base salary}} and median total compensation of {{ind:ceg-ceo-rev-50-99-9m:Median total compensation}}, for 2022." },
     { q: "What does BLS say about chief executive pay?", a: "BLS reports a median annual wage of {{bls:11-1011:median}} for chief executives." },
     { q: "What does a general counsel make?", a: "ACC's 2025 survey reports a median base salary of {{ind:acc-general-counsel-chief-legal-officer:Median base}} for a general counsel or chief legal officer, and {{ind:acc-general-counsel-chief-legal-officer:Median total cash}} in total cash." },

@@ -193,14 +193,6 @@
 .rx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hp.rx .rx-hero { padding: 132px 0 88px; }
 .hp.rx .rx-hero-copy { max-width: 640px; }
-.hp.rx .rx-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 32px 0 0; }
-.hp.rx .rx-chip {
-  min-height: 48px; padding: 0 24px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); color: #fff;
-  font: 600 16px/1 var(--body, Inter, system-ui, sans-serif); transition: background 0.15s ease, border-color 0.15s ease;
-}
-.hp.rx .rx-chip:hover { background: rgba(255, 255, 255, 0.16); border-color: #fff; }
-.hp.rx .rx-chip[aria-pressed="true"] { background: #fff; border-color: #fff; color: #0b1728; }
 
 .hp.rx .rx-sec { padding: 72px 0 0; }
 .hp.rx .rx-sec h2 { font-size: clamp(28px, 3.2vw, 38px); margin: 0 0 28px; }
@@ -228,8 +220,7 @@
 .hp.rx .rx-fbody .rx-line { font-size: 17.5px; }
 
 /* industry blocks */
-.hp.rx .rx-block { padding: 8px 0 56px; scroll-margin-top: 96px; }
-.hp.rx .rx-block[hidden] { display: none; }
+.hp.rx .rx-block { padding: 8px 0 56px; scroll-margin-top: 88px; } /* sticky header is 72px tall once scrolled (65px on phones) + 16px */
 .hp.rx .rx-block-head { margin: 0 0 22px; padding-top: 28px; border-top: 1px solid #e2e8f0; }
 .hp.rx .rx-block-head .rx-h { font-size: clamp(26px, 2.8vw, 32px); }
 .hp.rx .rx-block-head p { margin: 8px 0 0; font-size: 17px; color: #475569; }
@@ -275,6 +266,7 @@
   .hp.rx .rx-feat, .hp.rx .rx-seek-grid, .hp.rx .rx-seek ul { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
+  .hp.rx .rx-block { scroll-margin-top: 80px; }
   .hp.rx .rx-grid, .hp.rx .rx-grid.is-4 { grid-template-columns: 1fr; }
   .hp.rx .rx-req .rh-body { flex-direction: column; align-items: stretch; }
   .hp.rx .rx-hero { padding: 112px 0 64px; }
@@ -283,6 +275,6 @@
   .hp.rx .rx-req .rh-get { align-self: stretch; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hp.rx .rx-fcard, .hp.rx .rx-card, .hp.rx .rx-chip, .hp.rx .rx-seek-link { transition: none; }
+  .hp.rx .rx-fcard, .hp.rx .rx-card, .hp.rx .rx-seek-link { transition: none; }
   .hp.rx .rx-fcard:hover, .hp.rx .rx-card:hover { transform: none; }
 }

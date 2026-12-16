@@ -28,7 +28,7 @@ const subscribeNarrow = (cb: () => void) => {
 };
 
 /** Phrases the hero heading types out, one after the other (same pattern as /find-candidates) */
-const JOB_PHRASES = ["attorney role", "paralegal role", "finance role"];
+const JOB_PHRASES = ["attorney role", "paralegal role", "accounting role", "finance role", "executive role", "leadership role"];
 const PAY_OPTIONS = [110, 130, 150];
 
 const STATE_NAMES: Record<string, string> = {

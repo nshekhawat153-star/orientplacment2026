@@ -50,7 +50,7 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 ## 5. Page rules
 **Homepage (three industries: Legal, Executives, Finance; never legal-only wording).**
 - Section order: hero search, who we are (founders), industries, reviews, mission, how it works (with the faint 60px grid background, no corner glow), resources, FAQ, closing section, footer.
-- Hero: the typing phrase "juridical hire / executive hire / finance hire" and the "100,000+ legal professionals" line were deliberately left as they were.
+- Hero: the typing phrase "attorney hire / paralegal hire / accounting hire / finance hire / executive hire / leadership hire" (owner's choice, decided 17 Dec 2026; each phrase array sits at the top of its component); the "100,000+ legal professionals" line was deliberately left as it was.
 - Industries section: a selector on the left (name plus one short line) and the chosen industry's photo, one warm industry-specific paragraph and three tags on the right; auto-rotates every 6 seconds, pauses on hover, no left-side shift on hover. Card lines: Legal "Attorneys, of counsel and paralegals" / Executives "Confidential senior leadership searches" / Finance "Accounting and finance professionals". Keep finance and executive copy free of statistics, client names and results claims.
 - Closing section: employers "Find the right candidate for your opening." (primary Find candidates, secondary Start a custom search); candidates "Find your next role, on your terms."
 - Resources heading: "Hiring on your own? We've got you." Warm, no "free" in the heading.

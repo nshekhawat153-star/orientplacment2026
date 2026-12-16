@@ -63,7 +63,7 @@ export const LIBRARY: LibraryItem[] = [
     delivery: "link",
     hub: "candidate",
     title: "Salary check",
-    card: "Put your current base next to your city and level. Instant, nothing to sign up for.",
+    card: "Compare your base pay with BLS pay data for your role and state.",
     href: "/salary-check",
     cta: "Salary check",
     type: "tool",

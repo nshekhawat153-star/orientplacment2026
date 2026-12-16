@@ -27,7 +27,7 @@ const ACCENT: Record<string, string> = {
 
 const faqText = (faq: FaqItem[]) => faq.map((f) => ({ q: f.q, a: fillTokens(f.a) }));
 const link = (u: string, text: string) => (
-  <a href={u} target="_blank" rel="noopener noreferrer">
+  <a href={u} target="_blank" rel="nofollow noopener noreferrer">
     {text}
     <span className="hp-sr"> (opens in a new tab)</span>
   </a>
@@ -89,9 +89,13 @@ function SourceTable({ rows }: { rows: IndustryRow[] }) {
 
 const DASH = "\u2013";
 
+/** "A", "A and B", "A, B and C" */
+const joinNames = (n: string[]) => (n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`);
+
 function BlsTable({ socs }: { socs: string[] }) {
   return (
     <div className="hp-src">
+      <p className="hp-src-cap">{`BLS groups this role under ${joinNames(socs.map((s) => BLS_NATIONAL[s].title))}.`}</p>
       <div className="hp-table-wrap">
         <table className="hp-table">
           <caption className="hp-sr">{BLS_CAPTION}</caption>

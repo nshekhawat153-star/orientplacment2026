@@ -320,7 +320,7 @@ export function GuidePageView({ side, industry }: { side: Side; industry: Indust
             {stat && (
               <p className="hp-stat">
                 {stat.text}{" "}
-                <a href={stat.url} target="_blank" rel="noopener noreferrer">
+                <a href={stat.url} target="_blank" rel="nofollow noopener noreferrer">
                   Source: {stat.publisher}, {stat.year}
                 </a>
               </p>
@@ -358,7 +358,7 @@ export function GuidePageView({ side, industry }: { side: Side; industry: Indust
                       <td data-label="Since">{p.from}</td>
                       <td data-label="Who it covers">{p.whoItCovers}</td>
                       <td data-label="Official page">
-                        <a href={p.source} target="_blank" rel="noopener noreferrer">
+                        <a href={p.source} target="_blank" rel="nofollow noopener noreferrer">
                           Read it<span className="hp-sr"> ({p.place}, opens in a new tab)</span>
                         </a>
                       </td>
@@ -395,7 +395,7 @@ export function GuidePageView({ side, industry }: { side: Side; industry: Indust
             {stat && (
               <p className="hp-stat">
                 {stat.text}{" "}
-                <a href={stat.url} target="_blank" rel="noopener noreferrer">
+                <a href={stat.url} target="_blank" rel="nofollow noopener noreferrer">
                   Source: {stat.publisher}, {stat.year}
                 </a>
               </p>

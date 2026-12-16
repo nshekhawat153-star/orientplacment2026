@@ -17,7 +17,7 @@ const readReducedMotion = () => window.matchMedia("(prefers-reduced-motion: redu
 
 /**
  * A phrase inside a heading, in its own fixed slot on its own line that is typed out, held, deleted and replaced by the next one
- * ("juridical hire" -> "executive hire" -> "finance hire"), with a blinking caret.
+ * ("attorney hire" -> "paralegal hire" -> "accounting hire" -> "finance hire" -> "executive hire" -> "leadership hire"), with a blinking caret.
  *
  * - The server renders (and the first paint shows) the first phrase in full, so it reads fine without JavaScript.
  * - Reduced motion: no typing and no caret, the first phrase stays.

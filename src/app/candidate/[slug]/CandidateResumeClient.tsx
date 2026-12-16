@@ -94,7 +94,7 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
             <h1 className="pk-h1">
               Review this <em>candidate.</em>
             </h1>
-            <p className="pk-lead">Names and contact details are shared once the fee agreement is signed and the candidate approves.</p>
+            <p className="pk-lead">Names and contact details are shared once the fee agreement is signed.</p>
           </div>
         </div>
       </section>

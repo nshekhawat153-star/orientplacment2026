@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { TypingPhrase } from "@/components/TypingPhrase";
 
 /** Phrases the hero heading types out, one after the other */
-const HIRE_PHRASES = ["juridical hire", "executive hire", "finance hire"];
+const HIRE_PHRASES = ["attorney hire", "paralegal hire", "accounting hire", "finance hire", "executive hire", "leadership hire"];
 
 interface HeroLuxuryAskSectionProps {
   initialText: string;

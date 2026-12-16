@@ -125,12 +125,13 @@ function salary(lead: LeadRecord) {
   let text = `Here is the pay report for ${m.role} in ${m.place}.\n`;
 
   // 1. Your figures (the same boxes as on the page)
-  html += H2("1. Your figures");
-  text += "\n1. YOUR FIGURES\n";
+  let n = 1;
+  html += H2(`${n}. Your figures`);
+  text += `\n${n}. YOUR FIGURES\n`;
   if (r.industry) {
     const i = r.industry;
     html += LABEL(i.heading) + P(esc(i.title), "margin:0 0 6px;") + table(i.figures.map((f) => f.label), [i.figures.map((f) => esc(f.value))]) +
-      SMALL(`<a href="${esc(i.url)}" target="_blank" style="color:${MUTED};">${esc(i.source)}</a>${i.framing ? `. ${esc(i.framing)}` : "."}`);
+      SMALL(`<a href="${esc(i.url)}" target="_blank" rel="nofollow" style="color:${MUTED};">${esc(i.source)}</a>${i.framing ? `. ${esc(i.framing)}` : "."}`);
     text += `\n${i.heading}\n${i.title}\n${i.figures.map((f) => `- ${f.label}: ${f.value}`).join("\n")}\n${i.source}${i.framing ? `. ${i.framing}` : "."} ${i.url}\n`;
   }
   if (r.bls) {
@@ -138,7 +139,7 @@ function salary(lead: LeadRecord) {
     const scope = b.scope === "metro" ? b.area : "national";
     html += LABEL(b.heading) + P(`${esc(b.occupation)}, ${esc(scope)}`, "margin:0 0 6px;") +
       table(["25th to 75th percentile", "Median"], [[esc(b.p25 && b.p75 ? `${b.p25} to ${b.p75}` : "\u2013"), esc(b.median ?? "\u2013")]]) +
-      SMALL(`<a href="${esc(b.url)}" target="_blank" style="color:${MUTED};">${esc(BLS_CAPTION)}</a>.`);
+      SMALL(`<a href="${esc(b.url)}" target="_blank" rel="nofollow" style="color:${MUTED};">${esc(BLS_CAPTION)}</a>.`);
     text += `\n${b.heading}\n${b.occupation}, ${scope}\n25th to 75th percentile: ${b.p25 && b.p75 ? `${b.p25} to ${b.p75}` : "-"}. Median: ${b.median ?? "-"}.\n${BLS_CAPTION}. ${b.url}\n`;
   }
   if (!r.industry && !r.bls) {
@@ -146,36 +147,40 @@ function salary(lead: LeadRecord) {
     text += "We don't have a published figure we can verify for this role yet.\n";
   }
   if (r.ownPay) {
-    html += P(`<strong>Your pay.</strong> ${esc(r.ownPay.line)} <span style="color:${MUTED};">Range used: ${esc(r.ownPay.usedSource)}, ${esc(r.ownPay.usedRange)}.</span>`);
-    text += `\nYour pay: ${r.ownPay.line} Range used: ${r.ownPay.usedSource}, ${r.ownPay.usedRange}.\n`;
+    html += P(`<strong>Your pay.</strong> ${esc(r.ownPay.line)} <span style="color:${MUTED};">Figures used: ${esc(r.ownPay.usedSource)}, ${esc(r.ownPay.usedRange)}.</span>`);
+    text += `\nYour pay: ${r.ownPay.line} Figures used: ${r.ownPay.usedSource}, ${r.ownPay.usedRange}.\n`;
   }
 
   // 2. By level
   if (m.byLevel.length) {
-    html += H2("2. Pay by level") + m.byLevel.map((l) => LABEL(l.label) + UL(l.lines.map(esc))).join("");
-    text += `\n2. PAY BY LEVEL\n${m.byLevel.map((l) => `${l.label}\n${l.lines.map((x) => `- ${x}`).join("\n")}`).join("\n")}\n`;
+    n += 1;
+    html += H2(`${n}. Pay by level`) + m.byLevel.map((l) => LABEL(l.label) + UL(l.lines.map(esc))).join("");
+    text += `\n${n}. PAY BY LEVEL\n${m.byLevel.map((l) => `${l.label}\n${l.lines.map((x) => `- ${x}`).join("\n")}`).join("\n")}\n`;
   }
 
   // 3. How the metro compares
   if (m.metros) {
     const mt = m.metros;
-    html += H2(`3. How ${esc(m.place)} compares`) + NOTE(esc(mt.heading)) + table(["Metropolitan area", "Median wage"], [...mt.rows.map((x) => [esc(x.area), esc(x.median)]), ["United States (national)", esc(mt.national ?? "\u2013")]]);
-    text += `\n3. HOW ${m.place.toUpperCase()} COMPARES\n${mt.heading}\n${mt.rows.map((x) => `- ${x.area}: ${x.median}`).join("\n")}\n- United States (national): ${mt.national ?? "Not published"}\n`;
+    n += 1;
+    html += H2(`${n}. How ${esc(m.place)} compares`) + NOTE(esc(mt.heading)) + table(["Metropolitan area", "Median wage"], [...mt.rows.map((x) => [esc(x.area), esc(x.median)]), ["United States (national)", esc(mt.national ?? "\u2013")]]);
+    text += `\n${n}. HOW ${m.place.toUpperCase()} COMPARES\n${mt.heading}\n${mt.rows.map((x) => `- ${x.area}: ${x.median}`).join("\n")}\n- United States (national): ${mt.national ?? "Not published"}\n`;
   }
 
   // 4. What moves pay
-  html += H2("4. What moves pay") + UL(m.moves.map(esc));
-  text += `\n4. WHAT MOVES PAY\n${m.moves.map((x) => `- ${x}`).join("\n")}\n`;
+  n += 1;
+  html += H2(`${n}. What moves pay`) + UL(m.moves.map(esc));
+  text += `\n${n}. WHAT MOVES PAY\n${m.moves.map((x) => `- ${x}`).join("\n")}\n`;
 
   // 5. Show the pay in postings (only when a verified row exists for the state)
   if (m.payLaw) {
     const l = m.payLaw;
-    html += H2("5. Show the pay in postings") + P(`<strong>${esc(l.place)}.</strong> ${esc(l.rule)} Covers: ${esc(l.whoItCovers)}. ${l.from === "In effect" ? "In effect." : `Since ${esc(l.from)}.`} <a href="${esc(l.source)}" target="_blank" style="color:${BLUE};">Official page</a>`) + NOTE(esc(m.payLawLine));
-    text += `\n5. SHOW THE PAY IN POSTINGS\n${l.place}. ${l.rule} Covers: ${l.whoItCovers}. ${l.from === "In effect" ? "In effect." : `Since ${l.from}.`}\n${l.source}\n${m.payLawLine}\n`;
+    n += 1;
+    html += H2(`${n}. Show the pay in postings`) + P(`<strong>${esc(l.place)}.</strong> ${esc(l.rule)} Covers: ${esc(l.whoItCovers)}. ${l.from === "In effect" ? "In effect." : `Since ${esc(l.from)}.`} <a href="${esc(l.source)}" target="_blank" rel="nofollow" style="color:${BLUE};">Official page</a>`) + NOTE(esc(m.payLawLine));
+    text += `\n${n}. SHOW THE PAY IN POSTINGS\n${l.place}. ${l.rule} Covers: ${l.whoItCovers}. ${l.from === "In effect" ? "In effect." : `Since ${l.from}.`}\n${l.source}\n${m.payLawLine}\n`;
   }
 
   // 6. Sources and dates
-  html += H2("Sources") + UL(m.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" style="color:${BLUE};">${esc(x.text)}</a>`));
+  html += H2("Sources") + UL(m.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="nofollow" style="color:${BLUE};">${esc(x.text)}</a>`));
   text += `\nSOURCES\n${m.sources.map((x) => `- ${x.text}: ${x.url}`).join("\n")}\n`;
 
   const close = self ? candidateClose() : employerGuideClose();
@@ -202,7 +207,7 @@ function kit(lead: LeadRecord) {
     ["What to look for", "Suggested weight"],
     k.scorecard.map((r) => [`${esc(r.criterion)}<br><span style="font-weight:400;color:${MUTED};font-size:13.5px;">${esc(r.hint)}</span>`, String(r.weight)]),
   );
-  const reqs = [...k.requirements.map(esc), ...k.credentials.map((c) => `${esc(c.name)}: ${esc(c.line)} <a href="${esc(c.url)}" target="_blank" style="color:${BLUE};">${esc(c.body)}</a>`)];
+  const reqs = [...k.requirements.map(esc), ...k.credentials.map((c) => `${esc(c.name)}: ${esc(c.line)} <a href="${esc(c.url)}" target="_blank" rel="nofollow" style="color:${BLUE};">${esc(c.body)}</a>`)];
   const html =
     P(`Here is your hiring kit for <strong>${esc(role)}</strong>. Copy the job description into your own document and add your details.`) +
     H2("1. Job description") +
@@ -211,17 +216,17 @@ function kit(lead: LeadRecord) {
     LABEL("Duties") + UL(k.duties.map(esc)) +
     LABEL("Requirements") + UL(reqs) +
     P(`<strong>Work arrangement:</strong> ${esc(k.arrangementLine)}.`) +
-    (k.marketReference ? SMALL(`<a href="${esc(k.marketReference.url)}" target="_blank" style="color:${MUTED};">${esc(k.marketReference.text)}</a>`) : "") +
+    (k.marketReference ? SMALL(`<a href="${esc(k.marketReference.url)}" target="_blank" rel="nofollow" style="color:${MUTED};">${esc(k.marketReference.text)}</a>`) : "") +
     H2("2. Interview questions") + `<ol style="margin:0 0 18px;padding:0 0 0 22px;font-family:${SANS};font-size:15px;line-height:1.6;color:${INK};">${k.questions.map((q) => `<li style="margin:0 0 8px;">${esc(q)}</li>`).join("")}</ol>` +
     H2("3. Scorecard") +
     P(`After each interview, rate every line from 1 to 5, then weigh it. The weights are our suggestion and add up to ${total}. Change them to fit your role.`) +
     score +
     H2("4. Offer outline") + UL(k.offer.map((o) => `<strong>${esc(o.item)}.</strong> ${esc(o.text)}`)) + NOTE(esc(k.offerNote)) +
     H2("What not to ask") +
-    UL(k.notAsk.map((w) => `<strong>${esc(w.topic)}.</strong> Avoid: ${esc(w.avoid)} Instead: ${esc(w.instead)} <a href="${esc(w.url)}" target="_blank" style="color:${MUTED};font-size:13px;font-style:italic;">${esc(sourceShort(w.url))}</a>`)) +
+    UL(k.notAsk.map((w) => `<strong>${esc(w.topic)}.</strong> Avoid: ${esc(w.avoid)} Instead: ${esc(w.instead)} <a href="${esc(w.url)}" target="_blank" rel="nofollow" style="color:${MUTED};font-size:13px;font-style:italic;">${esc(sourceShort(w.url))}</a>`)) +
     SMALL(esc(NOT_ASK_NOTE)) +
     guideClose().html +
-    SMALL(`<a href="${esc(ONET_LINE.url)}" target="_blank" style="color:${MUTED};">${esc(ONET_LINE.text)}</a>`);
+    SMALL(`<a href="${esc(ONET_LINE.url)}" target="_blank" rel="nofollow" style="color:${MUTED};">${esc(ONET_LINE.text)}</a>`);
   const text = [
     `Here is your hiring kit for ${role}.`,
     "",
@@ -294,7 +299,7 @@ function guideModel(lead: LeadRecord): GuideModel {
 }
 
 function entryHtml(side: "post" | "hire", e: GuideModel["all"][number], why?: string) {
-  const a = (text: string, url: string) => `<a href="${esc(url)}" target="_blank" style="color:${BLUE};text-decoration:underline;">${esc(text)}</a>`;
+  const a = (text: string, url: string) => `<a href="${esc(url)}" target="_blank" rel="nofollow" style="color:${BLUE};text-decoration:underline;">${esc(text)}</a>`;
   // Entries with parts (LinkedIn Jobs and Indeed) link each part; the parts read as the name when joined with " and ".
   const link = e.parts ? e.parts.map((p) => a(p.name, p.url)).join(" and ") : e.url ? a(e.name, e.url) : esc(e.name);
   const detail = detailFor(side, e);
@@ -353,7 +358,7 @@ function guideEmail(lead: LeadRecord) {
       const l = m.payLaw;
       html +=
         H2("Show the pay") +
-        P(`<strong>${esc(l.place)}.</strong> ${esc(l.rule)} Covers: ${esc(l.whoItCovers)}. ${l.from === "In effect" ? "In effect." : `Since ${esc(l.from)}.`} <a href="${esc(l.source)}" target="_blank" style="color:${BLUE};">Official page</a>`) +
+        P(`<strong>${esc(l.place)}.</strong> ${esc(l.rule)} Covers: ${esc(l.whoItCovers)}. ${l.from === "In effect" ? "In effect." : `Since ${esc(l.from)}.`} <a href="${esc(l.source)}" target="_blank" rel="nofollow" style="color:${BLUE};">Official page</a>`) +
         NOTE(esc(m.payLawLine));
       text += `\nSHOW THE PAY\n${l.place}. ${l.rule} Covers: ${l.whoItCovers}. ${l.from === "In effect" ? "In effect." : `Since ${l.from}.`}\n${l.source}\n${m.payLawLine}\n`;
     }

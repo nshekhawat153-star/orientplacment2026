@@ -388,7 +388,7 @@ function SalaryBoxes({ result, role, headingRef }: { result: SalaryResult | null
               ))}
             </ul>
             <p className="hp-src-note">
-              <a href={r.industry.url} target="_blank" rel="noopener noreferrer">
+              <a href={r.industry.url} target="_blank" rel="nofollow noopener noreferrer">
                 {r.industry.source}
                 <span className="hp-sr"> (opens in a new tab)</span>
               </a>
@@ -413,7 +413,7 @@ function SalaryBoxes({ result, role, headingRef }: { result: SalaryResult | null
               </li>
             </ul>
             <p className="hp-src-note">
-              <a href={r.bls.url} target="_blank" rel="noopener noreferrer">
+              <a href={r.bls.url} target="_blank" rel="nofollow noopener noreferrer">
                 {BLS_CAPTION}
                 <span className="hp-sr"> (opens in a new tab)</span>
               </a>
@@ -425,7 +425,7 @@ function SalaryBoxes({ result, role, headingRef }: { result: SalaryResult | null
       {!r.industry && !r.bls && <p className="hp-pick-why">{RESULT_COPY.salary.noSource}</p>}
       {r.ownPay && (
         <p className="hp-own">
-          {r.ownPay.line} <span>Range used: {r.ownPay.usedSource}, {r.ownPay.usedRange}.</span>
+          {r.ownPay.line} <span>Figures used: {r.ownPay.usedSource}, {r.ownPay.usedRange}.</span>
         </p>
       )}
     </>

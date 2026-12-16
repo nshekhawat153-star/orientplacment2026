@@ -5,7 +5,7 @@ import type { Entry } from "@/data/hiring/types";
 export function entryName(e: Entry): ReactNode {
   const out = (text: string, url?: string) =>
     url ? (
-      <a href={url} target="_blank" rel="noopener noreferrer">
+      <a href={url} target="_blank" rel="nofollow noopener noreferrer">
         {text}
         <span className="hp-sr"> (opens in a new tab)</span>
       </a>

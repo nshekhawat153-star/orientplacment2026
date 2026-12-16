@@ -14,12 +14,13 @@ export const INDUSTRY_LINKS: NavLink[] = [
 ];
 
 export const FIRM_TOOLS: NavLink[] = [
-  { label: "Legal hiring guides", href: "/resources?industry=legal", desc: "Pay, job boards, sources and a hiring kit for law firms", icon: "briefcase" },
-  { label: "Finance and accounting guides", href: "/resources?industry=finance", desc: "Pay, job boards, sources and a hiring kit for finance teams", icon: "chart" },
-  { label: "Executive guides", href: "/resources?industry=executive", desc: "Pay, job boards, sources and a hiring kit for senior hires", icon: "users" },
+  { label: "Legal hiring guides", href: "/resources#legal", desc: "Pay, job boards, sources and a hiring kit for law firms", icon: "briefcase" },
+  { label: "Finance and accounting guides", href: "/resources#finance", desc: "Pay, job boards, sources and a hiring kit for finance teams", icon: "chart" },
+  { label: "Executive guides", href: "/resources#executive", desc: "Pay, job boards, sources and a hiring kit for senior hires", icon: "users" },
   { label: "All resources", href: "/resources", desc: "Every guide in one place", icon: "doc" },
 ];
 
 export const CAND_LINKS: NavLink[] = [
   { label: "Open jobs", href: "/jobs", desc: "Open roles, pay on every listing", icon: "briefcase" },
+  { label: "Salary check", href: "/salary-check", desc: "Compare your pay for your role and state", icon: "chart" },
 ];

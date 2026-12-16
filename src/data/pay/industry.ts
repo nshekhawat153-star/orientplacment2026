@@ -1,54 +1,13 @@
 // Industry source rows. Only figures re-read on the publisher's own page or file on 2026-12-16.
-//   Robert Half 2027 Salary Guide: rows come from robertHalf.ts (generated from Robert Half's own pages by dev/pull-robert-half.py).
 //   ACC / Empsight 2025, NALP 2025, AICPA MAP 2025 (via Journal of Accountancy), Chief Executive Group 2023-24: typed below
 //   from the publisher's PDF or page (page numbers recorded) and checked by dev/data-check.ts against dev/raw/source-extracts.
 // Left out because they could not be verified on the publisher's page: IMA salary survey, AFP title-level pay, NALA dollar
-// figures, BDO ratios, Candid nonprofit medians, ALA 2018 excerpt, Robert Half 2026 snippets, Equilar/AP.
+// figures, BDO ratios, Candid nonprofit medians, ALA 2018 excerpt, Equilar/AP.
 import type { Industry } from "../hiring/types";
 import type { IndustryRow } from "./types";
-import { RH_FINANCE, RH_LEGAL } from "./robertHalf";
 
 const READ = "2026-12-16";
 const slug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-const RH_FRAMING = "Starting compensation, reported in 3 levels: low, mid and high. National figures.";
-const RH_REPORT = "Salary Guide";
-const RH_EDITION = "2027 Salary Guide";
-
-function rhRows(kind: "finance" | "legal", titles: string[]): IndustryRow[] {
-  const src = kind === "finance" ? RH_FINANCE : RH_LEGAL;
-  const industry: Industry = kind === "finance" ? "finance" : "legal";
-  return titles.map((t) => {
-    const r = src.find((x) => x.title === t);
-    if (!r) throw new Error(`Robert Half title not found on the ${kind} page: ${t}`);
-    const industries: Industry[] = ["Chief Financial Officer", "Chief Legal Officer", "General Counsel", "Chief Compliance Officer"].includes(t) ? ["executive", industry] : [industry];
-    return {
-      id: `rh-${kind === "finance" ? "fin" : "leg"}-${slug(t)}`,
-      publisher: "Robert Half", report: RH_REPORT, edition: RH_EDITION, title: r.title, industries,
-      framing: RH_FRAMING, columns: ["Low", "Mid", "High"], values: [r.low, r.mid, r.high], style: "full",
-      url: r.url, evidence: "VERIFIED", read: READ,
-    };
-  });
-}
-
-export const RH_FINANCE_TITLES = [
-  "Entry-Level Accountant", "Staff Accountant", "Senior Accountant", "Revenue Accountant", "Cost Accountant", "Property Accountant", "Fund Accountant", "Forensic Accountant", "Financial Reporting Accountant",
-  "Accounting Specialist", "Bookkeeper", "Full Charge Bookkeeper", "Accounts Payable Clerk", "Accounts Payable Specialist", "Accounts Payable Manager", "Accounts Receivable Clerk", "Accounts Receivable Specialist", "Accounts Receivable Manager",
-  "Payroll Specialist", "Payroll Administrator", "Payroll Manager", "Billing Specialist", "Billing Manager",
-  "Accounting Manager", "Assistant Controller", "Corporate Controller", "Divisional Controller", "Accounting Director", "Financial Reporting Manager",
-  "Tax Preparer", "Tax Accountant", "Senior Tax Accountant", "Tax Manager", "Tax Director",
-  "Internal Auditor", "Senior Internal Auditor", "Internal Audit Manager", "Internal Audit Director", "SOX Auditor", "SOX Manager", "Audit/Assurance Associate", "Senior Audit/Assurance Associate", "Audit/Assurance Manager",
-  "Financial Analyst", "Senior Financial Analyst", "FP&A Manager", "FP&A Director", "Treasury Analyst", "Treasury Manager", "Credit Analyst", "Senior Credit Analyst",
-  "Compliance Officer", "Compliance Manager", "Compliance Director", "Credit Risk Analyst", "Operational Risk Analyst", "Chief Compliance Officer",
-  "Chief Financial Officer",
-];
-export const RH_LEGAL_TITLES = [
-  "First-Year Attorney", "Attorney, 2-3 Years' Experience", "Attorney, 4-9 Years' Experience", "Attorney, 10+ Years' Experience",
-  "In-House Counsel, 0-3 Years' Experience", "In-House Counsel, 4-9 Years' Experience", "In-House Counsel/Associate General Counsel, 10+ Years' Experience", "General Counsel", "Chief Legal Officer", "Business and Ethics Attorney",
-  "Entry-Level Paralegal", "Paralegal", "Senior Paralegal", "Paralegal Manager", "Legal Assistant", "Senior Legal Assistant",
-  "Entry-Level Legal Secretary", "Legal Secretary", "Senior Legal Secretary", "Legal Billing Specialist", "Administrative Assistant – Legal", "Records Specialist", "Legal Receptionist", "Office Manager – Legal", "Director of Legal Administration",
-  "Legal Operations Specialist", "Legal Operations Manager", "Legal Operations Director", "Litigation and eDiscovery Specialist",
-];
 
 // ---------------------------------------------------------------- ACC / Empsight 2025 (executive summary PDF, page 9)
 const ACC_URL = "https://www.acc.com/sites/default/files/resources/upload/ACC-2025-Law-Department-Compensation-Survey-Executive-Summary.pdf";
@@ -131,12 +90,9 @@ const CEG_ROWS: IndustryRow[] = [
 ];
 
 export const INDUSTRY_ROWS: IndustryRow[] = [
-  ...rhRows("finance", RH_FINANCE_TITLES),
-  ...rhRows("legal", RH_LEGAL_TITLES),
   ...ACC_ROWS, ...NALP_ROWS, ...AICPA_ROWS, ...CEG_ROWS,
 ];
 export const INDUSTRY_ROW_BY_ID: Record<string, IndustryRow> = Object.fromEntries(INDUSTRY_ROWS.map((r) => [r.id, r]));
-export const rhId = (kind: "finance" | "legal", title: string) => `rh-${kind === "finance" ? "fin" : "leg"}-${slug(title)}`;
 export const SOURCE_NOTES_NOT_USED = [
   "IMA salary survey: the report could not be opened on imanet.org or imaglobal.org.",
   "AFP compensation survey: title-level pay is paid content; the free press release has no dollar figures by title.",
