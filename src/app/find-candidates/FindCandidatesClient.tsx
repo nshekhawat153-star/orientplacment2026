@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useLayoutEffect, useRef, useCallback, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState, useLayoutEffect, useRef, useCallback, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import "./find-candidates.css";
 import {
   LEAD_KEY,
@@ -80,6 +80,19 @@ function composeQuery(seat: ParsedSeat): string {
   return q;
 }
 
+/**
+ * Reports the ?q= in the URL each time it changes. Next keeps this page mounted while the visitor is on another
+ * page, so a second search from the homepage hero only arrives as a new ?q= and never remounts the page.
+ * Lives in its own Suspense boundary (useSearchParams) so the rest of the page is still prerendered.
+ */
+function UrlQueryWatcher({ onQuery }: { onQuery: (q: string | null) => void }) {
+  const q = useSearchParams().get("q");
+  useEffect(() => {
+    onQuery(q);
+  }, [q, onQuery]);
+  return null;
+}
+
 export function FindCandidatesClient() {
   const router = useRouter();
   // Remounts the hero ask box so it shows the query that came in through the URL
@@ -123,6 +136,8 @@ export function FindCandidatesClient() {
   const seatRef = useRef<ParsedSeat>(EMPTY_SEAT);
   const heroTextRef = useRef("");
   const lastQueryRef = useRef("");
+  // The ?q= this page last searched for (set by every search and by an arrival), so the same URL never searches twice
+  const handledQRef = useRef<string | null>(null);
   const opening = useRef(false);
   // Paging: latest search response (page 1 meta), cache of fetched pages (`search_id:page`), stale guard for page requests,
   // the page asked for through ?p= (applied once the search answers) and the last page that was shown.
@@ -239,6 +254,7 @@ export function FindCandidatesClient() {
     if (viewModeRef.current === "profile") returnPending.current = true;
     setPaging(false);
     lastQueryRef.current = q;
+    handledQRef.current = q;
     const browse = q === composeQuery(EMPTY_SEAT) && !heroTextRef.current;
     browsingRef.current = browse;
     setBrowsing(browse);
@@ -415,6 +431,20 @@ export function FindCandidatesClient() {
   // Arriving with ?q= (homepage or a refreshed tab): search at once, land on the results
   const [jumpToResults, setJumpToResults] = useState(0);
   const deepLinkDone = useRef(false);
+  // Show a ?q= that arrived in the URL: fill the box, read the pills, run the search once
+  const arriveWithQuery = useCallback(
+    (text: string, page: number) => {
+      pendingPage.current = page;
+      handledQRef.current = text;
+      heroTextRef.current = text;
+      setPromptText(text);
+      setHeroKey((k) => k + 1);
+      applySeat({ ...EMPTY_SEAT, ...parseSeatInput(text) });
+      void runSearch(text);
+      setJumpToResults((n) => n + 1);
+    },
+    [runSearch]
+  );
   useLayoutEffect(() => {
     if (deepLinkDone.current) return;
     const sp = new URLSearchParams(window.location.search);
@@ -426,16 +456,19 @@ export function FindCandidatesClient() {
       void runSearch(composeQuery(EMPTY_SEAT));
       return;
     }
-    const text = q.slice(0, 300);
     const p = Number.parseInt(sp.get("p") || "", 10);
-    pendingPage.current = Number.isFinite(p) && p > 1 ? p : 1;
-    heroTextRef.current = text;
-    setPromptText(text);
-    setHeroKey((k) => k + 1);
-    applySeat({ ...EMPTY_SEAT, ...parseSeatInput(text) });
-    void runSearch(text);
-    setJumpToResults((n) => n + 1);
-  }, [runSearch]);
+    arriveWithQuery(q.slice(0, 300), Number.isFinite(p) && p > 1 ? p : 1);
+  }, [runSearch, arriveWithQuery]);
+
+  // A new ?q= while this page is already mounted (second search from the homepage hero)
+  const handleUrlQuery = useCallback(
+    (raw: string | null) => {
+      const text = raw?.trim().slice(0, 300);
+      if (!text || !deepLinkDone.current || text === handledQRef.current) return;
+      arriveWithQuery(text, 1);
+    },
+    [arriveWithQuery]
+  );
 
   useLayoutEffect(() => {
     if (!jumpToResults) return;
@@ -562,6 +595,9 @@ export function FindCandidatesClient() {
 
   return (
     <div style={{ background: "#08142A", minHeight: "100vh", color: "#08142A" }}>
+      <Suspense fallback={null}>
+        <UrlQueryWatcher onQuery={handleUrlQuery} />
+      </Suspense>
       {/* 1. LUXURY HERO WITH VIDEO BACKGROUND & THE SMART ASK BOX */}
       <HeroLuxuryAskSection
         key={heroKey}

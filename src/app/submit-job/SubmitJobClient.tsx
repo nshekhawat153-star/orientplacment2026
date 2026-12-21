@@ -3,18 +3,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import "./submit-job.css";
-import { roles, cities, findBand, fmt, parsePosting, reviews as allReviews } from "@/data";
+import { roles, cities, findBand, fmt, reviews as allReviews } from "@/data";
 import { GMark } from "@/components/icons";
 import { ROLE_OPTIONS } from "@/data/roleOptions";
-import { US_CITY_OPTIONS } from "@/data/usCities";
-
-// Job title dropdown shows titles only; the industry stays in the data for the CRM notes (owner, 9 Dec 2026).
-const ROLE_SELECT_OPTIONS = ROLE_OPTIONS.map(({ value, label }) => ({ value, label }));
 import { matchEnrichedCandidates, ParsedSeat } from "@/app/find-candidates/candidateData";
 import { CandidateDossierCard } from "@/components/CandidateDossierCard";
-import { SearchSelect } from "@/components/SearchSelect";
+import { ContactFields, FormMessage, Honeypot, JobDetailsFields, LockLine, StepActions, StepHead } from "@/components/JobSearchSteps";
+import { detailsFromText, matchCity, matchRole, roleFromText, validateContact, validateJobDetails } from "@/lib/job-prefill";
 import { OrionApiError, friendlyError, readJobLink, submitJob, type JobLinkRead, type JobSubmissionInput } from "@/lib/orion-api";
-import { isLeadEmail } from "@/lib/crm-lead";
 import { PkHero, PkCheck, PkArrow } from "@/components/PageKit";
 
 const WHEN = [
@@ -98,8 +94,6 @@ const FAQ = [
   },
 ];
 
-const WORKPLACE = ["On-site", "Hybrid", "Remote"] as const;
-
 const STEP_LABELS = ["Your job description", "Job details", "Your details"] as const;
 const STEP_HEADINGS = ["Tell us what you're looking for", "Check the job details", "Where should we send candidates?"] as const;
 
@@ -123,54 +117,6 @@ const PREVIEW_ROLE_BY_TITLE: Record<string, string> = (() => {
   return out;
 })();
 const CITY_SLUG_BY_LABEL: Record<string, string> = Object.fromEntries(cities.map((c) => [`${c.name}, ${c.state}`, c.slug]));
-
-/** Match the free-text location from a job link to a city in the list ("Austin, TX" or "Austin, Texas"). Null when none fits. */
-function matchCity(location: string): string | null {
-  const low = location.toLowerCase();
-  for (const o of US_CITY_OPTIONS) {
-    if (o.value === "Remote (US)") continue;
-    if (low.includes(o.label.toLowerCase())) return o.value;
-  }
-  for (const o of US_CITY_OPTIONS) {
-    if (o.value === "Remote (US)") continue;
-    const [name] = o.label.split(", ");
-    const state = (o.hint || "").toLowerCase();
-    if (state && low.includes(name.toLowerCase()) && low.includes(state)) return o.value;
-  }
-  return null;
-}
-
-/** Longest role title (never a catch-all "Other ...") that appears as whole words in the text. */
-const ROLE_BY_LENGTH = ROLE_OPTIONS.filter((o) => !/^other\b/i.test(o.label)).sort((a, b) => b.label.length - a.label.length);
-function roleFromText(text: string): string {
-  const low = ` ${text.toLowerCase().replace(/[^a-z0-9&/+.' -]+/g, " ")} `;
-  for (const o of ROLE_BY_LENGTH) {
-    const l = o.label.toLowerCase();
-    let i = low.indexOf(l);
-    while (i !== -1) {
-      const before = low[i - 1];
-      const after = low[i + l.length];
-      if (!/[a-z0-9]/.test(before || " ") && !/[a-z0-9]/.test(after || " ")) return o.value;
-      i = low.indexOf(l, i + 1);
-    }
-  }
-  return "";
-}
-
-function matchRole(title: string | null | undefined, slug?: string): string {
-  const t = (title || "").trim().toLowerCase();
-  if (t) {
-    const hit = ROLE_OPTIONS.find((o) => o.label.toLowerCase() === t);
-    if (hit) return hit.value;
-  }
-  if (slug) {
-    const r = roles.find((x) => x.slug === slug);
-    const hit = r && ROLE_OPTIONS.find((o) => o.label.toLowerCase() === r.name.toLowerCase());
-    if (hit) return hit.value;
-  }
-  return "";
-}
-
 
 // Employer reviews shown on this page (verbatim from src/data reviews; names match across sources).
 const REVIEW_ITEMS = [
@@ -333,18 +279,13 @@ export function SubmitJobClient() {
   };
 
   const prefillFromText = (text: string) => {
-    const p = parsePosting(text);
+    const d = detailsFromText(text);
     setDescription(text.trim());
-    const slugCity = p.city ? cities.find((c) => c.slug === p.city) : undefined;
-    const cityLabel = slugCity ? `${slugCity.name}, ${slugCity.state}` : "";
-    setCity(US_CITY_OPTIONS.some((o) => o.value === cityLabel) ? cityLabel : "");
-    setRole(matchRole(null, p.role) || roleFromText(text));
-    const low = text.toLowerCase();
-    setWorkplace(
-      p.mode === "hybrid" ? (/hybrid/.test(low) || !/\bremote\b/.test(low) ? "Hybrid" : "Remote") : p.mode === "on-site" ? "On-site" : "",
-    );
-    setPayLo(p.lo ? String(p.lo) : "");
-    setPayHi(p.hi ? String(p.hi) : "");
+    setCity(d.city);
+    setRole(d.role);
+    setWorkplace(d.workplace);
+    setPayLo(d.payLo);
+    setPayHi(d.payHi);
     setFetched(null);
   };
 
@@ -399,11 +340,8 @@ export function SubmitJobClient() {
   };
 
   const goNext2 = () => {
-    if (!role) return setStepError("Choose a job title.");
-    if (!city) return setStepError("Choose a location.");
-    if (!workplace) return setStepError("Choose a workplace type.");
-    if (!(lo > 0) || !(hi > 0)) return setStepError("Add the pay range.");
-    if (lo > hi) return setStepError("The 'from' pay should be lower than the 'to' pay.");
+    const err = validateJobDetails({ role, city, workplace, payLo, payHi });
+    if (err) return setStepError(err);
     goTo(3);
   };
 
@@ -418,20 +356,9 @@ export function SubmitJobClient() {
       return;
     }
     if (busyRef.current) return;
-    if (!name.trim()) {
-      setStepError("Please add your name.");
-      return;
-    }
-    if (!isLeadEmail(email)) {
-      setStepError("Please add a valid work email (e.g. name@yourfirm.com).");
-      return;
-    }
-    if (phone.replace(/\D/g, "").length < 10) {
-      setStepError("Please add a valid phone number.");
-      return;
-    }
-    if (!company.trim()) {
-      setStepError("Please add your company name.");
+    const contactErr = validateContact({ name, email, phone, company });
+    if (contactErr) {
+      setStepError(contactErr);
       return;
     }
     setStepError("");
@@ -482,7 +409,6 @@ export function SubmitJobClient() {
     }, 450);
   };
 
-  const pct = step === 1 ? "33%" : step === 2 ? "67%" : "100%";
   const shownError = stepError || (step === 3 ? submitError : "");
 
   const form = (
@@ -499,18 +425,7 @@ export function SubmitJobClient() {
         </div>
       ) : (
         <form onSubmit={submit} noValidate>
-          <h2 className="pk-form-h" tabIndex={-1} ref={stepHead} key={`h${step}`}>
-            {STEP_HEADINGS[step - 1]}
-          </h2>
-          <div className="sj-step">
-            <div className="sj-step-row">
-              <span>Step {step} of 3: {STEP_LABELS[step - 1]}</span>
-              <span className="sj-step-pct">{pct}</span>
-            </div>
-            <div className="sj-bar" aria-hidden="true">
-              <i style={{ width: pct }} />
-            </div>
-          </div>
+          <StepHead step={step} total={3} label={STEP_LABELS[step - 1]} heading={STEP_HEADINGS[step - 1]} headRef={stepHead} />
 
           <fieldset className="sj-lock" disabled={fetching || submitting}>
             <div className="sj-body">
@@ -559,130 +474,36 @@ export function SubmitJobClient() {
                   </div>
                 </div>
               ) : step === 2 ? (
-                <div className="sj-fields sj-fields-2" key="step2">
-                  <div className="pk-field">
-                    <label htmlFor="sj-role">Job title</label>
-                    <SearchSelect
-                      id="sj-role"
-                      options={ROLE_SELECT_OPTIONS}
-                      value={role}
-                      onChange={(v) => {
-                        setRole(v);
-                        setStepError("");
-                      }}
-                      placeholder="Choose a job title"
-                      searchPlaceholder="Search job titles"
-                      required
-                    />
-                  </div>
-                  <div className="pk-field">
-                    <label htmlFor="sj-city">Location</label>
-                    <SearchSelect
-                      id="sj-city"
-                      options={US_CITY_OPTIONS}
-                      value={city}
-                      onChange={(v) => {
-                        setCity(v);
-                        setStepError("");
-                      }}
-                      placeholder="Choose a city"
-                      searchPlaceholder="Search US cities"
-                      required
-                    />
-                  </div>
-                  <div className="pk-field">
-                    <label htmlFor="sj-workplace">Workplace type</label>
-                    <select
-                      id="sj-workplace"
-                      className={workplace ? "" : "is-placeholder"}
-                      value={workplace}
-                      onChange={(e) => {
-                        setWorkplace(e.target.value);
-                        setStepError("");
-                      }}
-                      required
-                    >
-                      <option value="">Choose workplace type</option>
-                      {WORKPLACE.map((w) => (
-                        <option key={w} value={w}>
-                          {w}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="pk-field">
-                    <label htmlFor="sj-lo">Pay range ($k a year)</label>
-                    <div className="sj-payrow">
-                      <input
-                        id="sj-lo"
-                        inputMode="numeric"
-                        placeholder="From"
-                        aria-label="Pay from, in thousands of dollars a year"
-                        value={payLo}
-                        onChange={(e) => {
-                          setPayLo(e.target.value.replace(/\D/g, ""));
-                          setStepError("");
-                        }}
-                      />
-                      <span aria-hidden="true">–</span>
-                      <input
-                        id="sj-hi"
-                        inputMode="numeric"
-                        placeholder="To"
-                        aria-label="Pay to, in thousands of dollars a year"
-                        value={payHi}
-                        onChange={(e) => {
-                          setPayHi(e.target.value.replace(/\D/g, ""));
-                          setStepError("");
-                        }}
-                      />
-                    </div>
-                  </div>
-                </div>
+                <JobDetailsFields
+                  idPrefix="sj"
+                  values={{ role, city, workplace, payLo, payHi }}
+                  onChange={(patch) => {
+                    if (patch.role !== undefined) setRole(patch.role);
+                    if (patch.city !== undefined) setCity(patch.city);
+                    if (patch.workplace !== undefined) setWorkplace(patch.workplace);
+                    if (patch.payLo !== undefined) setPayLo(patch.payLo);
+                    if (patch.payHi !== undefined) setPayHi(patch.payHi);
+                    setStepError("");
+                  }}
+                />
               ) : (
-                <div className="sj-step3" key="step3">
-                  <div className="sj-fields sj-fields-3">
-                    <div className="pk-field">
-                      <label htmlFor="sj-name">Full name</label>
-                      <input id="sj-name" type="text" value={name} onChange={(e) => { setName(e.target.value); setStepError(""); }} placeholder="Full name" autoComplete="name" />
-                    </div>
-                    <div className="pk-field">
-                      <label htmlFor="sj-email">Work email</label>
-                      <input id="sj-email" type="email" value={email} onChange={(e) => { setEmail(e.target.value); setStepError(""); }} placeholder="you@yourcompany.com" autoComplete="email" />
-                    </div>
-                    <div className="pk-field">
-                      <label htmlFor="sj-phone">Phone number</label>
-                      <input id="sj-phone" type="tel" value={phone} onChange={(e) => { setPhone(e.target.value); setStepError(""); }} placeholder="e.g. (305) 555-0123" autoComplete="tel" />
-                    </div>
-                    <div className="pk-field">
-                      <label htmlFor="sj-company">Company name</label>
-                      <input
-                        id="sj-company"
-                        type="text"
-                        value={company}
-                        onChange={(e) => {
-                          companyAuto.current = false;
-                          setCompany(e.target.value);
-                          setStepError("");
-                        }}
-                        placeholder="Company name"
-                        autoComplete="organization"
-                      />
-                    </div>
-                  </div>
-                </div>
+                <ContactFields
+                  idPrefix="sj"
+                  values={{ name, email, phone, company }}
+                  onChange={(patch) => {
+                    if (patch.name !== undefined) setName(patch.name);
+                    if (patch.email !== undefined) setEmail(patch.email);
+                    if (patch.phone !== undefined) setPhone(patch.phone);
+                    if (patch.company !== undefined) {
+                      companyAuto.current = false;
+                      setCompany(patch.company);
+                    }
+                    setStepError("");
+                  }}
+                />
               )}
-              <input type="text" name="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }} />
-              {shownError && (
-                <p className="sj-msg" role="alert">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                  </svg>
-                  <span>{shownError}</span>
-                </p>
-              )}
+              <Honeypot value={honeypot} onChange={setHoneypot} />
+              <FormMessage text={shownError} />
             </div>
 
             <div className="sj-foot">
@@ -695,25 +516,15 @@ export function SubmitJobClient() {
                   </button>
                 </div>
               ) : (
-                <div className="sj-actions" key={`foot${step}`}>
-                  <button type="button" className="sj-back" onClick={goBack}>
-                    ← Back
-                  </button>
-                  <button type="submit" className="sj-next" disabled={submitting} aria-busy={submitting}>
-                    <span>{step === 2 ? "Continue" : submitting ? "Sending…" : "Get my candidates"}</span>
-                    {!submitting && <span aria-hidden="true" style={{ fontSize: 15 }}>→</span>}
-                  </button>
-                </div>
+                <StepActions
+                  key={`foot${step}`}
+                  onBack={goBack}
+                  label={step === 2 ? "Continue" : submitting ? "Sending…" : "Get my candidates"}
+                  busy={submitting}
+                  arrowSize={15}
+                />
               )}
-              {step === 3 && (
-                <p className="pk-form-fine sj-reassure">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                  <span>No upfront fees. You only pay if you hire.</span>
-                </p>
-              )}
+              {step === 3 && <LockLine />}
             </div>
           </fieldset>
         </form>

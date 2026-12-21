@@ -3,8 +3,10 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import "./custom-search-modal.css";
-import { OrionApiError, friendlyError, submitJob } from "@/lib/orion-api";
-import { isLeadEmail } from "@/lib/crm-lead";
+import { OrionApiError, friendlyError, submitJob, type JobSubmissionInput } from "@/lib/orion-api";
+import { ROLE_OPTIONS } from "@/data/roleOptions";
+import { detailsFromText, validateContact, validateJobDetails, type ContactValues, type JobDetailsValues } from "@/lib/job-prefill";
+import { ContactFields, FormMessage, Honeypot, JobDetailsFields, LockLine, StepActions, StepHead } from "@/components/JobSearchSteps";
 import { GMark } from "@/components/icons";
 
 export type CustomSearchTrigger = "resumes-viewed" | "paged" | "few-results";
@@ -25,21 +27,28 @@ const FOCUSABLE =
 
 const REASSURE = ["No upfront fees", "You only pay if you hire", "Non-exclusive", "90-day replacement guarantee"];
 
+const STEP_LABELS = ["Job details", "Your details"] as const;
+const STEP_HEADINGS = ["Check the job details", "Where should we send candidates?"] as const;
+const EMPTY_DETAILS: JobDetailsValues = { role: "", city: "", workplace: "", payLo: "", payHi: "" };
+
 export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }: CustomSearchModalProps) {
   const titleId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLTextAreaElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const companyRef = useRef<HTMLInputElement>(null);
   const sendingRef = useRef(false);
   const downOnBackdrop = useRef(false);
   const doneBtnRef = useRef<HTMLButtonElement>(null);
+  const stepHead = useRef<HTMLHeadingElement>(null);
+  const stepChanged = useRef(false);
 
-  const [want, setWant] = useState(searchText);
-  const [name, setName] = useState(lead?.name ?? "");
-  const [email, setEmail] = useState(lead?.email ?? "");
-  const [company, setCompany] = useState(lead?.firm ?? "");
+  const [step, setStep] = useState<1 | 2>(1);
+  // Step 1 is prefilled from the visitor's search with the same parser /submit-job uses for pasted text
+  const [details, setDetails] = useState<JobDetailsValues>(() => (searchText.trim() ? detailsFromText(searchText) : EMPTY_DETAILS));
+  const [contact, setContact] = useState<ContactValues>({
+    name: lead?.name ?? "",
+    email: lead?.email ?? "",
+    phone: "",
+    company: lead?.firm ?? "",
+  });
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -50,16 +59,23 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
     const opener = document.activeElement as HTMLElement | null;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    // First empty required field, else the textarea
-    const first = [textRef.current, nameRef.current, emailRef.current, companyRef.current].find(
-      (el) => el && !el.value.trim(),
-    );
-    (first ?? textRef.current)?.focus();
+    // First empty field of step 1 (the form is rendered by now), else the first field
+    const empty = (id: string, v: string) => (v ? null : document.getElementById(id));
+    const first =
+      empty("cs-role", details.role) ?? empty("cs-city", details.city) ?? empty("cs-workplace", details.workplace) ?? empty("cs-lo", details.payLo) ?? empty("cs-hi", details.payHi) ?? document.getElementById("cs-role");
+    first?.focus();
     return () => {
       document.body.style.overflow = prev;
       if (opener && typeof opener.focus === "function" && document.contains(opener)) opener.focus();
     };
+    // Runs once on open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // On step change, focus the step heading (as /submit-job does)
+  useEffect(() => {
+    if (stepChanged.current) stepHead.current?.focus({ preventScroll: true });
+  }, [step]);
 
   // Esc and the Tab trap listen on the document, so they work in every state (the focused button can unmount or be disabled)
   useEffect(() => {
@@ -97,27 +113,52 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
     if (done) doneBtnRef.current?.focus();
   }, [done]);
 
+  const goTo = (n: 1 | 2) => {
+    stepChanged.current = true;
+    setError("");
+    setStep(n);
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sendingRef.current) return;
-    if (want.replace(/\s/g, "").length < 20) return setError("Tell us a little more about the role.");
-    if (!name.trim()) return setError("Please add your name.");
-    if (!isLeadEmail(email)) return setError("Please add a valid work email (e.g. name@yourfirm.com).");
-    if (!company.trim()) return setError("Please add your company name.");
+    if (step === 1) {
+      const err = validateJobDetails(details);
+      if (err) return setError(err);
+      return goTo(2);
+    }
+    const err = validateContact(contact);
+    if (err) return setError(err);
     setError("");
     sendingRef.current = true;
     setSending(true);
     try {
-      await submitJob({
-        email: email.trim(),
-        company: company.trim(),
-        name: name.trim(),
-        description: want.trim(),
-        notes: `Source: find-candidates modal (${trigger})` + (searchText ? `\nSearch: ${searchText}` : ""),
+      const roleOpt = ROLE_OPTIONS.find((o) => o.value === details.role);
+      const body: JobSubmissionInput = {
+        email: contact.email.trim(),
+        company: contact.company.trim(),
+        name: contact.name.trim(),
+        phone: contact.phone.trim(),
+        job_title: details.role,
+        location: details.city,
+        remote: details.workplace === "Remote" || details.city === "Remote (US)",
+        description: searchText.trim() || undefined,
+        notes: [
+          `Workplace: ${details.workplace}`,
+          roleOpt?.hint ? `Industry: ${roleOpt.hint}` : "",
+          `Source: find-candidates modal (${trigger})`,
+          searchText.trim() ? `Search: ${searchText.trim()}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
         honeypot,
-      });
+        salary_min: (Number(details.payLo) || 0) * 1000,
+        salary_max: (Number(details.payHi) || 0) * 1000,
+        salary_period: "year",
+      };
+      await submitJob(body);
       onSent();
-      setDone({ first: name.trim().split(/\s+/)[0], email: email.trim() });
+      setDone({ first: contact.name.trim().split(/\s+/)[0], email: contact.email.trim() });
     } catch (err) {
       if (err instanceof OrionApiError && err.status === 400) setError("Please check the details and try again.");
       else if (err instanceof OrionApiError) setError(friendlyError(err, "form"));
@@ -191,100 +232,52 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
               </button>
             </div>
           ) : (
-            <form className="cs-form" onSubmit={submit} noValidate>
-              <label className="cs-label" htmlFor="cs-want">
-                What are you looking for?
-              </label>
-              <textarea
-                id="cs-want"
-                ref={textRef}
-                className="cs-input cs-textarea"
-                rows={4}
-                maxLength={2000}
-                value={want}
-                onChange={(e) => {
-                  setWant(e.target.value);
-                  setError("");
-                }}
-                placeholder="Role, location, years of experience and anything specific: practice area, schools, certifications, systems."
-                required
-              />
-              <div className="cs-row">
-                <div>
-                  <label className="cs-label" htmlFor="cs-name">
-                    Full name
-                  </label>
-                  <input
-                    id="cs-name"
-                    ref={nameRef}
-                    className="cs-input"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      setError("");
-                    }}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="cs-label" htmlFor="cs-company">
-                    Company name
-                  </label>
-                  <input
-                    id="cs-company"
-                    ref={companyRef}
-                    className="cs-input"
-                    type="text"
-                    autoComplete="organization"
-                    value={company}
-                    onChange={(e) => {
-                      setCompany(e.target.value);
-                      setError("");
-                    }}
-                    required
-                  />
-                </div>
-              </div>
-              <label className="cs-label" htmlFor="cs-email">
-                Work email
-              </label>
-              <input
-                id="cs-email"
-                ref={emailRef}
-                className="cs-input"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError("");
-                }}
-                required
-              />
-              <input
-                type="text"
-                name="honeypot"
-                value={honeypot}
-                onChange={(e) => setHoneypot(e.target.value)}
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                className="cs-hp"
-              />
-              <p className="cs-error" role="alert" aria-live="assertive">
-                {error}
-              </p>
-              <button type="submit" className="cs-btn" disabled={sending}>
-                {sending ? "Sending…" : "Request a Candidate"}
-              </button>
-              <p className="cs-fine">No upfront fees. You only pay if you hire.</p>
+            <div className="sj-form cs-sj">
+              <form onSubmit={submit} noValidate>
+                <StepHead step={step} total={2} label={STEP_LABELS[step - 1]} heading={STEP_HEADINGS[step - 1]} headRef={stepHead} />
+                <fieldset className="sj-lock" disabled={sending}>
+                  <div className="sj-body">
+                    {step === 1 ? (
+                      <JobDetailsFields
+                        idPrefix="cs"
+                        values={details}
+                        onChange={(patch) => {
+                          setDetails((d) => ({ ...d, ...patch }));
+                          setError("");
+                        }}
+                      />
+                    ) : (
+                      <ContactFields
+                        idPrefix="cs"
+                        values={contact}
+                        onChange={(patch) => {
+                          setContact((c) => ({ ...c, ...patch }));
+                          setError("");
+                        }}
+                      />
+                    )}
+                    <Honeypot value={honeypot} onChange={setHoneypot} />
+                    <FormMessage text={error} />
+                  </div>
+                  <div className="sj-foot">
+                    {step === 1 ? (
+                      <div className="sj-actions-1" key="foot1">
+                        <button type="submit" className="sj-next">
+                          <span>Continue</span>
+                          <span aria-hidden="true" style={{ fontSize: 18 }}>→</span>
+                        </button>
+                      </div>
+                    ) : (
+                      <StepActions key="foot2" onBack={() => goTo(1)} label={sending ? "Sending…" : "Get my candidates"} busy={sending} arrowSize={15} />
+                    )}
+                    {step === 2 && <LockLine />}
+                  </div>
+                </fieldset>
+              </form>
               <p className="cs-alt">
                 Prefer to share a job link or more detail? <Link href="/submit-job">Use the full custom search</Link>
               </p>
-            </form>
+            </div>
           )}
         </div>
       </div>
