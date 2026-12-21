@@ -92,35 +92,11 @@
 .cs-rating .gmark { width: 18px; height: 18px; flex: none; }
 
 .cs-main { padding: 44px 36px 32px; background: #FAF9F5; display: flex; flex-direction: column; justify-content: center; }
-.cs-form { display: flex; flex-direction: column; }
-.cs-label {
-  display: block;
-  margin: 14px 0 6px;
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #1D4ED8;
-  font-weight: 600;
-}
-.cs-form > .cs-label:first-child { margin-top: 0; }
-.cs-input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px 14px;
-  border: 1px solid #CBD5E1;
-  border-radius: 12px;
-  background: #FFFFFF;
-  color: #08142A;
-  font-size: 16px;
-  line-height: 1.4;
-}
-.cs-input::placeholder { color: #94A3B8; }
-.cs-input:focus { outline: none; border-color: #1D4ED8; box-shadow: 0 0 0 3px #DBE5FF; }
-.cs-textarea { resize: vertical; min-height: 104px; }
-.cs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-.cs-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.cs-error { min-height: 22px; margin: 12px 0 4px; font-size: 14.5px; line-height: 1.4; color: #B42318; }
+/* The form is /submit-job's (sj- classes from submit-job.css); only the fit inside the modal is set here */
+.cs-sj { width: 100%; }
+.cs-sj .sj-body { min-height: 0; }
+.cs-sj .sj-foot { min-height: 0; }
+.cs-sj .pk-form-h { font-family: var(--display); font-weight: 400; font-size: 26px; }
 .cs-btn {
   display: inline-flex;
   align-items: center;
@@ -139,8 +115,7 @@
 .cs-btn:hover:not(:disabled) { background: #1E40AF; }
 .cs-btn:disabled { opacity: 0.65; cursor: default; }
 .cs-btn:focus-visible, .cs-close:focus-visible { outline: 3px solid #93C5FD; outline-offset: 2px; }
-.cs-fine { margin: 12px 0 0; text-align: center; font-size: 14px; color: #64748B; }
-.cs-alt { margin: 8px 0 0; text-align: center; font-size: 14px; line-height: 1.5; color: #64748B; }
+.cs-alt { margin: 14px 0 0; text-align: center; font-size: 14px; line-height: 1.5; color: #64748B; }
 .cs-alt a { color: #1D4ED8; text-decoration: underline; text-underline-offset: 2px; }
 
 .cs-done { text-align: center; padding: 12px 0; }
@@ -166,8 +141,9 @@
 @media (max-width: 560px) {
   .cs-overlay { padding: 0; place-items: end center; }
   .cs-card { max-width: none; max-height: 100vh; max-height: 100dvh; height: auto; border-radius: 20px 20px 0 0; }
-  .cs-row { grid-template-columns: 1fr; }
   .cs-main { padding: 18px 18px 24px; }
+  /* keep the open dropdown inside the screen on phones */
+  .cs-sj .ss-list { max-height: min(200px, 28vh); }
   .cs-side { padding: 24px 18px 18px; padding-right: 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
