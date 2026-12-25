@@ -12,7 +12,8 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 ## 1. Verified facts (use only these; never add, round or combine)
 - 30+ hires a month. 200+ hires in the last 12 months. 100,000+ active candidates. 28 repeat clients. 5.0 rating from 60 Google reviews. Since 2022. Fort Lauderdale, FL.
 - Justin Sofman (Co-Founder and Owner): 11 years in recruiting. Jon Missirlian (Co-Founder): about 20 years. "More than 30 years" combined is used on the homepage.
-- Contract facts: contingency basis, no upfront fees; you pay only if you hire a candidate and they start; invoiced on the first day of employment, due within 15 days; 90-day replacement guarantee (conditions in the agreement); non-exclusive; direct hire only (no temp or contract).
+- Contract facts: contingency basis, no upfront fees; you pay only if you hire a candidate and they start; invoiced on the first day of employment (the 15-day due date appears only on /fees, the fee agreement and the chatbot, never in marketing copy; voice guide section 25); 90-day replacement guarantee (conditions in the agreement); non-exclusive; direct hire only (no temp or contract).
+- About 30 days average time to fill a position (Jon, 25 Dec 2026; owner-approved; validate against placement data when available). Always "about" or "~" plus "average"; no ranges, no "guaranteed".
 - Address: 510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301. No public phone number (the client does not want one).
 - **Unverified, ask before relying on them:** founder card stats "1,000+ signed clients" (Justin) and "700+ placements made" (Jon); "3 to 5 candidates sent per open role" on the hire-attorneys page.
 - **Never state a fee percentage anywhere on the site or in the chatbot.** (The agreement text currently shows a placeholder percentage; the signed PDF says a different number. Open decision, section 9.)
@@ -45,7 +46,7 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 - **Candidates:** "See open jobs", "Submit your resume", "Apply now". **Never promise candidates confidentiality** ("in confidence", "apply confidentially", "no firm sees your name until you say yes", "your current firm never finds out", privacy sections): their details go to the firm once the fee agreement is signed (owner, 14 Dec 2026). Describe what we do instead: our team reads every resume, matches you, shows the pay, free for candidates. Employer-side confidentiality (confidential executive searches, "Confidential employer" on job listings, the employer's job description staying private) is fine.
 - **Fee agreement window:** "Sign the fee agreement". It opens an external signing page (`NEXT_PUBLIC_FEE_AGREEMENT_SIGN_URL`, new tab). No signing fields live on the site.
 - Never: "Book a call with Justin" CTAs on the homepage; "Submit", "Contact us", "Get in touch" as a main button; phone numbers.
-- Reply promises: the hire-attorneys page says "24 hrs / Get Reply Within 24 Hours" in the ticker and checklist and "shortly" in the form confirmation. That is inconsistent; the homepage says "We reply quickly". Do not add new timing promises. Flag the inconsistency when editing near it.
+- Reply wording: "ASAP" ("Get a response ASAP", "We'll get back to you ASAP"). No 24-hour promise, no 24/7 or round-the-clock claim until a backup responder exists (owner, 25 Dec 2026; voice guide section 25).
 
 ## 5. Page rules
 **Homepage (three industries: Legal, Executives, Finance; never legal-only wording).**

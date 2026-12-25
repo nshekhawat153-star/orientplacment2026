@@ -164,9 +164,9 @@ export function LowerSections() {
               <div className="fc-wf-title">
                 Pay on <span style={{ color: "#60A5FA" }}>Start</span>
               </div>
-              <div className="fc-wf-label">Net 15 Invoice</div>
+              <div className="fc-wf-label">Start Date Invoice</div>
               <p className="fc-wf-desc">
-                Invoiced on the first day of employment, due in 15 days. Covered by our 90-day replacement guarantee.
+                Invoiced on the first day of employment. Covered by our 90-day replacement guarantee.
               </p>
               <div className="fc-wf-badge">
                 <span className="fc-wf-check">🛡️</span>
@@ -324,15 +324,15 @@ export function LowerSections() {
 
             {/* Pillar 4 */}
             <div className="fc-light-terms-card">
-              <div className="fc-terms-kicker">04 · PAYMENT SCHEDULE</div>
-              <div className="fc-terms-val">Net 15</div>
-              <div className="fc-terms-label">Invoice when hire starts</div>
+              <div className="fc-terms-kicker">04 · SPEED TO PLACEMENT</div>
+              <div className="fc-terms-val">About 30 days</div>
+              <div className="fc-terms-label">Average time to fill</div>
               <p className="fc-terms-desc">
-                We invoice on the candidate&apos;s first day of employment. It&apos;s due in 15 days.
+                An open position stretches your whole team. On average, we fill one in about 30 days.
               </p>
               <div className="fc-terms-badge">
                 <span className="fc-terms-check">✓</span>
-                <span>Start Date Invoice</span>
+                <span>We move quickly</span>
               </div>
             </div>
           </div>

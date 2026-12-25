@@ -38,7 +38,7 @@
 | **Justin, the owner** sends the fee agreement. **Jon** sends the candidate submissions. | Head of Screening, Managing Partner, Talent Acquisition Manager |
 | **candidate's approval** before we release unredacted details | candidate consent gate |
 
-Terms to keep as-is because they are contract facts: invoiced on the first day of employment, due in 15 days (net 15).
+Terms to keep as-is because they are contract facts: invoiced on the first day of employment. The 15-day due date (net 15) is no longer shown in marketing copy; see section 25.
 
 ## 5. Facts that stay (verified; do not edit numbers)
 30+ hires a month, 200+ hires in the last 12 months, 100,000+ active candidates, 28 repeat clients, 5.0 rating from 60 reviews, since 2022, Fort Lauderdale address, Calendly link, no public phone numbers.
@@ -201,3 +201,8 @@ Overrides section 14 for these two pages only.
 ## 24. Homepage hero words (decided 17 Dec 2026)
 
 The homepage hero rotates: attorney hire / paralegal hire / accounting hire / finance hire / executive hire / leadership hire (replaces juridical / executive / finance). The same six words, in the same order, are used on every typed heading: homepage (`src/components/HomeHeroSearch.tsx`, "hire"), `/find-candidates` (`HeroLuxuryAskSection.tsx`, "hire") and `/jobs` (`JobsSearchClient.tsx`, "role": attorney role / paralegal role / accounting role / finance role / executive role / leadership role). Rotating search-box placeholder examples are full example queries and are not part of this rule.
+
+## 25. Speed, reply wording and Net 15 (decided 25 Dec 2026, feature `.loop/36-speed-response-net15/`)
+- **Speed to placement:** "On average, we fill a position in about 30 days." This is Jon's figure. The owner approved publishing it before it was checked against placement data; update it if the data says otherwise. Always say "about" or "~" and "average". No "guaranteed", "or less", "always" or ranges. Do not promise when the first candidate arrives.
+- **Reply wording:** "ASAP" ("Get a response ASAP", "We'll get back to you ASAP"). No 24-hour promise. No 24/7 or round-the-clock claim until a backup responder (a person, or a bot with a person behind it) is in place.
+- **Net 15:** the "Net 15", "due in 15 days" and "due 15 days later" wording is removed from marketing and landing copy. It stays only on /fees, in the fee agreement text and in the fee chatbot. "Invoiced on the first day of employment" may stay.

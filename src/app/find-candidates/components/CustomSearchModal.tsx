@@ -193,7 +193,7 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
         <aside className="cs-side">
           <span className="cs-k cs-k-side">Custom search</span>
           <h2 id={titleId} className="cs-h2">
-            Don&apos;t see your <em>ideal candidate</em> here?
+            Don&apos;t see your <em>ideal candidate</em>?
           </h2>
           <p className="cs-sub">
             Tell us exactly what you&apos;re looking for, and we&apos;ll send you candidates who fit your role.

@@ -319,7 +319,7 @@ export function ScreenResults({
           <aside className="fcr-request" aria-labelledby="fcr-request-title">
             <div>
               <h3 id="fcr-request-title">
-                Don&apos;t see your <em>ideal candidate</em> here?
+                Don&apos;t see your <em>ideal candidate</em>?
               </h3>
               <p>Tell us exactly what you&apos;re looking for, and we&apos;ll send you candidates who fit your role.</p>
             </div>

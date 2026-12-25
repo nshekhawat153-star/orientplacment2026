@@ -362,7 +362,7 @@ export function Questionnaire() {
         <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#EFF6FF", border: "1px solid #DBEAFE", borderRadius: 10, padding: "14px 18px", color: "#1E40AF", fontSize: 14 }}>
           <span style={{ fontSize: 18, flexShrink: 0 }}>✓</span>
           <div>
-            <b>Contingency basis, no upfront fees:</b> You only pay if you hire our candidate and they start working for you. We invoice on day one, due in 15 days, and our 90-day replacement guarantee has you covered.
+            <b>Contingency basis, no upfront fees:</b> You only pay if you hire our candidate and they start working for you. Our 90-day replacement guarantee has you covered.
           </div>
         </div>
 
@@ -715,7 +715,7 @@ export function Questionnaire() {
                   Contingency Basis · No Upfront Fees
                 </b>
                 <p style={{ fontSize: 13.5, color: "#475569", lineHeight: 1.55, margin: "0 0 10px" }}>
-                  We work on a contingency basis, with no upfront fees, and we&apos;re non-exclusive. You only pay if you hire our candidate and they start working for you. We invoice on their first day, due in 15 days, with a 90-day replacement guarantee.
+                  We work on a contingency basis, with no upfront fees, and we&apos;re non-exclusive. You only pay if you hire our candidate and they start working for you. We also back every placement with a 90-day replacement guarantee.
                 </p>
                 <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13.5, fontWeight: 600, color: "#08142A", cursor: "pointer" }}>
                   <input

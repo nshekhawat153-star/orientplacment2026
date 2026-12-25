@@ -38,8 +38,13 @@ export default function HireAttorneysLandingPage() {
         }
         .ha-steps-grid {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 24px;
+        }
+        @media (max-width: 640px) {
+          .ha-steps-grid {
+            grid-template-columns: 1fr;
+          }
         }
         .ha-founder-quote-left {
           display: none;
@@ -315,9 +320,6 @@ export default function HireAttorneysLandingPage() {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
           .ha-reviews-grid {
-            grid-template-columns: 1fr;
-          }
-          .ha-steps-grid {
             grid-template-columns: 1fr;
           }
           .ha-recruiter-split {
@@ -1198,7 +1200,7 @@ export default function HireAttorneysLandingPage() {
             </p>
           </div>
 
-          {/* 3 Protocol Cards */}
+          {/* 4 Protocol Cards */}
           <div className="ha-steps-grid">
             {/* Step 1 */}
             <div
@@ -1221,7 +1223,7 @@ export default function HireAttorneysLandingPage() {
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #1D4ED8 0%, #60A5FA 100%)" }} />
               <div>
                 <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 22 }}>
-                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>01 / 03</span>
+                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>01 / 04</span>
                 </div>
 
                 <div style={{ marginBottom: 18 }}>
@@ -1260,7 +1262,7 @@ export default function HireAttorneysLandingPage() {
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #1D4ED8 0%, #60A5FA 100%)" }} />
               <div>
                 <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 22 }}>                  
-                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>02 / 03</span>
+                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>02 / 04</span>
                 </div>
 
                 <div style={{ marginBottom: 18 }}>
@@ -1274,6 +1276,45 @@ export default function HireAttorneysLandingPage() {
 
                 <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
                   Our team talks with lateral attorneys about your practice mix, state bar status, courtroom or deal experience, billable hour expectations and pay band. Then we send you the ones who fit, as redacted resumes you can review with no commitment.
+                </p>
+              </div>
+            </div>
+
+            {/* Speed card */}
+            <div
+              className="ha-hover-lift ha-step-card"
+              style={{
+                background: "linear-gradient(180deg, rgba(15, 30, 58, 0.72) 0%, rgba(8, 20, 42, 0.88) 100%)",
+                border: "1px solid rgba(96, 165, 250, 0.18)",
+                borderRadius: 16,
+                padding: "36px 30px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                boxShadow: "0 16px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05)",
+                backdropFilter: "blur(12px)",
+                WebkitBackdropFilter: "blur(12px)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #1D4ED8 0%, #60A5FA 100%)" }} />
+              <div>
+                <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 22 }}>                 
+                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>03 / 04</span>
+                </div>
+
+                <div style={{ marginBottom: 18 }}>
+                  <div style={{ fontFamily: "var(--display)", fontSize: 46, fontWeight: 600, color: "#FFFFFF", lineHeight: 1 }}>
+                    ~30 Days
+                  </div>
+                  <div style={{ fontFamily: "var(--mono)", fontSize: 11, color: "#93C5FD", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 700, marginTop: 6 }}>
+                    Average time to fill
+                  </div>
+                </div>
+
+                <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
+                  An open position stretches your whole team. On average, we fill one in about 30 days, so the extra load doesn&apos;t last long.
                 </p>
               </div>
             </div>
@@ -1299,7 +1340,7 @@ export default function HireAttorneysLandingPage() {
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "linear-gradient(90deg, #1D4ED8 0%, #60A5FA 100%)" }} />
               <div>
                 <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", marginBottom: 22 }}>                 
-                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>03 / 03</span>
+                  <span style={{ fontFamily: "var(--mono)", fontSize: 12, color: "#64748B" }}>04 / 04</span>
                 </div>
 
                 <div style={{ marginBottom: 18 }}>
@@ -1312,7 +1353,7 @@ export default function HireAttorneysLandingPage() {
                 </div>
 
                 <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
-                  We invoice on your candidate&apos;s first day, due in 15 days. If they leave or it doesn&apos;t work out within 90 days, we search again for a replacement at no extra charge.
+                  If they leave or it doesn&apos;t work out within 90 days, we search again for a replacement at no extra charge.
                 </p>
               </div>
             </div>
@@ -1441,13 +1482,13 @@ export default function HireAttorneysLandingPage() {
 
               <div className="ha-founder-copy" style={{ display: "grid", gap: 14, fontSize: 17, color: "#475569", lineHeight: 1.6, marginBottom: 24 }}>
                 <p style={{ margin: 0 }}>
-                  If you have an open attorney position, you probably don&apos;t have time to chase recruiters. I co-founded this company to fix a big frustration for law firms: <mark className="ha-rv-mark">paying big upfront fees</mark> to recruiters who&apos;ve never even spoken to the attorney they&apos;re submitting.
+                  If you have an open attorney position, you probably don&apos;t have time to chase recruiters. I co-founded this company to fix a big frustration for law firms: paying big upfront fees to recruiters who&apos;ve never even spoken to the attorney they&apos;re submitting.
                 </p>
                 <p style={{ margin: 0 }}>
-                  Here&apos;s how we do it differently. Our team talks with each attorney before we send them to you, and you see a <mark className="ha-rv-mark">redacted resume</mark> before you commit to anything. There are <mark className="ha-rv-mark">no upfront fees</mark>, <mark className="ha-rv-mark">you only pay if you hire</mark>, and every placement carries a <mark className="ha-rv-mark">90-day replacement guarantee</mark>.
+                  Here&apos;s how we do it differently. Our team talks with each attorney before we send them to you, and you see a resume before you commit to anything. There are <mark className="ha-rv-mark">no upfront fees</mark>, <mark className="ha-rv-mark">you only pay if you hire</mark>, and every placement carries a <mark className="ha-rv-mark">90-day replacement guarantee</mark>.
                 </p>
                 <p style={{ margin: 0 }}>
-                  With <mark className="ha-rv-mark">11 years</mark> of recruiting experience and <mark className="ha-rv-mark">over 30 hires a month</mark> for law firms across the USA, we draw on a pool of <mark className="ha-rv-mark">100,000+ legal professionals</mark>. Integrity, trust and accountability guide how we work, which comes down to one thing: <mark className="ha-rv-mark">doing what we say we&apos;re going to do</mark>.
+                  With 11 years of recruiting experience and <mark className="ha-rv-mark">over 30 hires a month</mark> for law firms across the USA, we draw on a pool of 100,000+ legal professionals. <mark className="ha-rv-mark">Integrity, trust and accountability </mark> guide how we work, which comes down to one thing: <mark className="ha-rv-mark">doing what we say we&apos;re going to do</mark>.
                 </p>
               </div>
 
@@ -1562,7 +1603,10 @@ export default function HireAttorneysLandingPage() {
               <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> 90-Day Replacement Guarantee
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> Get Reply Within 24 Hours
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> Get a Response ASAP
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>✓</span> Roles Filled in About 30 Days on Average
             </span>
           </div>
 

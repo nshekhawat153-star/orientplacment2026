@@ -12,7 +12,7 @@ export const terms = {
   "guarantee": "90-day replacement",
   "guaranteeDays": 90,
   "guaranteeDetail": "Our 90-day replacement guarantee: if the hire leaves or is let go within 90 days of the start date, we search again and send replacements at no extra fee.",
-  "payment": "invoiced on the first day of employment, due in 15 days",
+  "payment": "invoiced on the first day of employment",
   "exclusivity": "Not required. Our fee agreement is non-exclusive.",
   "upfront": "No upfront fees, and no fee unless you hire someone we introduced."
 };
@@ -32,7 +32,7 @@ export const trust = {
   "repeatClients": "28",
   "guarantee": "90 Days",
   "fee": "Contingency only",
-  "feeTerms": "Net 15 · No upfront fees",
+  "feeTerms": "No upfront fees",
   "turnaround": "We reply quickly",
   "sweetSpot": "Small & Mid-Size Law Firms",
   "calendly": "https://calendly.com/orionplacement/call-with-justin",

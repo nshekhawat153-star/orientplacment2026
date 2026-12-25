@@ -64,13 +64,17 @@ export function TrustLine({
   );
 }
 
+// One source for the homepage ticker and the /hire-attorneys ticker (TermsTicker.tsx).
+export const TRUST_TICKER_ITEMS = [
+  { num: "5.0 ★", label: `Google Rating (${trust.reviews} Reviews)` },
+  { num: "Since 2022", label: "Fort Lauderdale, Florida" },
+  { num: "~30 Days", label: "Average Time to Fill" },
+  { num: "90 Days", label: "Replacement Guarantee" },
+  { num: "$0 Upfront", label: "Contingency Basis" },
+];
+
 export function TrustTicker() {
-  const items = [
-    { num: "5.0 ★", label: `Google Rating (${trust.reviews} Reviews)` },
-    { num: "Since 2022", label: "Fort Lauderdale, Florida" },
-    { num: "90 Days", label: "Replacement Guarantee" },
-    { num: "$0 Upfront", label: "Contingency Basis" },
-  ];
+  const items = TRUST_TICKER_ITEMS;
 
   // Repeat sequence so that after the last item it immediately repeats with zero blank gap
   const sequence = [...items, ...items, ...items];

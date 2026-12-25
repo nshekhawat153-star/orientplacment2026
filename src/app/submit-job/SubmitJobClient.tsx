@@ -33,12 +33,12 @@ const STEPS = [
   { t: "Share your job description", d: "Tell us exactly what you need, including the details a search can't capture. It stays private.", tag: "Private" },
   { t: "We search for your needs", d: "We reach out to people who match and speak with each of them before you see anyone.", tag: "Screened" },
   { t: "See who fits", d: "We send resumes with names removed, so you can judge the experience first. Seeing them commits you to nothing.", tag: "No commitment" },
-  { t: "Hire, then pay", d: "Sign our fee agreement to meet someone. You only pay if you hire and they start, invoiced on their first day and due in 15 days.", tag: "Net 15" },
+  { t: "Hire, then pay", d: "Sign our fee agreement to meet someone. You only pay if you hire and they start.", tag: "Pay on start" },
 ];
 
 const TERMS: Array<{ t: string; d: React.ReactNode }> = [
   { t: "Contingency basis", d: "No upfront fees or retainer. You only pay if you hire our candidate and they start working for you." },
-  { t: "Invoiced on the first day", d: "One placement fee, invoiced on their first day of employment and due in 15 days." },
+  { t: "Invoiced on the first day", d: "One placement fee, invoiced on their first day of employment." },
   {
     t: "90-day replacement guarantee",
     d: (
@@ -87,7 +87,7 @@ const FAQ = [
     a: (
       <>
         There are no upfront fees to share a job description or see candidates. We work on a contingency basis with no upfront fees, so you only pay if
-        you hire, invoiced on the first day of employment and due in 15 days, with our 90-day replacement guarantee.{" "}
+        you hire, with our 90-day replacement guarantee.{" "}
         <Link href="/fees">See the fees and fee agreement</Link>.
       </>
     ),

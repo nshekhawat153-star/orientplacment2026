@@ -16,7 +16,11 @@ import { Icon } from "./icons";
 export const HOME_FAQS: Array<{ q: string; a: string }> = [
   {
     q: "How much does a recruiter cost?",
-    a: "Nothing up front. We work on a contingency basis, so you only pay if you hire our candidate and they start working for you. The fee is based on the hire's first-year base salary and set out in our fee agreement (some recruiters call it a search agreement), invoiced on the first day of employment and due in 15 days. The fee agreement is non-exclusive, so you can keep recruiting your own way.",
+    a: "Nothing up front. We work on a contingency basis, so you only pay if you hire our candidate and they start working for you. The fee is based on the hire's first-year base salary and set out in our fee agreement (some recruiters call it a search agreement), invoiced on the first day of employment. The fee agreement is non-exclusive, so you can keep recruiting your own way.",
+  },
+  {
+    q: "How quickly can you fill a position?",
+    a: "On average, about 30 days. An open position weighs on your whole team, so we start sending candidates quickly, and you choose who to interview.",
   },
   {
     q: "Which industries do you recruit for?",
@@ -32,7 +36,7 @@ export const HOME_FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "What happens if a hire doesn't work out?",
-    a: `Our ${terms.guaranteeDays}-day replacement guarantee covers you. If the hire leaves or is let go within ${terms.guaranteeDays} days of starting, we search again and send replacements at no additional fee. It's part of our fee agreement. The guarantee applies when the original invoice is paid within 15 days, and it doesn't cover a hire leaving because of redundancy or a team or practice closing.`,
+    a: `Our ${terms.guaranteeDays}-day replacement guarantee covers you. If the hire leaves or is let go within ${terms.guaranteeDays} days of starting, we search again and send replacements at no additional fee. It's part of our fee agreement. The guarantee applies when the original invoice is paid on time, and it doesn't cover a hire leaving because of redundancy or a team or practice closing.`,
   },
 ];
 
@@ -115,7 +119,7 @@ export function HomeFaqTools() {
           <Image src={justin.photo} alt="" width={112} height={112} className="hft-ask-photo" />
           <div className="hft-ask-text">
             <p className="hft-ask-q">Still have a question?</p>
-            <p className="hft-ask-sub">Send us a note. We reply in 24 hrs, and we&apos;re happy to help.</p>
+            <p className="hft-ask-sub">Send us a note. We&apos;ll get back to you ASAP, and we&apos;re happy to help.</p>
           </div>
           <a className="hft-ask-btn" href={ASK_TEAM_HREF}>
             Ask our team <ArrowIcon />

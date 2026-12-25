@@ -116,7 +116,7 @@ function terms(): Industry["terms"]["tiles"] {
     },
     {
       title: "Invoiced on the first day",
-      text: "One placement fee, invoiced on your hire’s first day of employment and due within 15 days.",
+      text: "One placement fee, invoiced on your hire’s first day of employment.",
     },
     {
       title: "90-day replacement guarantee",
@@ -414,7 +414,7 @@ export const industries: Industry[] = [
     faq: [
       {
         q: "How much does an accounting recruiter cost?",
-        a: "Nothing upfront. You only pay a placement fee if you hire our candidate and they start, and the fee is in our fee agreement before you meet anyone. It’s invoiced on their first day and due in 15 days.",
+        a: "Nothing upfront. You only pay a placement fee if you hire our candidate and they start, and the fee is in our fee agreement before you meet anyone.",
       },
       {
         q: "Do you recruit controllers and CFOs?",
