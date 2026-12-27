@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React from "react";
 import type { Metadata } from "next";
 import "./candidate-profile.css";
 import { candidates, findCandidate, findCity, findRole } from "@/data";
@@ -51,17 +51,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /* Sample candidates keep their static pages. Any other id is a real resume id from the Website API:
    the page is opened right after the work email is verified and loads the resume in the browser. */
-async function ResumeBody({ params }: PageProps) {
+export default async function CandidateResumePage({ params }: PageProps) {
   const { slug } = await params;
   const c = getCandidate(slug);
   if (c) return <CandidateResumeClient candidateId={c.id} />;
   return <ApiResumeClient resumeId={slug} />;
-}
-
-export default function CandidateResumePage({ params }: PageProps) {
-  return (
-    <Suspense fallback={<div className="cr-wait" aria-busy="true" />}>
-      <ResumeBody params={params} />
-    </Suspense>
-  );
 }

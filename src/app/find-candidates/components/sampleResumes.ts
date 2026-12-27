@@ -45,7 +45,7 @@ const SPECS: Record<string, Spec> = {
       "Probate Filings",
       "Guardianship Proceedings",
       "Client Intake & Counseling",
-      "Fiduciary Accountings",
+      "Fiduciary Reports",
     ],
     roles: [
       {
@@ -145,7 +145,7 @@ const SPECS: Record<string, Spec> = {
     primary: { title: "Juris Doctor (J.D.)", month: "May 2016" },
     other: [
       { title: "Master of Laws (LL.M.) in Taxation", school: "Southern Methodist University Dedman School of Law", month: "May 2017" },
-      { title: "Bachelor of Business Administration in Accounting", school: "Texas A&M University", month: "May 2013" },
+      { title: "Bachelor of Business Administration in Finance", school: "Texas A&M University", month: "May 2013" },
     ],
     certs: ["State Bar of Texas | Admitted November 2017"],
   },
@@ -216,7 +216,7 @@ const SPECS: Record<string, Spec> = {
     skills: [
       "Trust Administration",
       "Contested Probate Hearings",
-      "Fiduciary Accountings",
+      "Fiduciary Reports",
       "Beneficiary Communications",
       "Will & Trust Drafting",
       "Estate Dispute Resolution",
@@ -227,7 +227,7 @@ const SPECS: Record<string, Spec> = {
         from: "July 2022",
         to: "Present",
         bullets: [
-          "Manage a docket of trust administrations, including notices, inventories, accountings, and distributions.",
+          "Manage a docket of trust administrations, including notices, inventories, fiduciary reports, and distributions.",
           "Appear at contested probate hearings in Travis County, preparing witnesses and exhibits.",
           "Advise trustees and executors on fiduciary duties and beneficiary questions.",
           "Draft trust amendments, petitions for instructions, and settlement agreements among family members.",
@@ -308,7 +308,7 @@ const SPECS: Record<string, Spec> = {
         to: "Present",
         bullets: [
           "Draft wills, revocable trusts, and powers of attorney for individuals and families in a trusts and estates boutique.",
-          "Prepare probate petitions, citations, and accountings for filing in New York Surrogate's Courts.",
+          "Prepare probate petitions, citations, and fiduciary reports for filing in New York Surrogate's Courts.",
           "Assist with federal and New York estate tax returns, gathering asset and valuation information.",
           "Work with partners and clients on estate administrations from first meeting to closing.",
           "Review existing estate plans and prepare amendments after changes in family circumstances.",

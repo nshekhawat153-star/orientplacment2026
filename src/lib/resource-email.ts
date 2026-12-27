@@ -215,7 +215,7 @@ function kit(lead: LeadRecord) {
     P(esc(k.summary)) +
     LABEL("Duties") + UL(k.duties.map(esc)) +
     LABEL("Requirements") + UL(reqs) +
-    P(`<strong>Work arrangement:</strong> ${esc(k.arrangementLine)}.`) +
+    P(`<strong>Work mode:</strong> ${esc(k.arrangementLine)}.`) +
     (k.marketReference ? SMALL(`<a href="${esc(k.marketReference.url)}" target="_blank" rel="nofollow" style="color:${MUTED};">${esc(k.marketReference.text)}</a>`) : "") +
     H2("2. Interview questions") + `<ol style="margin:0 0 18px;padding:0 0 0 22px;font-family:${SANS};font-size:15px;line-height:1.6;color:${INK};">${k.questions.map((q) => `<li style="margin:0 0 8px;">${esc(q)}</li>`).join("")}</ol>` +
     H2("3. Scorecard") +
@@ -238,7 +238,7 @@ function kit(lead: LeadRecord) {
     "Requirements:",
     ...k.requirements.map((x) => `- ${x}`),
     ...k.credentials.map((c) => `- ${c.name}: ${c.line} (${c.url})`),
-    `Work arrangement: ${k.arrangementLine}.`,
+    `Work mode: ${k.arrangementLine}.`,
     ...(k.marketReference ? [`${k.marketReference.text} (${k.marketReference.url})`] : []),
     "",
     "2. INTERVIEW QUESTIONS",
@@ -262,7 +262,7 @@ function kit(lead: LeadRecord) {
   return { subject: `Your hiring kit: ${role}`, preheader: "Job description, interview questions, scorecard and offer outline.", html, text };
 }
 
-const INDUSTRY: Record<string, string> = { finance: "finance and accounting", executives: "senior leadership" };
+const INDUSTRY: Record<string, string> = { finance: "finance", executives: "senior leadership" };
 
 function kitRequest(lead: LeadRecord) {
   const d = lead.details;

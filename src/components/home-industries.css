@@ -103,12 +103,11 @@
   box-shadow: 0 18px 40px -28px rgba(8, 20, 42, 0.45);
 }
 .hind-photo { position: relative; aspect-ratio: 16 / 9; background: #E8EDF3; overflow: hidden; }
-.hind-img { object-fit: cover; opacity: 0; transition: opacity 0.45s ease; }
-.hind-img.is-on { opacity: 1; }
+.hind-img { object-fit: cover; }
 .hind-info { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 16px; padding: 26px 28px 28px; }
 .hind-sum { margin: 0; min-height: calc(1.6em * 4); font-size: 17px; line-height: 1.6; color: #334155; }
 .hind-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.hind-tag { padding: 5px 12px; border-radius: 999px; background: #EEF3FF; font: 500 12.5px/1.2 var(--body); color: #1E40AF; }
+.hind-tag { padding: 5px 12px; border-radius: 999px; background: #EEF3FF; font: 500 14px/1.2 var(--body); color: #1E40AF; }
 .hind-btn {
   display: inline-flex;
   align-items: center;
@@ -127,6 +126,23 @@
 .hind-btn:hover { background: #1D4ED8; color: #FFFFFF; transform: translateY(-1px); }
 .hind-btn:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.4); outline-offset: 3px; }
 
+/* Every industry's card is in the HTML. html.js is set before first paint (root layout): with JS on, only the chosen card
+   shows (it fades in when picked); with JS off, the selector is hidden and the three cards show one under the other. */
+.hind-panels { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.hind-panel { flex: 1; }
+.hind-panel-name { margin: 0; font-family: var(--display); font-size: clamp(26px, 3vw, 34px); font-weight: 400; line-height: 1.1; color: #0B1728; }
+.hind-panel-blurb { margin: -8px 0 0; font-size: 15px; line-height: 1.45; color: #475569; }
+.js .hind-panel-name, .js .hind-panel-blurb { display: none; }
+.js .hind-panel:not(.is-on) { display: none; }
+.js .hind-panel.is-swap { animation: hind-in 0.45s ease; }
+@keyframes hind-in { from { opacity: 0; } to { opacity: 1; } }
+html:not(.js) .hind-tabs { display: none; }
+html:not(.js) .hind-split { grid-template-columns: minmax(0, 1fr); }
+html:not(.js) .hind-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+html:not(.js) .hind-photo { aspect-ratio: 16 / 10; }
+@media (max-width: 900px) { html:not(.js) .hind-panels { grid-template-columns: minmax(0, 1fr); } }
+html:not(.js) .hind-sum { min-height: 0; }
+
 @media (max-width: 900px) {
   .hind-sum { min-height: 0; }
   .hind-split { grid-template-columns: minmax(0, 1fr); }
@@ -136,4 +152,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hind-tab, .hind-tab::before, .hind-img, .hind-tab-go { transition: none; }
+  .js .hind-panel.is-swap { animation: none; }
 }

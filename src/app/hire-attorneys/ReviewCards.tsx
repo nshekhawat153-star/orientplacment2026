@@ -116,7 +116,7 @@ export function ReviewCards() {
           color: #1E293B;
         }
         .ha-rv-mark {
-          background: linear-gradient(transparent 58%, #BFDBFE 58%);
+          background: linear-gradient(transparent 90%, #BFDBFE 58%);
           color: #08142A;
           font-weight: 600;
           padding: 0 1px;

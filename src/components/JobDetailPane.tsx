@@ -192,7 +192,7 @@ export function JobDetailPane({ job, onCloseMobile }: JobDetailPaneProps) {
                 </svg>
               </span>
               <div className="fact-content">
-                <span className="fact-title">Work arrangement</span>
+                <span className="fact-title">Work mode</span>
                 <span className="fact-value">
                   {job.mode === "on-site" ? "On-site, Monday to Friday" : "Hybrid with set WFH days"}
                 </span>

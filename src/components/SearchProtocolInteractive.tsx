@@ -40,7 +40,7 @@ const STEPS = [
     kicker: "FEE AGREEMENT · START DATE",
     title: (<>Contingency Hire & 90-Day Replacement <span className="sp-title-blue">Guarantee</span></>),
     desc: "Contingency basis, no upfront fees. Justin sends the fee agreement before details are released, and you only pay if you hire our candidate and they start.",
-    sla: "No Upfront Fees · Due in 15 Days",
+    sla: "No Upfront Fees",
     icon: (
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>

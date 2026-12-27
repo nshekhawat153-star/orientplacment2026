@@ -8,15 +8,16 @@ import { GMark } from "@/components/icons";
 import { ROLE_OPTIONS } from "@/data/roleOptions";
 import { matchEnrichedCandidates, ParsedSeat } from "@/app/find-candidates/candidateData";
 import { CandidateDossierCard } from "@/components/CandidateDossierCard";
-import { ContactFields, FormMessage, Honeypot, JobDetailsFields, LockLine, StepActions, StepHead } from "@/components/JobSearchSteps";
-import { detailsFromText, matchCity, matchRole, roleFromText, validateContact, validateJobDetails } from "@/lib/job-prefill";
-import { OrionApiError, friendlyError, readJobLink, submitJob, type JobLinkRead, type JobSubmissionInput } from "@/lib/orion-api";
+import { AboutRoleFields, ContactFields, FormMessage, Honeypot, JobDetailsFields, LockLine, StepActions, StepHead } from "@/components/JobSearchSteps";
+import { jobNotes, validateContact, validateJobDetails } from "@/lib/job-prefill";
+import { OrionApiError, friendlyError, submitJob, type JobSubmissionInput } from "@/lib/orion-api";
 import { PkHero, PkCheck, PkArrow } from "@/components/PageKit";
+import { CustomSearchModal } from "@/app/find-candidates/components/CustomSearchModal";
 
 const WHEN = [
-  { t: "A particular school or training", d: "You need someone from a certain law school, accounting program or leadership background." },
-  { t: "A niche specialty", d: "A narrow practice area, a finance specialty like audit or FP&A, or a rare industry." },
-  { t: "A specific system or licence", d: "A bar admission, a CPA licence or a system like NetSuite the role can't do without." },
+  { t: "A particular school or training", d: "You need someone from a certain law school, finance program or leadership background." },
+  { t: "A niche specialty", d: "A narrow practice area, a finance specialty like FP&A or treasury, or a rare industry." },
+  { t: "A specific system or licence", d: "A bar admission, a certification or a system like NetSuite the role can't do without." },
 ];
 
 const ICON_PROPS = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -33,12 +34,12 @@ const STEPS = [
   { t: "Share your job description", d: "Tell us exactly what you need, including the details a search can't capture. It stays private.", tag: "Private" },
   { t: "We search for your needs", d: "We reach out to people who match and speak with each of them before you see anyone.", tag: "Screened" },
   { t: "See who fits", d: "We send resumes with names removed, so you can judge the experience first. Seeing them commits you to nothing.", tag: "No commitment" },
-  { t: "Hire, then pay", d: "Sign our fee agreement to meet someone. You only pay if you hire and they start, invoiced on their first day and due in 15 days.", tag: "Net 15" },
+  { t: "Hire, then pay", d: "Sign our fee agreement to meet someone. You only pay if you hire and they start.", tag: "Pay on start" },
 ];
 
 const TERMS: Array<{ t: string; d: React.ReactNode }> = [
   { t: "Contingency basis", d: "No upfront fees or retainer. You only pay if you hire our candidate and they start working for you." },
-  { t: "Invoiced on the first day", d: "One placement fee, invoiced on their first day of employment and due in 15 days." },
+  { t: "Invoiced on the first day", d: "One placement fee, invoiced on their first day of employment." },
   {
     t: "90-day replacement guarantee",
     d: (
@@ -76,7 +77,7 @@ const FAQ = [
   },
   {
     q: "What kinds of positions can you help with?",
-    a: "Legal, finance and accounting, and senior leadership positions anywhere in the US. Every position is a direct hire: a permanent role on your team.",
+    a: "Legal, finance and senior leadership positions anywhere in the US. Every position is a direct hire: a permanent role on your team.",
   },
   {
     q: "What if our pay is below the market?",
@@ -87,15 +88,15 @@ const FAQ = [
     a: (
       <>
         There are no upfront fees to share a job description or see candidates. We work on a contingency basis with no upfront fees, so you only pay if
-        you hire, invoiced on the first day of employment and due in 15 days, with our 90-day replacement guarantee.{" "}
+        you hire, with our 90-day replacement guarantee.{" "}
         <Link href="/fees">See the fees and fee agreement</Link>.
       </>
     ),
   },
 ];
 
-const STEP_LABELS = ["Your job description", "Job details", "Your details"] as const;
-const STEP_HEADINGS = ["Tell us what you're looking for", "Check the job details", "Where should we send candidates?"] as const;
+const STEP_LABELS = ["Job details", "About the role", "Your details"] as const;
+const STEP_HEADINGS = ["Tell us about the role", "Help us write the job description", "Where should we send candidates?"] as const;
 
 // Live preview only covers legal titles that match an existing `roles` entry (name match, plus a few close aliases).
 const ROLE_ALIASES: Record<string, string> = {
@@ -179,30 +180,23 @@ function Reviews() {
 }
 
 export function SubmitJobClient() {
-  // Step 1: the posting (link or pasted description)
-  const [jobLink, setJobLink] = useState("");
-  const [pasted, setPasted] = useState("");
-  const [fetching, setFetching] = useState(false);
-  const [linkError, setLinkError] = useState("");
-  const [fetched, setFetched] = useState<{ job: JobLinkRead["job"] } | null>(null);
-  // Key of the input that step 2 was last prefilled from, so Back then Continue does not wipe the visitor's edits
-  const prefilledFrom = useRef("");
-  const [description, setDescription] = useState("");
-
-  // Step 2: job details
+  // Step 1: job details
   const [role, setRole] = useState("");
   const [city, setCity] = useState("");
   const [workplace, setWorkplace] = useState("");
   const [payLo, setPayLo] = useState("");
   const [payHi, setPayHi] = useState("");
 
+  // Step 2: about the role
+  const [experience, setExperience] = useState("");
+  const [mustHaves, setMustHaves] = useState("");
+  const [start, setStart] = useState("");
+
   // Step 3: contact
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  // True while Company holds the company read from the link (so a new link may replace it, but never what the visitor typed)
-  const companyAuto = useRef(false);
 
   const [sent, setSent] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -212,14 +206,15 @@ export function SubmitJobClient() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [honeypot, setHoneypot] = useState("");
-  const fetchCtrl = useRef<AbortController | null>(null);
   const busyRef = useRef(false);
-  useEffect(() => () => fetchCtrl.current?.abort(), []);
 
   const roleOpt = ROLE_OPTIONS.find((o) => o.value === role);
 
+  // Full dollars; the market bands below are in thousands
   const lo = Number(payLo) || 0;
   const hi = Number(payHi) || 0;
+  const loK = lo / 1000;
+  const hiK = hi / 1000;
 
   // Live preview: only for a legal title that maps to an existing role
   const previewRoleSlug = role ? PREVIEW_ROLE_BY_TITLE[role] ?? null : null;
@@ -235,7 +230,7 @@ export function SubmitJobClient() {
   const band = previewRoleSlug && previewCitySlug ? findBand(previewCitySlug, previewRoleSlug) : undefined;
   let verdict: { tone: "ok" | "low" | "high"; text: string } | null = null;
   if (band && (lo || hi)) {
-    const top = hi || lo;
+    const top = hiK || loK;
     if (top < band.b2[0]) verdict = { tone: "low", text: `Below the middle of the market. Mid-level candidates here expect ${fmt.range(band.b2)}.` };
     else if (top > band.b3[0]) verdict = { tone: "high", text: "Above market. Expect strong interest, including senior candidates." };
     else verdict = { tone: "ok", text: "In line with the market. Most candidates at this level will take the call." };
@@ -257,98 +252,20 @@ export function SubmitJobClient() {
   };
   const goBack = () => goTo(step === 3 ? 2 : 1);
 
-  /** Fill step 2 from what step 1 produced. Only values that match our lists are used; the rest stay empty. */
-  const prefillFromLink = (j: JobLinkRead["job"]) => {
-    setDescription((j.description || "").trim());
-    setRole(matchRole(j.job_title) || roleFromText(`${j.job_title || ""}. ${j.description || ""}`));
-    let c = j.location ? matchCity(j.location) : null;
-    if (!c && (j.remote === true || /\bremote\b/i.test(j.location || ""))) c = "Remote (US)";
-    setCity(c || "");
-    const wt = (j.workplace_type || "").toLowerCase();
-    setWorkplace(
-      wt.includes("hybrid") ? "Hybrid" : wt.includes("remote") ? "Remote" : /on-?site|in-?office|in-?person/.test(wt) ? "On-site" : j.remote === true ? "Remote" : "",
-    );
-    // Only a yearly range is prefilled; hourly or monthly pay is left for the visitor to enter
-    const isYear = !j.salary_period || j.salary_period === "year";
-    setPayLo(isYear && j.salary_min ? String(Math.round(j.salary_min / 1000)) : "");
-    setPayHi(isYear && j.salary_max ? String(Math.round(j.salary_max / 1000)) : "");
-    if (j.company?.trim() && (!company.trim() || companyAuto.current)) {
-      setCompany(j.company.trim());
-      companyAuto.current = true;
-    }
-  };
-
-  const prefillFromText = (text: string) => {
-    const d = detailsFromText(text);
-    setDescription(text.trim());
-    setCity(d.city);
-    setRole(d.role);
-    setWorkplace(d.workplace);
-    setPayLo(d.payLo);
-    setPayHi(d.payHi);
-    setFetched(null);
-  };
-
-  const goNext1 = async () => {
-    if (fetching || busyRef.current) return;
-    const link = jobLink.trim();
-    const text = pasted.trim();
-    if (!link && !text) return setStepError("Add a job link or paste the job description.");
-    if (link && !/^https?:\/\/\S+$/i.test(link)) return setStepError("Please paste a full link that starts with http:// or https://");
-    if (text) {
-      if (text.replace(/\s/g, "").length < 20) return setStepError("Paste the job description (a few lines is fine).");
-      const key = `paste:${text}`;
-      if (prefilledFrom.current !== key) {
-        prefillFromText(text);
-        prefilledFrom.current = key;
-      }
-      return goTo(2);
-    }
-    const key = `link:${link}`;
-    if (prefilledFrom.current === key) return goTo(2);
-    busyRef.current = true;
-    setFetching(true);
-    setLinkError("");
-    setStepError("");
-    const ctrl = new AbortController();
-    fetchCtrl.current = ctrl;
-    try {
-      const res = await readJobLink(link, ctrl.signal);
-      const j = res.job || {};
-      setFetched({ job: j });
-      prefillFromLink(j);
-      prefilledFrom.current = key;
-      goTo(2);
-    } catch (err) {
-      if (ctrl.signal.aborted && !(err instanceof OrionApiError)) {
-        setLinkError("That took too long. Paste the posting below instead.");
-      } else if (err instanceof OrionApiError && err.code === "unreadable_link") {
-        setLinkError("We couldn't read that link. Paste the posting below.");
-      } else if (err instanceof OrionApiError && err.code === "invalid_job_link") {
-        setLinkError("That doesn't look like a link we can open. Please paste the full address of the posting.");
-      } else if (err instanceof OrionApiError && err.status === 429) {
-        setLinkError(friendlyError(err, "form"));
-      } else if (err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")) {
-        setLinkError("We couldn't read that link. Paste the posting below.");
-      } else {
-        setLinkError(friendlyError(err, "form"));
-      }
-    } finally {
-      busyRef.current = false;
-      setFetching(false);
-    }
+  const goNext1 = () => {
+    const err = validateJobDetails({ role, city, workplace, payLo, payHi });
+    if (err) return setStepError(err);
+    goTo(2);
   };
 
   const goNext2 = () => {
-    const err = validateJobDetails({ role, city, workplace, payLo, payHi });
-    if (err) return setStepError(err);
     goTo(3);
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step === 1) {
-      void goNext1();
+      goNext1();
       return;
     }
     if (step === 2) {
@@ -366,31 +283,26 @@ export function SubmitJobClient() {
     setSubmitting(true);
     setSubmitError("");
     try {
-      const j = fetched?.job;
       const body: JobSubmissionInput = {
         email: email.trim(),
         company: company.trim(),
         name: name.trim(),
         phone: phone.trim(),
-        job_link: jobLink.trim() || undefined,
         job_title: role,
         location: city,
         remote: workplace === "Remote" || city === "Remote (US)",
-        experience: j?.experience || undefined,
-        description: description.trim() || undefined,
-        notes: [`Workplace: ${workplace}`, roleOpt?.hint ? `Industry: ${roleOpt.hint}` : ""].filter(Boolean).join("\n"),
+        experience: experience || undefined,
+        notes: jobNotes(workplace, roleOpt?.hint, { experience, mustHaves, start }),
         honeypot,
+        salary_min: lo,
+        salary_max: hi,
+        salary_period: "year",
       };
-      body.salary_min = lo * 1000;
-      body.salary_max = hi * 1000;
-      body.salary_period = "year";
       await submitJob(body);
       setSent(true); // 201 for "saved" and "pending" alike
     } catch (err) {
       if (err instanceof OrionApiError && err.status === 429) setSubmitError(friendlyError(err, "form"));
-      else if (err instanceof OrionApiError && err.code === "invalid_job_link") setSubmitError("That job link doesn't look right. Please check it, or clear it and paste the description.");
       else if (err instanceof OrionApiError && (err.code === "invalid_job" || err.code === "invalid_lead" || err.status === 400)) setSubmitError("Please check the details and try again.");
-      else if (err instanceof OrionApiError && err.code === "unreadable_link") setSubmitError("We couldn't read that link. Please go back and paste the description in the box instead.");
       else if (err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")) setSubmitError("Couldn't send. Try again.");
       else setSubmitError(friendlyError(err, "form"));
     } finally {
@@ -399,15 +311,9 @@ export function SubmitJobClient() {
     }
   };
 
-  const goToForm = () => {
-    const card = document.getElementById("intake");
-    if (!card) return;
-    card.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => {
-      const first = card.querySelector<HTMLElement>("input:not([name=honeypot]), textarea, select, .ss-trigger");
-      first?.focus({ preventScroll: true });
-    }, 450);
-  };
+  // Owner rule (27 Dec 2026): a CTA that leads to this form opens it in a pop-up where the visitor is; it never scrolls back to the hero.
+  const [popup, setPopup] = useState(false);
+  const goToForm = () => setPopup(true);
 
   const shownError = stepError || (step === 3 ? submitError : "");
 
@@ -427,53 +333,9 @@ export function SubmitJobClient() {
         <form onSubmit={submit} noValidate>
           <StepHead step={step} total={3} label={STEP_LABELS[step - 1]} heading={STEP_HEADINGS[step - 1]} headRef={stepHead} />
 
-          <fieldset className="sj-lock" disabled={fetching || submitting}>
+          <fieldset className="sj-lock" disabled={submitting}>
             <div className="sj-body">
               {step === 1 ? (
-                <div className="sj-fields sj-fields-1" key="step1">
-                  <div className="pk-field">
-                    <label htmlFor="sj-link">Job link</label>
-                    <input
-                      id="sj-link"
-                      type="url"
-                      inputMode="url"
-                      autoComplete="off"
-                      value={jobLink}
-                      onChange={(e) => {
-                        setJobLink(e.target.value);
-                        setLinkError("");
-                        setStepError("");
-                      }}
-                      placeholder="https://yourcompany.com/careers/job-title"
-                    />
-                    {fetching && (
-                      <p className="sj-reading" role="status">
-                        Reading your posting, this can take up to 40 seconds
-                      </p>
-                    )}
-                    {linkError && (
-                      <p className="sj-error" role="alert">
-                        {linkError}
-                      </p>
-                    )}
-                  </div>
-                  <div className="sj-or" aria-hidden="true">
-                    <span>or</span>
-                  </div>
-                  <div className="pk-field sj-grow">
-                    <label htmlFor="sj-paste">Job description</label>
-                    <textarea
-                      id="sj-paste"
-                      value={pasted}
-                      onChange={(e) => {
-                        setPasted(e.target.value);
-                        setStepError("");
-                      }}
-                      placeholder="Paste the job description, including anything specific: schools, certifications, systems, practice areas."
-                    />
-                  </div>
-                </div>
-              ) : step === 2 ? (
                 <JobDetailsFields
                   idPrefix="sj"
                   values={{ role, city, workplace, payLo, payHi }}
@@ -486,6 +348,16 @@ export function SubmitJobClient() {
                     setStepError("");
                   }}
                 />
+              ) : step === 2 ? (
+                <AboutRoleFields
+                  idPrefix="sj"
+                  values={{ experience, mustHaves, start }}
+                  onChange={(patch) => {
+                    if (patch.experience !== undefined) setExperience(patch.experience);
+                    if (patch.mustHaves !== undefined) setMustHaves(patch.mustHaves);
+                    if (patch.start !== undefined) setStart(patch.start);
+                  }}
+                />
               ) : (
                 <ContactFields
                   idPrefix="sj"
@@ -495,7 +367,6 @@ export function SubmitJobClient() {
                     if (patch.email !== undefined) setEmail(patch.email);
                     if (patch.phone !== undefined) setPhone(patch.phone);
                     if (patch.company !== undefined) {
-                      companyAuto.current = false;
                       setCompany(patch.company);
                     }
                     setStepError("");
@@ -509,10 +380,9 @@ export function SubmitJobClient() {
             <div className="sj-foot">
               {step === 1 ? (
                 <div className="sj-actions-1" key="foot1">
-                  <button type="submit" className="sj-next" disabled={fetching} aria-busy={fetching}>
-                    {fetching && <span className="sj-spin" aria-hidden="true" />}
+                  <button type="submit" className="sj-next">
                     <span>Continue</span>
-                    {!fetching && <span aria-hidden="true" style={{ fontSize: 18 }}>→</span>}
+                    <span aria-hidden="true" style={{ fontSize: 18 }}>→</span>
                   </button>
                 </div>
               ) : (
@@ -534,6 +404,26 @@ export function SubmitJobClient() {
 
   return (
     <div className="sj">
+      {popup && (
+        <CustomSearchModal
+          trigger="submit-job-cta"
+          searchText=""
+          lead={null}
+          onClose={() => setPopup(false)}
+          onSent={() => {}}
+          initial={{ details: { role, city, workplace, payLo, payHi }, about: { experience, mustHaves, start }, contact: { name, email, phone, company } }}
+          copy={{
+            kicker: "Custom search",
+            title: (
+              <>
+                Need someone <em>specific</em>?
+              </>
+            ),
+            sub: "Tell us what you're looking for, and we'll find candidates who match.",
+            doneButton: "Close",
+          }}
+        />
+      )}
       <PkHero
         eyebrow="For hard-to-fill positions"
         title="Need someone specific?"
@@ -649,9 +539,9 @@ export function SubmitJobClient() {
                 <div className="sj-none">
                   <h3>No exact match right now. We may still have someone for you.</h3>
                   <p>We often find candidates beyond what&apos;s listed here. Share your job description and we&apos;ll look through our network. We reply quickly.</p>
-                  <a href="#intake" className="pk-btn is-dark">
+                  <button type="button" className="pk-btn is-dark" onClick={goToForm}>
                     Get my candidates
-                  </a>
+                  </button>
                 </div>
               )}
             </div>

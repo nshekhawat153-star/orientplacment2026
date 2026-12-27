@@ -21,6 +21,12 @@ interface SearchSelectProps {
   required?: boolean;
   clearable?: boolean;
   className?: string;
+  /** "compact": no box of its own, so it can sit inside a filter pill or a filter cell (text and chevron only). */
+  variant?: "default" | "compact";
+  /** Value that means "no filter" (e.g. "any"). When selected, the trigger and that row use the lighter placeholder color. */
+  defaultValue?: string;
+  /** false: no visible search box (short lists such as Experience or Pay). Keyboard use is unchanged. */
+  searchable?: boolean;
 }
 
 type Row = { kind: "clear" } | { kind: "option"; option: SearchSelectOption };
@@ -76,6 +82,9 @@ export function SearchSelect({
   required = false,
   clearable = false,
   className,
+  variant = "default",
+  defaultValue,
+  searchable = true,
 }: SearchSelectProps) {
   const uid = useId();
   const listId = `${uid}-list`;
@@ -92,6 +101,8 @@ export function SearchSelect({
   const [up, setUp] = useState(false);
 
   const selected = useMemo(() => options.find((o) => o.value === value), [options, value]);
+
+  const isDefault = !selected || (defaultValue !== undefined && value === defaultValue);
 
   const foldedQuery = fold(query.trim());
 
@@ -167,8 +178,21 @@ export function SearchSelect({
       const overflow = r.bottom + 12 + guard - window.innerHeight;
       if (overflow > 0) window.scrollBy({ top: overflow, behavior: "smooth" });
     }
+    // Compact filter pills: center the panel under the whole pill, kept at least 8px from each screen edge.
+    if (panel && variant === "compact") {
+      const anchor = (rootRef.current?.closest(".fc-tag-pill, .jb-f") as HTMLElement | null) ?? rootRef.current;
+      if (anchor && rootRef.current) {
+        const a = anchor.getBoundingClientRect();
+        const rootLeft = rootRef.current.getBoundingClientRect().left;
+        const w = panel.getBoundingClientRect().width;
+        const vw = document.documentElement.clientWidth;
+        const want = a.left + a.width / 2 - w / 2;
+        const left = Math.max(8, Math.min(want, vw - 8 - w));
+        panel.style.left = `${left - rootLeft}px`;
+      }
+    }
     inputRef.current?.focus({ preventScroll: true });
-  }, [open]);
+  }, [open, variant]);
 
   // Keep the active row visible inside the list (no page scrolling).
   useEffect(() => {
@@ -187,11 +211,34 @@ export function SearchSelect({
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) closePanel(false);
+      const t = e.target as Node;
+      if (!rootRef.current || rootRef.current.contains(t)) return;
+      // A press on this select's own label or filter pill is a toggle (handled by its click), not an outside press.
+      const anchor = variant === "compact" ? (rootRef.current.closest(".fc-tag-pill, .jb-f") as HTMLElement | null) : null;
+      if (anchor?.contains(t)) return;
+      const lab = id ? document.querySelector(`label[for="${CSS.escape(id)}"]`) : null;
+      if (lab?.contains(t)) return;
+      closePanel(false);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open, closePanel]);
+  }, [open, closePanel, variant, id]);
+
+  // Filter pills: a click anywhere on the pill (its small label too) toggles the dropdown like a click on the value.
+  useEffect(() => {
+    if (variant !== "compact" || disabled) return;
+    const anchor = rootRef.current?.closest(".fc-tag-pill, .jb-f") as HTMLElement | null;
+    if (!anchor) return;
+    const onClick = (e: MouseEvent) => {
+      if (rootRef.current?.contains(e.target as Node)) return;
+      if (open) closePanel(false);
+      else {
+        openPanel();
+      }
+    };
+    anchor.addEventListener("click", onClick);
+    return () => anchor.removeEventListener("click", onClick);
+  }, [variant, disabled, open, closePanel, openPanel]);
 
   const move = (delta: number) => {
     if (!rows.length) return;
@@ -204,6 +251,13 @@ export function SearchSelect({
 
   const onTriggerKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    if (open && e.key === "Escape") {
+      // Focus can stay on the trigger after a label click: Escape still closes only this list (not a dialog around it).
+      e.preventDefault();
+      e.stopPropagation();
+      closePanel(true);
+      return;
+    }
     if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       openPanel();
@@ -268,7 +322,7 @@ export function SearchSelect({
   return (
     <div
       ref={rootRef}
-      className={`ss-root${className ? ` ${className}` : ""}`}
+      className={`ss-root${variant === "compact" ? " ss-compact" : ""}${searchable ? "" : " ss-no-search"}${className ? ` ${className}` : ""}`}
       onBlur={(e) => {
         const next = e.relatedTarget as Node | null;
         if (open && next && rootRef.current && !rootRef.current.contains(next)) closePanel(false);
@@ -290,7 +344,7 @@ export function SearchSelect({
         onClick={() => (open ? closePanel(false) : openPanel())}
         onKeyDown={onTriggerKeyDown}
       >
-        <span className={`ss-value${selected ? "" : " is-placeholder"}`}>{selected ? selected.label : placeholder}</span>
+        <span className={`ss-value${isDefault ? " is-placeholder" : ""}`}>{selected ? selected.label : placeholder}</span>
         <svg className="ss-chev" viewBox="0 0 12 12" fill="none" stroke="#64748B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <polyline points="2.5 4.5 6 8 9.5 4.5" />
         </svg>
@@ -338,7 +392,7 @@ export function SearchSelect({
           <ul ref={listRef} id={listId} role="listbox" className="ss-list" aria-label={ariaLabel ?? searchPlaceholder}>
             {rows.map((row, i) => {
               const isSelected = row.kind === "option" && row.option.value === value;
-              const cls = `ss-option${i === activeIndex ? " is-active" : ""}${isSelected ? " is-selected" : ""}${row.kind === "clear" ? " ss-clear" : ""}`;
+              const cls = `ss-option${i === activeIndex ? " is-active" : ""}${isSelected ? " is-selected" : ""}${row.kind === "clear" ? " ss-clear" : ""}${row.kind === "option" && defaultValue !== undefined && row.option.value === defaultValue ? " is-default" : ""}`;
               return (
                 <li
                   key={row.kind === "clear" ? "__clear" : row.option.value}

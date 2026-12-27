@@ -29,7 +29,7 @@ export function TermsTiles() {
       val: <Mark>Start date</Mark>,
       desc: (
         <>
-          Invoiced on the first day of employment, <Mark>due in 15 days</Mark>
+          Invoiced on the first day of employment
         </>
       ),
     },

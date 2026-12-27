@@ -1,5 +1,4 @@
 import { Metadata } from "next";
-import React, { Suspense } from "react";
 import { JobsSearchClient } from "./JobsSearchClient";
 
 export const metadata: Metadata = {
@@ -12,16 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function JobsPage() {
-  return (
-    <Suspense
-      fallback={
-        <div style={{ padding: "80px 20px", textAlign: "center", color: "#666" }}>
-          Loading open positions...
-        </div>
-      }
-    >
-      <JobsSearchClient />
-    </Suspense>
-  );
+  return <JobsSearchClient />;
 }
-

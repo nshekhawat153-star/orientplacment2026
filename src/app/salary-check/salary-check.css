@@ -41,7 +41,7 @@
 .slc-eyebrow span { width: 7px; height: 7px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.18); }
 .slc-h1 { max-width: 720px; margin: 0 0 26px; font-family: var(--display); font-weight: 400; font-size: clamp(38px, 5vw, 64px); line-height: 1.07; letter-spacing: -0.025em; color: #FFFFFF; text-wrap: balance; }
 .slc-h1 em { font-style: italic; color: #60A5FA; }
-.slc-lead { max-width: 600px; margin: 0 0 30px; font-family: var(--body); font-size: clamp(17px, 1.5vw, 19px); line-height: 1.65; color: #CBD5E1; }
+.slc-lead { max-width: 600px; margin: 0 0 30px; font-family: var(--body); font-size: max(var(--fs-lead), min(1.5vw, 20px)); line-height: 1.65; color: #CBD5E1; }
 .slc-under { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .slc-under li { display: flex; align-items: center; gap: 12px; font-size: 17px; line-height: 1.4; color: #E2E8F0; }
 .slc-under svg { flex: none; width: 26px; height: 26px; padding: 6px; box-sizing: border-box; border-radius: 50%; background: rgba(52, 211, 153, 0.16); color: #34D399; }
@@ -58,7 +58,7 @@
 .slc-card:has(.ss-panel)::before { border-radius: 20px 20px 0 0; }
 .slc-card-head { margin-bottom: 14px; }
 .slc-card-h { margin: 0 0 4px; font-family: var(--display); font-size: 22px; font-weight: 500; line-height: 1.25; letter-spacing: -0.015em; color: #08142A; }
-.slc-card-sub { margin: 0; font-size: 14px; line-height: 1.4; color: #64748B; }
+.slc-card-sub { margin: 0; font-size: var(--fs-sub); line-height: 1.4; color: #64748B; }
 .slc-step { margin-bottom: 16px; }
 .slc-step-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #08142A; }
 .slc-step-row span:last-child { color: #1D4ED8; }

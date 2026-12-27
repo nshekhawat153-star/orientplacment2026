@@ -98,7 +98,7 @@
 .fe-lead {
   max-width: 720px;
   margin: 0;
-  font-size: clamp(17px, 1.5vw, 19px);
+  font-size: max(var(--fs-lead), min(1.5vw, 20px));
   line-height: 1.65;
   color: #cbd5e1;
   text-wrap: pretty;
@@ -170,7 +170,7 @@
   color: #ffffff;
 }
 .fe-proof span {
-  font-size: 14.5px;
+  font-size: var(--fs-body);
   line-height: 1.4;
   color: #93c5fd;
 }
@@ -464,7 +464,7 @@
 }
 .fe-row p {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.55;
 }
 .fe-q {
@@ -531,7 +531,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14.5px;
+  font-size: var(--fs-body);
   color: #334155;
 }
 .fe-bullets svg {

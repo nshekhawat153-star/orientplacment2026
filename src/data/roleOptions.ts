@@ -31,35 +31,24 @@ const LEGAL: string[] = [
 ];
 
 const FINANCE: string[] = [
-  "Staff Accountant", "Senior Accountant", "Accounting Manager", "Assistant Controller", "Controller",
-  "Senior Controller", "Accounting Director", "Cost Accountant", "General Ledger Accountant", "Revenue Accountant",
-  "Fixed Asset Accountant", "Tax Accountant", "Tax Senior", "Tax Manager", "Senior Tax Manager", "Tax Director",
-  "Tax Preparer", "Tax Associate", "Audit Associate", "Audit Senior", "Audit Manager", "Senior Audit Manager",
-  "Internal Auditor", "Internal Audit Manager", "SOX Compliance Manager", "Financial Analyst",
-  "Senior Financial Analyst", "FP&A Analyst", "FP&A Manager", "FP&A Director", "Finance Manager",
-  "Finance Director", "Senior Finance Manager", "Treasury Analyst", "Treasury Manager", "Credit Analyst",
-  "Credit Manager", "Accounts Payable Specialist", "Accounts Payable Manager", "Accounts Payable Clerk",
-  "Accounts Receivable Specialist", "Accounts Receivable Manager", "Accounts Receivable Clerk",
-  "Collections Specialist", "Billing Specialist", "Billing Coordinator", "Payroll Specialist", "Payroll Manager",
-  "Payroll Administrator", "Bookkeeper", "Full-Charge Bookkeeper", "CPA", "Forensic Accountant", "Fund Accountant",
-  "Project Accountant", "Consolidations Accountant", "Budget Analyst", "Accounting Clerk", "Accounting Assistant", "Accounting Supervisor", "Financial Reporting Manager",
-  "Financial Reporting Analyst", "Financial Controller", "Business Analyst (Finance)", "Investment Analyst",
-  "Portfolio Accountant", "Staff Auditor", "Senior Auditor", "Compliance Analyst", "Compliance Manager",
-  "Risk Analyst", "Risk Manager", "Cost Analyst", "Property Accountant", "Nonprofit Accountant", "Governmental Accountant",
-  "Accounting Analyst", "Finance Analyst", "Senior Accounting Manager", "Finance Business Partner",
-  "Lease Accountant", "Inventory Accountant", "Reconciliation Specialist", "Accounting Operations Manager",
+  "Assistant Controller", "Controller", "Senior Controller", "Financial Analyst", "Senior Financial Analyst",
+  "FP&A Analyst", "FP&A Manager", "FP&A Director", "Finance Manager", "Finance Director", "Senior Finance Manager",
+  "Treasury Analyst", "Treasury Manager", "Credit Analyst", "Credit Manager", "Budget Analyst",
+  "Financial Reporting Manager", "Financial Reporting Analyst", "Financial Controller", "Business Analyst (Finance)",
+  "Investment Analyst", "Compliance Analyst", "Compliance Manager", "Risk Analyst", "Risk Manager", "Cost Analyst",
+  "Finance Analyst", "Finance Business Partner",
 ];
 
 const EXECUTIVE: string[] = [
   "CEO", "President", "COO", "CFO", "CRO", "CMO", "CTO", "CIO", "CHRO", "Chief Legal Officer", "General Counsel",
   "Chief Compliance Officer", "Chief Financial Officer", "Chief Operating Officer", "Chief Executive Officer",
   "Chief Revenue Officer", "Chief Marketing Officer", "Chief Technology Officer", "Chief Information Officer",
-  "Chief Human Resources Officer", "Chief Strategy Officer", "Chief Risk Officer", "Chief Accounting Officer",
+  "Chief Human Resources Officer", "Chief Strategy Officer", "Chief Risk Officer",
   "Chief People Officer", "Chief Administrative Officer", "Chief of Staff",
   "Executive Director", "Managing Director", "Managing Partner", "Practice Group Leader", "Practice Group Manager",
   "VP of Operations", "VP of Sales", "VP of Finance", "VP of Marketing", "VP of HR", "VP of Human Resources",
   "VP of Business Development", "VP of Legal", "VP of Engineering", "VP of Product", "VP of Customer Success",
-  "VP of Accounting", "VP of Compliance", "Vice President", "Senior Vice President", "SVP", "EVP",
+  "VP of Compliance", "Vice President", "Senior Vice President", "SVP", "EVP",
   "Executive Vice President", "Head of Finance", "Head of Legal", "Head of Operations", "Head of Sales",
   "Head of Marketing", "Head of HR", "Head of People", "Head of Business Development", "Head of Compliance",
   "Head of Talent", "Director of Operations", "Director of Finance", "Director of HR", "Director of Sales",
@@ -70,7 +59,7 @@ const EXECUTIVE: string[] = [
 
 const CATCH_ALLS: Record<string, string> = {
   Legal: "Other legal role",
-  "Finance and accounting": "Other finance or accounting role",
+  Finance: "Other finance role",
   Executive: "Other leadership role",
 };
 
@@ -79,9 +68,9 @@ function group(hint: string, titles: string[]): SearchSelectOption[] {
   return [...sorted, CATCH_ALLS[hint]].map((t) => ({ value: t, label: t, hint }));
 }
 
-/** Legal, then Finance and accounting, then Executive. A title that fits two groups appears once, under the more specific one. */
+/** Legal, then Finance, then Executive. A title that fits two groups appears once, under the more specific one. */
 export const ROLE_OPTIONS: SearchSelectOption[] = [
   ...group("Legal", LEGAL),
-  ...group("Finance and accounting", FINANCE),
+  ...group("Finance", FINANCE),
   ...group("Executive", EXECUTIVE),
 ];

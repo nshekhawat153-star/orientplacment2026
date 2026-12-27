@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { TypingPhrase } from "@/components/TypingPhrase";
 
 /** Phrases the hero heading types out, one after the other */
-const HIRE_PHRASES = ["attorney hire", "paralegal hire", "accounting hire", "finance hire", "executive hire", "leadership hire"];
+const HIRE_PHRASES = ["attorney hire", "paralegal hire", "finance hire", "executive hire", "leadership hire"];
 
 interface HeroLuxuryAskSectionProps {
   initialText: string;
@@ -100,7 +100,7 @@ export function HeroLuxuryAskSection({
                   if (text.trim() && !isReading) onSubmitPrompt(text.trim());
                 }
               }}
-              placeholder="e.g. Estate planning attorney in Houston, 3–5 years, up to $145k"
+              placeholder="e.g. Estate planning attorney in New York, 3–5 years, up to $145k"
             />
             <button
               type="submit"
@@ -124,7 +124,7 @@ export function HeroLuxuryAskSection({
             justifyContent: "center",
             alignItems: "center",
             gap: 16,
-            fontSize: 13.5,
+            fontSize: "var(--fs-body)",
             color: "#94A3B8",
             margin: "0 auto 24px",
           }}

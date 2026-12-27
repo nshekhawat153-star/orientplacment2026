@@ -40,7 +40,7 @@ export interface JobView {
 export const ROLE_FAMILY_LABELS: Record<string, string> = {
   attorney: "Attorney",
   legal_staff: "Legal staff",
-  accounting_finance: "Accounting & finance",
+  accounting_finance: "Finance",
   construction_engineering: "Construction & engineering",
   operations_manufacturing: "Operations & manufacturing",
   other: "Other",
@@ -157,7 +157,9 @@ export function apiJobToView(job: ApiJob): JobView {
   const isNew = Number.isFinite(posted) && Date.now() - posted <= (NEW_DAYS + 1) * 86_400_000;
   const localCity = cities.find((c) => c.name.toLowerCase() === city.toLowerCase() && c.state === state.toUpperCase())?.slug;
   const localRole = localRoleFor(job);
-  const industry = (job.industry || "").trim();
+  // The API files some kept jobs (controllers, a few legal roles) under "Accounting / Audit / Tax Services": do not show that label (feature 45)
+  const rawIndustry = (job.industry || "").trim();
+  const industry = /accounting|audit|\btax\b/i.test(rawIndustry) ? "" : rawIndustry;
   return {
     id: String(job.id),
     title: (job.title || "").trim() || "Open position",

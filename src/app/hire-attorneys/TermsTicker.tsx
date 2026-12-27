@@ -1,13 +1,9 @@
 import React from "react";
+import { TRUST_TICKER_ITEMS } from "@/components/Rating";
 
 // Quiet, professional terms strip: small serif figures, spaced mono labels, thin dividers,
 // edges faded out. Lives inside the hero (transparent), so it shares the hero background exactly.
-const ITEMS = [
-  { num: "Net 15", label: "Due 15 days after start" },
-  { num: "90 days", label: "Replacement guarantee" },
-  { num: "$0", label: "No upfront fees" },
-  { num: "24 hrs", label: "We reply within 24 hours" },
-];
+const ITEMS = TRUST_TICKER_ITEMS;
 
 // Each half of the track holds the items several times so it is always wider than the screen,
 // and both halves are identical so the -50% loop is seamless.
@@ -15,7 +11,7 @@ const HALF = [...ITEMS, ...ITEMS, ...ITEMS];
 
 export function TermsTicker() {
   return (
-    <div className="ha-tk" aria-label="Our fee at a glance">
+    <div className="ha-tk" aria-label="Key facts about Orion Placement">
       <style>{`
         .ha-tk {
           position: absolute;
@@ -101,7 +97,16 @@ export function TermsTicker() {
               role={half === 0 && i < ITEMS.length ? "listitem" : undefined}
               aria-hidden={half === 1 || i >= ITEMS.length ? true : undefined}
             >
-              <span className="ha-tk-num">{item.num}</span>
+              <span className="ha-tk-num">
+                {item.num.endsWith(" ★") ? (
+                  <>
+                    {item.num.slice(0, -2)}{" "}
+                    <span style={{ color: "#FBBF24" }}>★</span>
+                  </>
+                ) : (
+                  item.num
+                )}
+              </span>
               <span className="ha-tk-lbl">{item.label}</span>
             </div>
           ))

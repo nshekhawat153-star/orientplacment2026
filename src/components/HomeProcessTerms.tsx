@@ -12,7 +12,8 @@ import { terms, trust } from "@/data";
    - submission = resume, notes, why they fit, pay expectations (Q24)
    - contingency fee, no upfront fee, non-exclusive (Q19, Q21)
    The fee percentage is NOT shown on the site (client's request).
-   - invoiced on the first day, due 15 days later (Q21)
+   - invoiced on the first day (Q21); no due date in marketing copy (voice guide section 25)
+   - about 30 days average time to fill (Jon, 25 Dec 2026; voice guide section 25)
    - 90-day replacement guarantee (Q20)
    ------------------------------------------------------------------ */
 
@@ -33,14 +34,14 @@ const STEPS = [
     n: "03",
     when: "When they start",
     title: "Hire, then pay",
-    body: `Interview who you choose. The fee is invoiced on your hire's first day and due 15 days later. Our ${terms.guaranteeDays}-day replacement guarantee covers you if it doesn't work out.`,
+    body: `Interview who you choose. Our ${terms.guaranteeDays}-day replacement guarantee covers you if it doesn't work out.`,
   },
 ];
 
 const TERMS_ROWS: Array<[string, string]> = [
   ["Exclusivity", "Non-exclusive"],
   ["Invoiced", "On the first day"],
-  ["Payment", "Due in 15 days"],
+  ["Time to fill", "About 30 days on average"],
   ["Guarantee", `${terms.guaranteeDays}-day replacement guarantee`],
 ];
 

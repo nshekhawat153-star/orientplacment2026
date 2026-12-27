@@ -159,12 +159,12 @@
 }
 .fm-quote blockquote {
   margin: 6px 0 6px;
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: #E2E8F0;
 }
 .fm-quote figcaption {
-  font-size: 12px;
+  font-size: var(--fs-meta);
   color: #93A4BD;
 }
 .fm-main {
@@ -264,7 +264,7 @@
 .fm-fine {
   margin: 12px 0 0;
   text-align: center;
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   color: #64748B;
 }
 
@@ -836,7 +836,7 @@
 }
 
 /* ---------- "Get the full resume" popup ---------- */
-.fm-gate .fm-sub-lead { margin: -8px 0 20px; font-size: 14.5px; line-height: 1.55; color: #475569; }
+.fm-gate .fm-sub-lead { margin: -8px 0 20px; font-size: var(--fs-sub); line-height: 1.55; color: #475569; }
 
 /* Phones: a bottom sheet sized to its content (never taller than 95%), with an even rhythm and no dead space */
 @media (max-width: 760px) {
@@ -856,7 +856,7 @@
   /* form area */
   .fm-gate .fm-main { flex: 0 0 auto; display: block; padding: 24px 20px calc(22px + env(safe-area-inset-bottom)); }
   .fm-gate .fm-h2 { font-size: 27px; line-height: 1.15; margin: 0 0 8px; }
-  .fm-gate .fm-sub-lead { margin: 0 0 22px; font-size: 14.5px; }
+  .fm-gate .fm-sub-lead { margin: 0 0 22px; font-size: var(--fs-sub); }
   .fm-gate form .fm-label { margin: 16px 0 6px; font-size: 13.5px; }
   .fm-gate form .fm-label:first-child { margin-top: 0; }
   .fm-gate .fm-input { height: 48px; }
@@ -871,7 +871,7 @@
   .fm-gate .fm-side-pay { margin-bottom: 0; }
   .fm-gate .fm-main { padding: 18px 20px calc(16px + env(safe-area-inset-bottom)); }
   .fm-gate .fm-h2 { font-size: 24px; }
-  .fm-gate .fm-sub-lead { margin-bottom: 14px; font-size: 14px; }
+  .fm-gate .fm-sub-lead { margin-bottom: 14px; font-size: var(--fs-sub); }
   .fm-gate form .fm-label { margin: 11px 0 5px; }
   .fm-gate form .fm-label:first-child { margin-top: 0; }
   .fm-gate .fm-input { height: 44px; }

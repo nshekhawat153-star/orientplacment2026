@@ -17,7 +17,7 @@ const STEPS = [
   {
     n: "02",
     t: "Get the full resume",
-    d: "Once the fee agreement is signed, the name, resume and Justin’s screening notes land in your inbox soon after.",
+    d: "Once the fee agreement is signed, the name and resume land in your inbox soon after.",
     tag: "After you ask",
   },
   {
@@ -29,8 +29,8 @@ const STEPS = [
   {
     n: "04",
     t: "Pay only on start",
-    d: "One contingency fee, invoiced on the start date, Net 15. Covered by a 90-day replacement.",
-    tag: "Net 15",
+    d: "One contingency fee. Covered by a 90-day replacement.",
+    tag: "Pay on start",
   },
 ];
 
@@ -38,7 +38,7 @@ const TERMS = [
   { k: "$0", v: "Upfront fees" },
   { k: "Non-exclusive", v: "Keep your other channels" },
   { k: "90 days", v: "Free replacement" },
-  { k: "Net 15", v: "Invoiced on start date" },
+  { k: "~30 days", v: "Average time to fill" },
 ];
 
 const Arrow = () => (
@@ -68,7 +68,7 @@ export function FcProcess() {
             <h2 id="fcp-h" className="fcp-h2">
               From profile to start date, <em>in four steps.</em>
             </h2>
-            <p className="fcp-lead">No upfront fees, no lock-in. You only pay when someone starts.</p>
+            <p className="fcp-lead">No upfront fees, no lock-in. You only pay when someone starts, and on average we fill a position in about 30 days.</p>
           </div>
 
           <ol className="fcp-steps">

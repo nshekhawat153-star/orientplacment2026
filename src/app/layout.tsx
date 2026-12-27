@@ -32,7 +32,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Legal, Finance & Executive Recruiters | Orion Placement",
   description:
-    "Recruiters for law firms and companies hiring attorneys, paralegals, finance and accounting staff and senior leaders. No upfront fees.",
+    "Recruiters for law firms and companies hiring attorneys, paralegals, finance staff, C-suite and other senior leaders. No upfront fees.",
   icons: {
     icon: "/favicon.ico",
   },
@@ -41,6 +41,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#08142A",
 };
+
+/* Sets html.js before first paint. Any rule that hides content until a script reveals it (inactive tab panels,
+   rotating slides) must be written under `.js`, so with JavaScript off every word is in the HTML and visible. */
+const JS_CLASS_SCRIPT = "document.documentElement.classList.add('js')";
 
 export default function RootLayout({
   children,
@@ -53,6 +57,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${dmSerifDisplay.variable} ${dmMono.variable} ${inter.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: JS_CLASS_SCRIPT }} />
+      </head>
       <body className="clean" suppressHydrationWarning>
         <UtmCapture />
         <SiteProvider>

@@ -120,6 +120,20 @@
   --t-fast: .25s;
   --t: .35s;
   --t-slow: .8s;
+
+  /* type floors (owner decision 27 Dec 2026): never size body-level text below these */
+  --fs-lead: 18px;   /* hero lead */
+  --fs-sub: 17px;    /* section sub-headline */
+  --fs-body: 16px;   /* body, card text, FAQ answers, list items, review quotes */
+  --fs-meta: 14px;   /* byline, caption, fine print, helper */
+}
+
+@media (min-width: 641px) {
+  :root {
+    --fs-lead: 19px;
+    --fs-sub: 18px;
+    --fs-body: 17px;
+  }
 }
 
 /* ---------- 2. base ---------- */
@@ -607,8 +621,7 @@ button.text-link {
 }
 
 .site-header.header-on-dark .logo-img {
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  border-radius: 0;
 }
 
 .site-header .header-cta,
@@ -644,15 +657,16 @@ button.text-link {
 }
 
 .logo-img {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  transition: width var(--t) var(--ease), height var(--t) var(--ease)
+  /* Orion wordmark (1741:1027). Height sets the size, width follows. */
+  width: auto;
+  height: 44px;
+  border-radius: 0;
+  transition: height var(--t) var(--ease)
 }
 
 .site-header.scrolled .logo-img {
-  width: 42px;
-  height: 42px
+  width: auto;
+  height: 40px
 }
 
 .nav {
@@ -1296,8 +1310,8 @@ button.text-link {
 }
 
 .mnav-top .logo-img {
-  width: 40px;
-  height: 40px
+  width: auto;
+  height: 44px
 }
 
 .mnav-close {
@@ -1657,7 +1671,7 @@ a.rating:hover {
 }
 
 .who-lede {
-  font-size: 18px;
+  font-size: var(--fs-sub);
   line-height: 1.65;
   color: var(--ink-2);
   max-width: 640px
@@ -4415,7 +4429,7 @@ a.id:hover {
 }
 
 #available-now .who-lede {
-  font-size: 16.5px;
+  font-size: var(--fs-sub);
   color: #475569;
   line-height: 1.6;
   margin-top: 12px;
@@ -5055,7 +5069,7 @@ article h3 .mark {
   #available-now .who-lede {
     text-align: left !important;
     margin: 0 !important;
-    font-size: 16px !important;
+    font-size: var(--fs-sub) !important;
     line-height: 1.62 !important;
     max-width: 100% !important;
   }
@@ -5308,7 +5322,7 @@ article h3 .mark {
 }
 
 .who-head-col-right .who-lede {
-  font-size: 17.5px !important;
+  font-size: var(--fs-sub) !important;
   line-height: 1.68 !important;
   color: #475569 !important;
   max-width: 620px !important;
@@ -5382,7 +5396,7 @@ article h3 .mark {
 }
 
 .who-we-are-sec .who-lede {
-  font-size: 17.5px !important;
+  font-size: var(--fs-sub) !important;
   line-height: 1.68 !important;
   color: #475569 !important;
   max-width: 720px !important;
@@ -6064,7 +6078,7 @@ article h3 .mark {
   }
 
   .who-we-are-sec .who-lede {
-    font-size: 16px !important;
+    font-size: var(--fs-sub) !important;
     line-height: 1.62 !important;
   }
 
@@ -6906,7 +6920,7 @@ article h3 .mark {
 }
 
 .resources-sec .who-lede {
-  font-size: 17.5px !important;
+  font-size: var(--fs-sub) !important;
   line-height: 1.68 !important;
   color: #475569 !important;
   max-width: 720px !important;
@@ -7365,7 +7379,7 @@ article h3 .mark {
 }
 
 .browse-sec .who-lede {
-  font-size: 17.5px !important;
+  font-size: var(--fs-sub) !important;
   line-height: 1.68 !important;
   color: #475569 !important;
   max-width: 720px !important;
@@ -7767,7 +7781,7 @@ article h3 .mark {
 }
 
 .faq-sec .who-lede {
-  font-size: 16.5px !important;
+  font-size: var(--fs-sub) !important;
   line-height: 1.65 !important;
   color: #475569 !important;
   margin-bottom: 24px !important;
@@ -8287,25 +8301,6 @@ article h3 .mark {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
-.f-top .logo-img {
-  width: 68px !important;
-  height: 68px !important;
-  border-radius: 50% !important;
-  border: 2px solid #3B82F6 !important;
-  background: #08142A !important;
-  padding: 3px !important;
-  box-sizing: border-box !important;
-  box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), 0 0 20px rgba(37, 99, 235, 0.38), 0 6px 20px rgba(0, 0, 0, 0.45) !important;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-.f-top .logo:hover .logo-img {
-  border-color: #60A5FA !important;
-  transform: translateY(-2px) scale(1.05);
-  box-shadow: 0 0 0 1.5px rgba(147, 197, 253, 0.5), 0 0 28px rgba(59, 130, 246, 0.6), 0 8px 24px rgba(0, 0, 0, 0.55) !important;
-}
-
-.f-tagline,
 .f-top p {
   color: #94A3B8 !important;
   max-width: 58ch !important;
@@ -8748,23 +8743,23 @@ html.reveal-ready [data-reveal].is-revealed:hover {
   }
 }
 
-.hero-eyebrow-capsule {
+.js .hero-eyebrow-capsule {
   animation: heroFadeDown 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
 }
 
-.hero-display-h1 {
+.js .hero-display-h1 {
   animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 
-.hero-lead-p {
+.js .hero-lead-p {
   animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
 }
 
-.hero-actions-group {
+.js .hero-actions-group {
   animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
 }
 
-.hero-subline {
+.js .hero-subline {
   animation: heroFadeIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
 }
 
@@ -11552,7 +11547,7 @@ table.data.compare td.us {
 
 .reviews-sec .who-lede {
   color: #94A3B8 !important;
-  font-size: 16.5px !important;
+  font-size: var(--fs-sub) !important;
   line-height: 1.6 !important;
   margin: 0 0 20px 0 !important;
 }
@@ -12264,8 +12259,8 @@ table.data.compare td.us {
 
   .logo-img,
   .site-header.scrolled .logo-img {
-    width: 40px;
-    height: 40px
+    width: auto;
+    height: 44px
   }
 
   .header-cta {
@@ -12567,7 +12562,7 @@ table.data.compare td.us {
   }
 
   .who-lede {
-    font-size: 16.5px
+    font-size: var(--fs-sub)
   }
 
   .trustbar {
@@ -19769,8 +19764,8 @@ footer .stars svg,
     height: 84px;
   }
   .site-header.header-hire-attorneys.at-top .logo-img {
-    width: 52px;
-    height: 52px;
+    width: auto;
+    height: 48px;
   }
   .ha-page .ha-hero-sec {
     padding-top: 112px !important;
@@ -19864,25 +19859,35 @@ body.clean .faq-sec .mark,
 
 
 /* ============================================================
-   Homepage: ticker lives inside the hero, transparent, pinned low (matches hire-attorneys)
+   Homepage: the hero content fills the first screen (100svh); the ticker sits directly below it, out of sight on
+   load, inside the same section so it shares the hero background (feature 37, round 3)
    ============================================================ */
 .hero-cinematic {
   position: relative !important;
   overflow: hidden !important;
-  padding-bottom: 150px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+.hero-cinematic .hero-content-wrap {
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  padding: 120px 0 72px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
 }
 .hero-cinematic .trust-ticker-strip {
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
+  position: relative !important;
   z-index: 2 !important;
   background: transparent !important;
   box-shadow: none !important;
   border-bottom: 0 !important;
 }
 @media (max-width: 640px) {
-  .hero-cinematic { padding-bottom: 130px !important; }
+  .hero-cinematic .hero-content-wrap { padding: 96px 0 40px !important; }
 }
 
 /* ============================================================
@@ -19938,24 +19943,8 @@ body.clean .faq-sec .mark,
   box-decoration-break: clone;
 }
 
-/* Homepage hero sized exactly like hire-attorneys (.ha-page .ha-hero-sec): full viewport height, 120/150 padding, content centered */
-.hero-cinematic {
-  /* desktop: hero runs ~45px past the fold so only half of the ticker (about 90px tall) shows on first view */
-  min-height: calc(100vh + 45px) !important;
-  min-height: calc(100svh + 45px) !important;
-  padding: 120px 0 150px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  box-sizing: border-box !important;
-}
+/* Homepage hero: full viewport height for the content, content centered (see feature 37 block above) */
 @media (max-width: 640px) {
-  .hero-cinematic {
-    padding: 96px 0 124px !important;
-    /* phones: ticker is ~76px tall, push it down so only half (~38px) shows on first view */
-    min-height: calc(100vh + 38px) !important;
-    min-height: calc(100svh + 38px) !important;
-  }
   /* homepage hero button stays as on desktop: same shape, natural width (undo the site-wide pill/full-width) */
   .hero-cinematic .btn-hero-primary {
     width: auto !important;
@@ -20396,3 +20385,15 @@ body.mnav-open .home-sticky-bar {
 }
 
 /* header CTA hidden on phones (cache bust 1) */
+
+/* Without JavaScript the header never gets its "scrolled" state, so it must never be transparent over light sections:
+   solid Orion navy on every page. With JS on nothing here applies (html.js is set before first paint). */
+html:not(.js) .site-header,
+html:not(.js) .site-header.at-top,
+html:not(.js) .site-header.header-on-dark,
+html:not(.js) .site-header.header-on-dark.at-top,
+html:not(.js) .site-header.header-hire-attorneys.at-top {
+  background: #08142A !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

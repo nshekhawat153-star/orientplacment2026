@@ -5,14 +5,15 @@ description: How to write and style content for the Orion Placement website (thi
 
 # Orion Placement: website content and styling
 
-Orion Placement is a contingency recruiting firm in Fort Lauderdale (since 2022). It places **legal** (attorneys, paralegals, legal staff), **finance and accounting** and **executive** (senior leadership) hires, direct hire only. Legal is the largest share of placements. The site is Next.js (App Router, TypeScript, Tailwind plus component CSS). The global `website-content-writing` skill has the general rules; this file has what is specific to Orion. **When they differ, this file wins. When the owner (the user) gives a newer instruction, that wins, and `docs/voice-and-terms-guide.md` section 10 should be updated.**
+Orion Placement is a contingency recruiting firm in Fort Lauderdale (since 2022). It places **legal** (attorneys, paralegals, legal staff), **finance** (including CFO and other C-suite finance roles) and **executive** (senior leadership) hires, direct hire only. The industries are legal, finance and C-suite/executive. **Accounting is never used** (owner, 26 Dec 2026): no accountant, accounting, bookkeeping or CPA wording and no accountant, tax, audit, AP/AR or payroll roles. Say "finance", and "CFO" or "C-suite" where it reads naturally. The finance guides live at `/finance` (see voice guide section 27). Legal is the largest share of placements. The site is Next.js (App Router, TypeScript, Tailwind plus component CSS). The global `website-content-writing` skill has the general rules; this file has what is specific to Orion. **When they differ, this file wins. When the owner (the user) gives a newer instruction, that wins, and `docs/voice-and-terms-guide.md` section 10 should be updated.**
 
 Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, section 10 holds the newest decisions), `docs/orion-placement-design-system.md` (colours, type), `docs/orion-placement-client-questionnaire.md` (client's own words), `.loop/` (feature plans and QA history).
 
 ## 1. Verified facts (use only these; never add, round or combine)
 - 30+ hires a month. 200+ hires in the last 12 months. 100,000+ active candidates. 28 repeat clients. 5.0 rating from 60 Google reviews. Since 2022. Fort Lauderdale, FL.
 - Justin Sofman (Co-Founder and Owner): 11 years in recruiting. Jon Missirlian (Co-Founder): about 20 years. "More than 30 years" combined is used on the homepage.
-- Contract facts: contingency basis, no upfront fees; you pay only if you hire a candidate and they start; invoiced on the first day of employment, due within 15 days; 90-day replacement guarantee (conditions in the agreement); non-exclusive; direct hire only (no temp or contract).
+- Contract facts: contingency basis, no upfront fees; you pay only if you hire a candidate and they start; invoiced on the first day of employment (the 15-day due date appears only on /fees, the fee agreement and the chatbot, never in marketing copy; voice guide section 25); 90-day replacement guarantee (conditions in the agreement); non-exclusive; direct hire only (no temp or contract).
+- About 30 days average time to fill a position (Jon, 25 Dec 2026; owner-approved; validate against placement data when available). Always "about" or "~" plus "average"; no ranges, no "guaranteed".
 - Address: 510 Southeast 5th Avenue, Unit 1513, Fort Lauderdale, FL 33301. No public phone number (the client does not want one).
 - **Unverified, ask before relying on them:** founder card stats "1,000+ signed clients" (Justin) and "700+ placements made" (Jon); "3 to 5 candidates sent per open role" on the hire-attorneys page.
 - **Never state a fee percentage anywhere on the site or in the chatbot.** (The agreement text currently shows a placeholder percentage; the signed PDF says a different number. Open decision, section 9.)
@@ -45,17 +46,17 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 - **Candidates:** "See open jobs", "Submit your resume", "Apply now". **Never promise candidates confidentiality** ("in confidence", "apply confidentially", "no firm sees your name until you say yes", "your current firm never finds out", privacy sections): their details go to the firm once the fee agreement is signed (owner, 14 Dec 2026). Describe what we do instead: our team reads every resume, matches you, shows the pay, free for candidates. Employer-side confidentiality (confidential executive searches, "Confidential employer" on job listings, the employer's job description staying private) is fine.
 - **Fee agreement window:** "Sign the fee agreement". It opens an external signing page (`NEXT_PUBLIC_FEE_AGREEMENT_SIGN_URL`, new tab). No signing fields live on the site.
 - Never: "Book a call with Justin" CTAs on the homepage; "Submit", "Contact us", "Get in touch" as a main button; phone numbers.
-- Reply promises: the hire-attorneys page says "24 hrs / Get Reply Within 24 Hours" in the ticker and checklist and "shortly" in the form confirmation. That is inconsistent; the homepage says "We reply quickly". Do not add new timing promises. Flag the inconsistency when editing near it.
+- Reply wording: "ASAP" ("Get a response ASAP", "We'll get back to you ASAP"). No 24-hour promise, no 24/7 or round-the-clock claim until a backup responder exists (owner, 25 Dec 2026; voice guide section 25).
 
 ## 5. Page rules
 **Homepage (three industries: Legal, Executives, Finance; never legal-only wording).**
 - Section order: hero search, who we are (founders), industries, reviews, mission, how it works (with the faint 60px grid background, no corner glow), resources, FAQ, closing section, footer.
-- Hero: the typing phrase "attorney hire / paralegal hire / accounting hire / finance hire / executive hire / leadership hire" (owner's choice, decided 17 Dec 2026; each phrase array sits at the top of its component); the "100,000+ legal professionals" line was deliberately left as it was.
-- Industries section: a selector on the left (name plus one short line) and the chosen industry's photo, one warm industry-specific paragraph and three tags on the right; auto-rotates every 6 seconds, pauses on hover, no left-side shift on hover. Card lines: Legal "Attorneys, of counsel and paralegals" / Executives "Confidential senior leadership searches" / Finance "Accounting and finance professionals". Keep finance and executive copy free of statistics, client names and results claims.
+- Hero: the typing phrase "attorney hire / legal hire / paralegal hire / finance hire / C-suite hire / executive hire" (owner, 26 Dec 2026: accounting is never used anywhere on the site, see voice guide section 27; earlier list decided 17 Dec 2026; each phrase array sits at the top of its component); the "100,000+ legal professionals" line was deliberately left as it was.
+- Industries section: a selector on the left (name plus one short line) and the chosen industry's photo, one warm industry-specific paragraph and three tags on the right; auto-rotates every 6 seconds, pauses on hover, no left-side shift on hover. Card lines: Legal "Attorneys, of counsel and paralegals" / Executives "Confidential senior leadership searches" / Finance "Finance professionals and CFOs". Keep finance and executive copy free of statistics, client names and results claims.
 - Closing section: employers "Find the right candidate for your opening." (primary Find candidates, secondary Start a custom search); candidates "Find your next role, on your terms."
 - Resources heading: "Hiring on your own? We've got you." Warm, no "free" in the heading.
 - FAQ: "How much does a recruiter cost?", "What does a recruiter do?", "How do I choose a recruiter?", "Which industries do you recruit for?" and the rest. No founder names in answers.
-- Footer line: "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance and accounting professionals and senior leaders with employers across the US since 2022."
+- Footer line: "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance professionals, C-suite and other senior leaders with employers across the US since 2022."
 - How it works steps do not name Justin or Jon ("We take the details...", "we send a redacted resume...").
 - Mission section: "Good hires, without the guesswork." Three principles: we know hiring is a lot, we do what we say, we build relationships not just lists.
 - Page title: "Legal, Finance & Executive Recruiters | Orion Placement" (decided 8 Dec 2026).
@@ -85,11 +86,31 @@ Read first when relevant: `docs/voice-and-terms-guide.md` (voice and terms, sect
 ## 8. Styling conventions
 - Colours: navy `#0B1728` / `#08142A`, blue `#1D4ED8`, paper `#FAF9F5`, light blue `#F4F7FD` / `#DBE5FF`, ink `#0F172A`, muted `#64748B`. Fonts: DM Serif Display (`var(--display)`) for headings with an italic blue accent word, Inter (`var(--body)`), DM Mono (`var(--mono)`) for small uppercase labels.
 - Highlight style for key phrases: a marker underline (`linear-gradient(transparent 58%, #BFDBFE 58%)`, class `ha-rv-mark` on the hire page; the white/blue variants in the reviews section). Not bold.
+- **Type-size floors (owner decision, 27 Dec 2026: body text was too small on phones; applies sitewide).** Shared tokens live in `:root` in `src/app/globals.css`: `--fs-lead`, `--fs-sub`, `--fs-body`, `--fs-meta`. Use the tokens; never set body-level text below them.
+
+  | Text type | Phones (640px and under) | Desktop |
+  |---|---|---|
+  | Hero lead (under the H1) | 18px | 19px |
+  | Section sub-headline (under an H2) | 17px | 18px |
+  | Body, descriptions, card text, FAQ answers, list items, review quotes | 16px | 17px |
+  | Bylines, captions, fine print, form helper and consent text | 14px | 14px |
+
+  Body line-height stays 1.55 or more. Not covered by the floors: H1 to H3, buttons, nav and header, form labels and inputs, filter pills, uppercase mono eyebrows and kickers, stat numbers, the fee agreement document text. Where an element is already larger than its floor, keep the larger size (`max(var(--fs-body), 16.5px)`).
 - Type scale (owner asked for bigger text, reference: Ranger Painting): body 17 to 19px; on phones on the hire page all section headings 36px, all sub-headings 18.5px, hero heading 50px; Justin's text 18.5px on phones. Headings use `text-wrap: balance`.
 - Dark sections use the faint grid pattern (60px lines at 3.5 percent), not dots; light "paper" sections too. No corner glow on How it works.
 - Cards: photo or panel, serif title, short body, tags as small pills. Checklist bullets are left-aligned.
 - Dark hero stylesheet forces `b` and `strong` to white (`.ha-hero-sec strong`, `.hero-cinematic b`): use `span` for dark text inside the hero form card.
 - Check every change at 1280px and around 500px, scroll sections into view before screenshots (scroll-reveal hides them), then delete temporary preview pages and stop dev servers.
+
+### Form conventions (owner, 27 Dec 2026)
+- No "(optional)" or "optional" wording in any label or note. Fields that are not required simply have no required star.
+- One field per row in step forms, full width. Only a natural pair (like pay From to To) shares a row.
+- Free-text "tell us more" fields (must-haves, notes, job description) are textareas of 5 to 6 rows minimum (about 150px), resizable vertically.
+- No helper or description lines under fields or at the top of a step unless the owner asks for one.
+- Keep the form card at the /hire-attorneys convention (470px wide).
+- A CTA that leads to a form on the same page (button, `#` anchor, sticky or mobile bar, header button) opens that form in a pop-up where the visitor is; it never scrolls back up to the hero. Links to other pages navigate normally (owner, 27 Dec 2026; see .loop/41-cta-opens-form-modal).
+- "Work mode" is the only label for on-site/hybrid/remote everywhere (never "Work arrangement" or "Workplace"; owner, 27 Dec 2026).
+- Dropdown fields and filter pills open when their label is clicked, with a pointer cursor.
 
 ## 9. Open decisions (ask the owner; do not decide silently)
 1. Fee percentage: the agreement text shows a placeholder (30%); the signed PDF says 23%; site rule says never show a percentage. Confirm the real figure and whether the left-hand agreement text may show it.

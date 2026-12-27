@@ -60,13 +60,13 @@ export type GuidePage = {
   closing: Closing;
 };
 
-export const GUIDE_SLUGS: Record<Industry, string> = { legal: "legal", finance: "accounting-finance", executive: "executive" };
+export const GUIDE_SLUGS: Record<Industry, string> = { legal: "legal", finance: "finance", executive: "executive" };
 export const guidePath = (side: Side, industry: Industry) =>
   `/${side === "post" ? "where-to-post-a-job" : "where-to-hire-from"}/${GUIDE_SLUGS[industry]}`;
 
 export const GUIDE_CARD_TITLES: Record<Side, Record<Industry, string>> = {
-  post: { legal: "Legal job boards", finance: "Accounting and finance job boards", executive: "Executive job boards" },
-  hire: { legal: "Hiring attorneys and paralegals", finance: "Hiring accountants and finance leaders", executive: "Finding executives" },
+  post: { legal: "Legal job boards", finance: "Finance job boards", executive: "Executive job boards" },
+  hire: { legal: "Hiring attorneys and paralegals", finance: "Hiring finance leaders", executive: "Finding executives" },
 };
 
 const POST_PRICE_BODY = [
@@ -127,50 +127,45 @@ export const POST_LEGAL: GuidePage = {
 export const POST_FINANCE: GuidePage = {
   side: "post",
   industry: "finance",
-  slug: "accounting-finance",
+  slug: "finance",
   meta: {
-    title: "Accounting and Finance Job Boards, With Prices | Orion",
+    title: "Finance Job Boards, With Prices | Orion",
     description:
-      "Compare accounting, CPA and finance job boards. See who each one reaches, from bookkeepers to controllers, and the price each publishes.",
-    path: "/where-to-post-a-job/accounting-finance",
+      "Compare finance job boards. See who each one reaches, from analysts to controllers, and the price each publishes.",
+    path: "/where-to-post-a-job/finance",
   },
   hero: {
-    h1: "Accounting and finance job boards, from CPA societies to FP&A",
-    lead: "Month-end is hard enough without an empty seat. At Orion Placement we make 30+ hires a month across legal, finance and executive roles, so we know how much the right board matters. Here is where accountants and finance people read job posts, and what each board charges.",
-    photoBrief: "Calculator and ledger on a desk, no faces",
+    h1: "Finance job boards, from controllers to FP&A",
+    lead: "Month-end is hard enough without an empty seat. At Orion Placement we make 30+ hires a month across legal, finance and executive roles, so we know how much the right board matters. Here is where finance people read job posts, and what each board charges.",
+    photoBrief: "Calculator and folders on a desk, no faces",
   },
   shortAnswer: {
     heading: "The *short answer*",
-    intro: "A state CPA society reaches licensed accountants. Add a niche board for your role, and LinkedIn and Indeed for reach.",
+    intro: "Start with a niche board for your role, then add LinkedIn and Indeed for reach.",
     picks: [
-      { id: "state-cpa-society-board", line: "Reaches CPAs and accountants in your state." },
-      { id: "iia-career-center", line: "Internal audit, SOX and risk roles." },
+      { id: "efinancialcareers", line: "Banking, investment and risk roles." },
+      { id: "afp-chapter-boards", line: "Treasury and finance professionals." },
       { id: "linkedin-indeed", line: "Controllers, managers and finance leaders." },
     ],
   },
   sections: [
-    { family: "accounting-support", heading: "AP, AR, payroll and *bookkeeping*", intro: "These roles draw many applicants. A general board and a campus board are usually enough." },
-    { family: "accountant", heading: "Accounting *job boards* for staff and senior accountants", intro: "State CPA societies reach people with the license you want. IMA reaches management accountants." },
-    { family: "controller", heading: "Controllers and *accounting managers*", intro: "Most are employed. Reach them where they read, and consider a recruiter." },
-    { family: "tax", heading: "*Tax* hires", intro: "Tax people cluster in CPA societies. Posting well before busy season helps." },
-    { family: "audit", heading: "Audit and *internal audit*", intro: "The IIA reaches internal auditors. Campus boards reach new public accounting staff." },
+    { family: "controller", heading: "*Controllers*", intro: "Most are employed. Reach them where they read, and consider a recruiter." },
     { family: "fpa", heading: "FP&A, treasury and *analysis*", intro: "Finance boards reach people in banking and treasury. AFP chapters are local." },
-    { family: "compliance-risk", heading: "Compliance and *risk*", intro: "Internal audit and financial services boards fit best." },
+    { family: "compliance-risk", heading: "Compliance and *risk*", intro: "Financial services boards fit best." },
     { family: "finance-leader", heading: "Finance managers and *directors*", intro: "At this level, search and referrals usually matter more than a posting." },
   ],
   priceNote: {
     heading: "How the *prices work*",
     body: [
-      "State CPA societies and the IIA charge members less. Some boards sell single posts, others sell packages with a resume search.",
+      "Some association boards charge members less. Some boards sell single posts, others sell packages with a resume search.",
       ...POST_PRICE_BODY,
     ],
   },
   payLaws: PAY_LAWS_COPY,
   faq: [
-    { q: "Where do I post an accounting job?", a: "Use your state CPA society's board for licensed accountants, then add a niche board for the role. LinkedIn and Indeed add reach for managers and leaders." },
+    { q: "Where do I post a finance job?", a: "Use a niche board for the role, such as eFinancialCareers or an AFP chapter, then add LinkedIn and Indeed for reach with managers and leaders." },
     { q: "Which job boards fit finance and FP&A roles?", a: "LinkedIn and Indeed are the usual start. eFinancialCareers fits banking and investment roles, and AFP chapter boards fit treasury. Prices are in the table." },
-    { q: "Is there a CPA job board?", a: "Yes. Most state CPA societies run one, and the AICPA & CIMA career hub is national. Prices differ by society." },
-    { q: "How much does it cost to post an accounting job?", a: "It depends on the board. TXCPA charges $275 for members and $330 for non-members for 30 days. The Illinois CPA Society charges $305 and $415 for its Economy post. LinkedIn and Indeed have no cost to post, within their limits. Many societies do not publish a price." },
+    { q: "How much does it cost to post a finance job?", a: "It depends on the board. eFinancialCareers sells job credits, and LinkedIn and Indeed have no cost to post, within their limits. Many association boards do not publish a price." },
     { q: "Do I have to show a pay range?", a: "In some states, yes. The table above lists the places we confirmed on official pages. Rules change, so check the official page before you post." },
   ],
   closing: CLOSING,
@@ -286,49 +281,42 @@ export const HIRE_LEGAL: GuidePage = {
 export const HIRE_FINANCE: GuidePage = {
   side: "hire",
   industry: "finance",
-  slug: "accounting-finance",
+  slug: "finance",
   meta: {
-    title: "How to Hire an Accountant, Controller or CFO | Orion",
+    title: "How to Hire a Controller, Analyst or CFO | Orion",
     description:
-      "Where accountants and finance leaders come from: accounting programs, CPA societies, public accounting alumni and networks, and how to reach each.",
-    path: "/where-to-hire-from/accounting-finance",
+      "Where finance people come from: campus career centers, credentials, association chapters and networks, and how to reach each.",
+    path: "/where-to-hire-from/finance",
   },
   hero: {
-    h1: "How to hire accountants and finance leaders: where to find them",
-    lead: "An empty seat before close or audit is stressful. At Orion Placement we make 30+ hires a month across legal, finance and executive roles, so we know how much the right place to look matters. Here is where accounting and finance people come from, and how to reach them.",
+    h1: "How to hire finance people and leaders: where to find them",
+    lead: "An empty seat before close or audit is stressful. At Orion Placement we make 30+ hires a month across legal, finance and executive roles, so we know how much the right place to look matters. Here is where finance people come from, and how to reach them.",
     photoBrief: "University hall or finance office, no faces",
   },
   shortAnswer: {
     heading: "The *short answer*",
-    intro: "Entry-level people come from accounting programs. Experienced people come from CPA societies and public accounting firms.",
+    intro: "Entry-level people come from campus career centers. Experienced people come through credentials, association chapters and networks.",
     picks: [
-      { id: "state-cpa-societies", line: "Licensed CPAs in your state." },
-      { id: "accounting-programs", line: "Entry-level accountants and auditors." },
-      { id: "public-accounting-alumni", line: "People ready to move in-house." },
+      { id: "campus-handshake", line: "Entry-level finance people." },
+      { id: "credential-holders", line: "Roles that need a specific credential." },
+      { id: "finance-association-chapters", line: "Treasury and finance professionals." },
     ],
   },
   sections: [
-    { family: "accounting-support", heading: "AP, AR, payroll and *bookkeeping*", intro: "Local colleges and diverse finance groups train and connect these hires." },
-    { family: "accountant", heading: "How to *hire an accountant*", intro: "Programs and honors chapters supply new accountants. Societies and firm alumni supply experienced ones." },
-    { family: "controller", heading: "How to *find a controller*", intro: "Controllers usually come from public accounting or another company. Reach them through people." },
-    { family: "tax", heading: "*Tax* hires", intro: "Tax people sit in CPA societies and firm alumni groups." },
-    { family: "audit", heading: "Audit and *internal audit*", intro: "Campus chapters feed public audit. The IIA feeds internal audit." },
+    { family: "controller", heading: "How to *find a controller*", intro: "Controllers usually come from another company. Reach them through people." },
     { family: "fpa", heading: "FP&A, treasury and *analysis*", intro: "Credentials and chapters help you find treasury and planning people." },
     { family: "compliance-risk", heading: "Compliance and *risk*", intro: "Association chapters and credentials narrow the search." },
     { family: "finance-leader", heading: "Finance managers and *directors*", intro: "Leaders are found through people, not postings." },
   ],
   passive: {
     heading: "Reaching people who *aren't applying*",
-    body: ["Experienced accountants are often busy before and after a deadline. A short, personal message at a quieter time gets a better reply."],
+    body: ["Experienced finance people are often busy before and after a deadline. A short, personal message at a quieter time gets a better reply."],
     tips: HIRE_PASSIVE_TIPS,
   },
-  stat: "bls-accountants-pay",
   faq: [
-    { q: "How do I hire an accountant?", a: "Use university accounting programs for new graduates, and state CPA societies and firm alumni for experienced people. Say which credentials the role needs." },
-    { q: "How do I find a controller?", a: "Reach people who already hold the role at other companies, and former public accounting seniors and managers. Ask advisors and auditors for names." },
+    { q: "How do I find a controller?", a: "Reach people who already hold the role at other companies. Ask advisors and auditors for names." },
     { q: "How do I hire a CFO?", a: "Most CFOs are found through boards, investors, auditors and search firms. If the need is urgent, an interim or fractional CFO can cover the gap." },
-    { q: "What does a CPA credential tell me?", a: "It tells you the person met their state's education, exam and experience rules. State boards of accountancy handle licensing, and rules differ by state." },
-    { q: "What do accountants earn?", a: "The Bureau of Labor Statistics reports a median annual wage of $83,680 for accountants and auditors in May 2025. Pay varies by city and role." },
+    { q: "How do I hire a finance analyst?", a: "Use campus career centers for new graduates, and credentials and association chapters for experienced people. Say which credentials the role needs." },
   ],
   closing: CLOSING,
 };

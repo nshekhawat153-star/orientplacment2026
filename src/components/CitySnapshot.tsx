@@ -245,7 +245,7 @@ export function CitySnapshot({
           lineHeight: 1.5,
         }}
       >
-        <span style={{ fontWeight: 700 }}>Contingency basis in {c.name}:</span> No upfront fees. One fee, invoiced on the first day of employment and due in 15 days, backed by our 90-day replacement guarantee.
+        <span style={{ fontWeight: 700 }}>Contingency basis in {c.name}:</span> No upfront fees. One fee, backed by our 90-day replacement guarantee.
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 // /salary-check data and logic (feature .loop/32-salary-check). Pure functions; BLS figures load per occupation on demand.
-// BLS OEWS May 2025 only for the comparison. Industry rows (NALP, ACC, AICPA, CEG) are shown on their own lines and never blended.
+// BLS OEWS May 2025 only for the comparison. Industry rows (NALP, ACC, CEG) are shown on their own lines and never blended.
 import type { Pctls, SocData } from "./salaryCheckTypes";
 import { INDUSTRY_ROW_BY_ID } from "./industry";
 import { METROS, STATES } from "./salaryCheckAreas";
@@ -7,12 +7,12 @@ import { METROS, STATES } from "./salaryCheckAreas";
 export type CheckIndustry = "legal" | "finance" | "executive";
 export const INDUSTRY_OPTIONS: { value: CheckIndustry; label: string }[] = [
   { value: "legal", label: "Legal" },
-  { value: "finance", label: "Finance and accounting" },
+  { value: "finance", label: "Finance" },
   { value: "executive", label: "Executive" },
 ];
 export const EXPERIENCE_OPTIONS = ["0–2 years", "3–5 years", "6–10 years", "11–15 years", "16+ years"];
 
-export type AlsoKind = "nalp" | "acc" | "aicpa" | "ceg-ceo" | "ceg-cfo";
+export type AlsoKind = "nalp" | "acc" | "ceg-ceo" | "ceg-cfo";
 export type CheckRole = {
   id: string;
   label: string;
@@ -36,20 +36,13 @@ export const CHECK_ROLES: CheckRole[] = [
   R("legal-assistant", "Legal assistant", "legal", "23-2011", "legal assistant"),
   R("legal-secretary", "Legal secretary", "legal", "43-6012", "legal secretary"),
   R("legal-title", "Title examiner", "legal", "23-2093", "title"),
-  // Finance and accounting
-  R("fin-staff", "Staff accountant", "finance", "13-2011", "accountant", "aicpa"),
-  R("fin-senior", "Senior accountant", "finance", "13-2011", "accountant"),
-  R("fin-auditor", "Auditor", "finance", "13-2011", "audit"),
+  // Finance
   R("fin-controller", "Controller", "finance", "11-3031", "controller"),
   R("fin-manager", "Finance manager or director", "finance", "11-3031", "finance"),
   R("fin-cfo", "CFO", "finance", "11-3031", "financial officer", "ceg-cfo"),
   R("fin-analyst", "Financial analyst or FP&A", "finance", "13-2051", "analyst"),
   R("fin-budget", "Budget analyst", "finance", "13-2031", "budget"),
   R("fin-credit", "Credit analyst", "finance", "13-2041", "credit"),
-  R("fin-tax", "Tax preparer", "finance", "13-2082", "tax"),
-  R("fin-bookkeeper", "Bookkeeper", "finance", "43-3031", "bookkeeper"),
-  R("fin-payroll", "Payroll specialist", "finance", "43-3051", "payroll"),
-  R("fin-billing", "Billing specialist", "finance", "43-3021", "billing"),
   R("fin-compliance", "Compliance officer", "finance", "13-1041", "compliance"),
   // Executive
   R("exec-ceo", "CEO or president", "executive", "11-1011", "ceo", "ceg-ceo"),
@@ -81,18 +74,13 @@ const LOADERS: Record<string, () => Promise<{ default: SocData }>> = {
   "11-3121": () => import("./salaryCheckData/s113121"),
   "11-9151": () => import("./salaryCheckData/s119151"),
   "13-1041": () => import("./salaryCheckData/s131041"),
-  "13-2011": () => import("./salaryCheckData/s132011"),
   "13-2031": () => import("./salaryCheckData/s132031"),
   "13-2041": () => import("./salaryCheckData/s132041"),
   "13-2051": () => import("./salaryCheckData/s132051"),
-  "13-2082": () => import("./salaryCheckData/s132082"),
   "23-1011": () => import("./salaryCheckData/s231011"),
   "23-1012": () => import("./salaryCheckData/s231012"),
   "23-2011": () => import("./salaryCheckData/s232011"),
   "23-2093": () => import("./salaryCheckData/s232093"),
-  "43-3021": () => import("./salaryCheckData/s433021"),
-  "43-3031": () => import("./salaryCheckData/s433031"),
-  "43-3051": () => import("./salaryCheckData/s433051"),
   "43-6012": () => import("./salaryCheckData/s436012"),
 };
 export async function loadSoc(soc: string): Promise<SocData> {
@@ -239,10 +227,6 @@ export function alsoPublished(kind: AlsoKind | undefined): AlsoLine | null {
   if (kind === "acc") {
     const r = row("acc-general-counsel-chief-legal-officer");
     return { text: `ACC reports a median base salary of ${money(r.values[0] as number)} for a general counsel or chief legal officer (2025).`, source: "ACC, Law Department Compensation Survey, 2025", url: r.url };
-  }
-  if (kind === "aicpa") {
-    const r = row("aicpa-bachelors");
-    return { text: `The AICPA reports a median starting pay of ${money(r.values[0] as number)} for new hires with a bachelor's degree at CPA firms (2025).`, source: "AICPA, National MAP Survey, 2025", url: r.url };
   }
   if (kind === "ceg-ceo") {
     const r = row("ceg-ceo-base-all");

@@ -15,7 +15,7 @@ const INDUSTRY_ORDER: Industry[] = ["legal", "finance", "executive"];
 /** One short line under each industry heading. */
 const BLOCK_LINE: Record<Industry, string> = {
   legal: "For law firms hiring attorneys, paralegals and legal staff.",
-  finance: "For teams hiring accountants, controllers and finance leaders.",
+  finance: "For teams hiring controllers, analysts and finance leaders.",
   executive: "For leadership hires, including the ones you want kept quiet.",
 };
 

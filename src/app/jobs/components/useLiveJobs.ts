@@ -27,6 +27,8 @@ interface ListState {
   key: string;
   jobs: ApiJob[];
   total: number;
+  /** Accounting jobs dropped so far from the pages loaded (they are not counted in `total`) */
+  removed: number;
   page: number;
   totalPages: number;
   error: unknown;
@@ -36,6 +38,8 @@ interface ListState {
 export interface LiveJobs {
   jobs: JobView[];
   total: number;
+  /** Accounting jobs dropped so far (a lower bound of what the API counts and Orion does not list) */
+  removed: number;
   page: number;
   totalPages: number;
   filters: JobFilters | null;
@@ -74,7 +78,10 @@ export function useLiveJobs(query: JobsQuery | null, pageSize = 20): LiveJobs {
         setState({
           key,
           jobs: Array.isArray(res.jobs) ? res.jobs : [],
-          total: res.total ?? 0,
+          // The API counts accounting jobs, which are dropped from every page: take off those seen so far
+          // (exact once the last page is loaded; the API cannot filter them out before paging)
+          total: Math.max(0, (res.total ?? 0) - (res.removed ?? 0)),
+          removed: res.removed ?? 0,
           page: res.page ?? 1,
           totalPages: res.total_pages ?? 1,
           error: null,
@@ -83,7 +90,7 @@ export function useLiveJobs(query: JobsQuery | null, pageSize = 20): LiveJobs {
       })
       .catch((err) => {
         if (ctrl.signal.aborted) return;
-        setState({ key, jobs: [], total: 0, page: 1, totalPages: 1, error: err, failed: true });
+        setState({ key, jobs: [], total: 0, removed: 0, page: 1, totalPages: 1, error: err, failed: true });
       });
     return () => {
       ctrl.abort();
@@ -109,7 +116,15 @@ export function useLiveJobs(query: JobsQuery | null, pageSize = 20): LiveJobs {
           if (!prev || prev.key !== key) return prev;
           const seen = new Set(prev.jobs.map((j) => j.id));
           const add = (Array.isArray(res.jobs) ? res.jobs : []).filter((j) => !seen.has(j.id));
-          return { ...prev, jobs: [...prev.jobs, ...add], page: res.page ?? nextPage, totalPages: res.total_pages ?? prev.totalPages, total: res.total ?? prev.total };
+          const removed = prev.removed + (res.removed ?? 0);
+          return {
+            ...prev,
+            jobs: [...prev.jobs, ...add],
+            page: res.page ?? nextPage,
+            totalPages: res.total_pages ?? prev.totalPages,
+            removed,
+            total: Math.max(0, (res.total ?? prev.total + prev.removed) - removed),
+          };
         });
         setMoreBusy(false);
       })
@@ -126,6 +141,7 @@ export function useLiveJobs(query: JobsQuery | null, pageSize = 20): LiveJobs {
   return {
     jobs: views,
     total: current?.total ?? 0,
+    removed: current?.removed ?? 0,
     page: current?.page ?? 1,
     totalPages: current?.totalPages ?? 1,
     filters,

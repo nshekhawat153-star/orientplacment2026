@@ -359,7 +359,7 @@ export function UploadResumeClient() {
                     </label>
                     <label className="pk-field">
                       <span>
-                        Mobile <em>optional</em>
+                        Mobile
                       </span>
                       <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="(713) 555-0142" />
                     </label>
@@ -385,7 +385,7 @@ export function UploadResumeClient() {
                       {sendError}
                     </p>
                   )}
-                  {!attach && !sendError && <p style={{ margin: "10px 0 0", fontSize: 13.5, color: "#475569" }}>Attach your resume (PDF, DOC or DOCX) to send it. It&apos;s required.</p>}
+                  {!attach && !sendError && <p style={{ margin: "10px 0 0", fontSize: "var(--fs-body)", color: "#475569" }}>Attach your resume (PDF, DOC or DOCX) to send it. It&apos;s required.</p>}
                   <button type="submit" className="pk-btn is-primary ur-send-btn" disabled={sending || !name.trim() || !email.trim()} aria-busy={sending}>
                     {sending ? "Sending…" : "Submit my resume"} {!sending && <PkArrow />}
                   </button>

@@ -1,13 +1,12 @@
 // For every feature 26 family: which BLS occupation(s), which industry rows, which Orion roles, and how close the match is.
 // `fit` is "close" (the BLS category is the same job), "broad" (the category holds this job plus others) or "weak"
-// (no good category). Sources are never blended. Industry rows come only from NALP, ACC, AICPA and the Chief Executive Group;
+// (no good category). Sources are never blended. Industry rows come only from NALP, ACC and the Chief Executive Group;
 // the family -> SOC reasons are in the feature 31 mapping.md.
 import type { PayMapEntry } from "./types";
 import { INDUSTRY_ROW_BY_ID } from "./industry";
 
 const ATT = ["estate-planning-attorney", "litigation-attorney", "commercial-litigation-attorney", "personal-injury-attorney", "real-estate-attorney", "insurance-defense-attorney", "family-law-attorney", "employment-attorney"];
 const NALP_ALL = ["nalp-first-year-median", "nalp-first-year-700-plus", "nalp-first-year-ip", "nalp-first-year-west", "nalp-first-year-northeast", "nalp-first-year-south-midwest"];
-const AICPA = ["aicpa-bachelors", "aicpa-masters"];
 
 const RAW: Omit<PayMapEntry, "leadTitle">[] = [
   // ------------------------------------------------------------------ legal
@@ -28,17 +27,9 @@ const RAW: Omit<PayMapEntry, "leadTitle">[] = [
     industryRows: ["acc-analyst-legal-operations", "acc-manager-legal-operations", "acc-director-legal-operations", "acc-vice-president-legal-operations"],
     byLevel: { entry: "acc-analyst-legal-operations", mid: "acc-manager-legal-operations", senior: "acc-director-legal-operations" }, orionRoles: [] },
 
-  // ------------------------------------------------------------------ finance and accounting
-  { family: "accounting-support", leadRow: null, industry: "finance", fit: "broad", soc: ["43-3031", "43-3051", "43-3021"],
-    industryRows: [], byLevel: {}, orionRoles: [] },
-  { family: "accountant", leadRow: "aicpa-bachelors", industry: "finance", fit: "close", soc: ["13-2011"], metroSoc: "13-2011",
-    industryRows: AICPA, byLevel: { entry: "aicpa-bachelors" }, orionRoles: [] },
+  // ------------------------------------------------------------------ finance
   { family: "controller", leadRow: null, industry: "finance", fit: "weak", soc: ["11-3031"], metroSoc: "11-3031",
     industryRows: [], byLevel: {}, orionRoles: [] },
-  { family: "tax", leadRow: "aicpa-bachelors", industry: "finance", fit: "weak", soc: ["13-2011", "13-2082"], metroSoc: "13-2011",
-    industryRows: AICPA, byLevel: { entry: "aicpa-bachelors" }, orionRoles: [] },
-  { family: "audit", leadRow: "aicpa-bachelors", industry: "finance", fit: "broad", soc: ["13-2011"], metroSoc: "13-2011",
-    industryRows: AICPA, byLevel: { entry: "aicpa-bachelors" }, orionRoles: [] },
   { family: "fpa", leadRow: null, industry: "finance", fit: "broad", soc: ["13-2051", "13-2031", "13-2041"],
     industryRows: [], byLevel: {}, orionRoles: [] },
   { family: "compliance-risk", leadRow: null, industry: "finance", fit: "broad", soc: ["13-1041", "13-2054"],

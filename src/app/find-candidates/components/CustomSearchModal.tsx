@@ -1,15 +1,14 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 import "./custom-search-modal.css";
 import { OrionApiError, friendlyError, submitJob, type JobSubmissionInput } from "@/lib/orion-api";
 import { ROLE_OPTIONS } from "@/data/roleOptions";
-import { detailsFromText, validateContact, validateJobDetails, type ContactValues, type JobDetailsValues } from "@/lib/job-prefill";
-import { ContactFields, FormMessage, Honeypot, JobDetailsFields, LockLine, StepActions, StepHead } from "@/components/JobSearchSteps";
+import { detailsFromText, jobNotes, validateContact, validateJobDetails, type AboutRoleValues, type ContactValues, type JobDetailsValues } from "@/lib/job-prefill";
+import { AboutRoleFields, ContactFields, FormMessage, Honeypot, JobDetailsFields, LockLine, StepActions, StepHead } from "@/components/JobSearchSteps";
 import { GMark } from "@/components/icons";
 
-export type CustomSearchTrigger = "resumes-viewed" | "paged" | "few-results";
+export type CustomSearchTrigger = "resumes-viewed" | "paged" | "few-results" | "submit-job-cta";
 
 interface CustomSearchModalProps {
   trigger: CustomSearchTrigger;
@@ -20,6 +19,10 @@ interface CustomSearchModalProps {
   onClose: () => void;
   /** Called once after the request was accepted (used to stop auto-opening in this session) */
   onSent: () => void;
+  /** Values to start from (the /submit-job pop-up passes what the visitor already typed in the hero form) */
+  initial?: { details: JobDetailsValues; about: AboutRoleValues; contact: ContactValues };
+  /** Left-panel and success-button text (defaults are the find-candidates ones) */
+  copy?: { kicker: string; title: React.ReactNode; sub: string; doneButton: string };
 }
 
 const FOCUSABLE =
@@ -27,11 +30,12 @@ const FOCUSABLE =
 
 const REASSURE = ["No upfront fees", "You only pay if you hire", "Non-exclusive", "90-day replacement guarantee"];
 
-const STEP_LABELS = ["Job details", "Your details"] as const;
-const STEP_HEADINGS = ["Check the job details", "Where should we send candidates?"] as const;
+const STEP_LABELS = ["Job details", "About the role", "Your details"] as const;
+const STEP_HEADINGS = ["Tell us about the role", "Help us write the job description", "Where should we send candidates?"] as const;
+const EMPTY_ABOUT: AboutRoleValues = { experience: "", mustHaves: "", start: "" };
 const EMPTY_DETAILS: JobDetailsValues = { role: "", city: "", workplace: "", payLo: "", payHi: "" };
 
-export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }: CustomSearchModalProps) {
+export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent, initial, copy }: CustomSearchModalProps) {
   const titleId = useId();
   const cardRef = useRef<HTMLDivElement>(null);
   const sendingRef = useRef(false);
@@ -40,15 +44,18 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
   const stepHead = useRef<HTMLHeadingElement>(null);
   const stepChanged = useRef(false);
 
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   // Step 1 is prefilled from the visitor's search with the same parser /submit-job uses for pasted text
-  const [details, setDetails] = useState<JobDetailsValues>(() => (searchText.trim() ? detailsFromText(searchText) : EMPTY_DETAILS));
-  const [contact, setContact] = useState<ContactValues>({
-    name: lead?.name ?? "",
-    email: lead?.email ?? "",
-    phone: "",
-    company: lead?.firm ?? "",
-  });
+  const [details, setDetails] = useState<JobDetailsValues>(() => initial?.details ?? (searchText.trim() ? detailsFromText(searchText) : EMPTY_DETAILS));
+  const [about, setAbout] = useState<AboutRoleValues>(initial?.about ?? EMPTY_ABOUT);
+  const [contact, setContact] = useState<ContactValues>(
+    initial?.contact ?? {
+      name: lead?.name ?? "",
+      email: lead?.email ?? "",
+      phone: "",
+      company: lead?.firm ?? "",
+    },
+  );
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -81,6 +88,8 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // An open dropdown inside the form handles Escape itself (it calls preventDefault): only that list closes.
+        if (e.defaultPrevented) return;
         e.stopPropagation();
         onClose();
         return;
@@ -113,7 +122,7 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
     if (done) doneBtnRef.current?.focus();
   }, [done]);
 
-  const goTo = (n: 1 | 2) => {
+  const goTo = (n: 1 | 2 | 3) => {
     stepChanged.current = true;
     setError("");
     setStep(n);
@@ -127,6 +136,7 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
       if (err) return setError(err);
       return goTo(2);
     }
+    if (step === 2) return goTo(3);
     const err = validateContact(contact);
     if (err) return setError(err);
     setError("");
@@ -143,17 +153,14 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
         location: details.city,
         remote: details.workplace === "Remote" || details.city === "Remote (US)",
         description: searchText.trim() || undefined,
-        notes: [
-          `Workplace: ${details.workplace}`,
-          roleOpt?.hint ? `Industry: ${roleOpt.hint}` : "",
-          `Source: find-candidates modal (${trigger})`,
+        experience: about.experience || undefined,
+        notes: jobNotes(details.workplace, roleOpt?.hint, about, [
+          trigger === "submit-job-cta" ? "Source: submit-job page pop-up" : `Source: find-candidates modal (${trigger})`,
           searchText.trim() ? `Search: ${searchText.trim()}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n"),
+        ]),
         honeypot,
-        salary_min: (Number(details.payLo) || 0) * 1000,
-        salary_max: (Number(details.payHi) || 0) * 1000,
+        salary_min: Number(details.payLo) || 0,
+        salary_max: Number(details.payHi) || 0,
         salary_period: "year",
       };
       await submitJob(body);
@@ -191,13 +198,15 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
         </button>
 
         <aside className="cs-side">
-          <span className="cs-k cs-k-side">Custom search</span>
+          <span className="cs-k cs-k-side">{copy?.kicker ?? "Custom search"}</span>
           <h2 id={titleId} className="cs-h2">
-            Don&apos;t see your <em>ideal candidate</em> here?
+            {copy?.title ?? (
+              <>
+                Don&apos;t see your <em>ideal candidate</em>?
+              </>
+            )}
           </h2>
-          <p className="cs-sub">
-            Tell us exactly what you&apos;re looking for, and we&apos;ll send you candidates who fit your role.
-          </p>
+          <p className="cs-sub">{copy?.sub ?? "Tell us exactly what you're looking for, and we'll send you candidates who fit your role."}</p>
           <ul className="cs-points">
             {REASSURE.map((t) => (
               <li key={t}>
@@ -228,13 +237,13 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
                 Thanks, {done.first}. We&apos;ll look for candidates who match and reply to <b>{done.email}</b> with the ones who fit.
               </p>
               <button ref={doneBtnRef} type="button" className="cs-btn" onClick={onClose}>
-                Back to candidates
+                {copy?.doneButton ?? "Back to candidates"}
               </button>
             </div>
           ) : (
             <div className="sj-form cs-sj">
               <form onSubmit={submit} noValidate>
-                <StepHead step={step} total={2} label={STEP_LABELS[step - 1]} heading={STEP_HEADINGS[step - 1]} headRef={stepHead} />
+                <StepHead step={step} total={3} label={STEP_LABELS[step - 1]} heading={STEP_HEADINGS[step - 1]} headRef={stepHead} />
                 <fieldset className="sj-lock" disabled={sending}>
                   <div className="sj-body">
                     {step === 1 ? (
@@ -246,6 +255,8 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
                           setError("");
                         }}
                       />
+                    ) : step === 2 ? (
+                      <AboutRoleFields idPrefix="cs" values={about} onChange={(patch) => setAbout((a) => ({ ...a, ...patch }))} />
                     ) : (
                       <ContactFields
                         idPrefix="cs"
@@ -268,15 +279,18 @@ export function CustomSearchModal({ trigger, searchText, lead, onClose, onSent }
                         </button>
                       </div>
                     ) : (
-                      <StepActions key="foot2" onBack={() => goTo(1)} label={sending ? "Sending…" : "Get my candidates"} busy={sending} arrowSize={15} />
+                      <StepActions
+                        key={`foot${step}`}
+                        onBack={() => goTo(step === 3 ? 2 : 1)}
+                        label={step === 2 ? "Continue" : sending ? "Sending…" : "Get my candidates"}
+                        busy={sending}
+                        arrowSize={15}
+                      />
                     )}
-                    {step === 2 && <LockLine />}
+                    {step === 3 && <LockLine />}
                   </div>
                 </fieldset>
               </form>
-              <p className="cs-alt">
-                Prefer to share a job link or more detail? <Link href="/submit-job">Use the full custom search</Link>
-              </p>
             </div>
           )}
         </div>

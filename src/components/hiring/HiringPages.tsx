@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,10 +29,10 @@ import "./hiring.css";
 /** The part of each H1 shown in italic blue (set here, not computed). */
 const ACCENT: Record<string, string> = {
   "/where-to-post-a-job/legal": "where attorneys and paralegals actually look",
-  "/where-to-post-a-job/accounting-finance": "from CPA societies to FP&A",
+  "/where-to-post-a-job/finance": "from controllers to FP&A",
   "/where-to-post-a-job/executive": "what works better for senior hires",
   "/where-to-hire-from/legal": "where good ones come from",
-  "/where-to-hire-from/accounting-finance": "where to find them",
+  "/where-to-hire-from/finance": "where to find them",
   "/where-to-hire-from/executive": "start with people, not postings",
 };
 
@@ -133,9 +132,7 @@ export function Hero({ path, h1, lead, ticks, photo, side, industry, form, accen
             </ul>
           )}
         </div>
-        <Suspense fallback={<div className="hp-card" style={{ minHeight: 520 }} aria-busy="true" />}>
-          {form ?? <HiringPlanForm side={side ?? "post"} industry={industry ?? "legal"} />}
-        </Suspense>
+        {form ?? <HiringPlanForm side={side ?? "post"} industry={industry ?? "legal"} />}
       </div>
     </section>
   );
@@ -216,7 +213,7 @@ export function PhotoCard({ href, photo, title, line, cta = "See the guide" }: {
 const MORE_NOUN: Record<Industry, string> = { legal: "legal", finance: "finance", executive: "executive" };
 const MORE_PHRASE: Record<Industry, string> = {
   legal: "attorneys, paralegals and legal staff",
-  finance: "accountants, controllers and finance leaders",
+  finance: "controllers, analysts and finance leaders",
   executive: "executives and senior leaders",
 };
 

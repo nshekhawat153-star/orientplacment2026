@@ -192,7 +192,7 @@
 .hft .hft-a p {
   margin: 0;
   max-width: 600px;
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.7;
   color: #CBD5E1;
 }
@@ -223,7 +223,7 @@
   font-size: 22px;
   color: #0B1728;
 }
-.hft .hft-ask-sub { margin: 0; font-size: 14px; line-height: 1.5; color: #64748B; }
+.hft .hft-ask-sub { margin: 0; font-size: var(--fs-sub); line-height: 1.5; color: #64748B; }
 .hft .hft-ask-btn {
   display: inline-flex;
   align-items: center;
@@ -279,7 +279,7 @@
     padding: 0 0 22px 42px;
   }
   .hft .hft-a p {
-    font-size: 15px;
+    font-size: var(--fs-body);
   }
   .hft .hft-ask {
     margin-top: 28px;

@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   color: #E2E8F0;
 }
 .ur-pv.is-hidden li span {

@@ -41,7 +41,7 @@
 .rh-card:hover .rh-photo img { transform: scale(1.03); }
 .rh-body { display: flex; flex-direction: column; gap: 10px; padding: 22px; flex: 1; }
 .rh-body h3, .rh-wide h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.2; color: #08142A; }
-.rh-body p { margin: 0 0 8px; font-size: 15px; line-height: 1.55; color: #475569; }
+.rh-body p { margin: 0 0 8px; font-size: var(--fs-body); line-height: 1.55; color: #475569; }
 .rh-get {
   margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
   height: 46px; padding: 0 18px; border-radius: 12px; border: 1px solid #1D4ED8; background: #1D4ED8; color: #FFFFFF !important;

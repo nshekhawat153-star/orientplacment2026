@@ -419,7 +419,7 @@ function ApplyDialog({ job, onClose }: { job: JobView; onClose: () => void }) {
                   </label>
                   <label className="jam-field is-wide">
                     <span>
-                      Current firm <em>optional</em>
+                      Current firm
                     </span>
                     <input type="text" placeholder="e.g. Texas boutique, AmLaw 200 firm" value={currentFirm} onChange={(e) => setCurrentFirm(e.target.value)} />
                   </label>

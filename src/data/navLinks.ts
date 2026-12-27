@@ -9,13 +9,13 @@ export const FIRM_HIRE: NavLink[] = [
 
 export const INDUSTRY_LINKS: NavLink[] = [
   { label: "Legal", href: "/industries/legal", desc: "Attorneys and paralegals for law firms", icon: "briefcase" },
-  { label: "Finance", href: "/industries/finance", desc: "Finance and accounting professionals", icon: "chart" },
+  { label: "Finance", href: "/industries/finance", desc: "Finance professionals and CFOs", icon: "chart" },
   { label: "Executives", href: "/industries/executives", desc: "Senior leadership searches", icon: "users" },
 ];
 
 export const FIRM_TOOLS: NavLink[] = [
   { label: "Legal hiring guides", href: "/resources#legal", desc: "Pay, job boards, sources and a hiring kit for law firms", icon: "briefcase" },
-  { label: "Finance and accounting guides", href: "/resources#finance", desc: "Pay, job boards, sources and a hiring kit for finance teams", icon: "chart" },
+  { label: "Finance guides", href: "/resources#finance", desc: "Pay, job boards, sources and a hiring kit for finance teams", icon: "chart" },
   { label: "Executive guides", href: "/resources#executive", desc: "Pay, job boards, sources and a hiring kit for senior hires", icon: "users" },
   { label: "All resources", href: "/resources", desc: "Every guide in one place", icon: "doc" },
 ];

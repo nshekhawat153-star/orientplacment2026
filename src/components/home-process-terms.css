@@ -165,7 +165,7 @@
 .hpt .hpt-step-body {
   margin: 0;
   max-width: 520px;
-  font-size: 15.5px;
+  font-size: var(--fs-body);
   line-height: 1.65;
   color: #475569;
 }
@@ -221,7 +221,7 @@
 }
 
 .hpt .hpt-fee-text {
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: #475569;
 }
@@ -250,7 +250,7 @@
 
 .hpt .hpt-rows dd {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 600;
   color: #0B1728;
   text-align: right;
@@ -351,7 +351,7 @@
     font-size: 23px !important;
   }
   .hpt .hpt-step-body {
-    font-size: 15px;
+    font-size: var(--fs-body);
   }
   .hpt .hpt-terms {
     padding: 28px 22px 24px;
@@ -368,7 +368,7 @@
     font-size: 60px;
   }
   .hpt .hpt-fee-text {
-    font-size: 13.5px;
+    font-size: var(--fs-body);
   }
 }
 

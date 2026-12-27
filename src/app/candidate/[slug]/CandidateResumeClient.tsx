@@ -98,9 +98,7 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
           </div>
         </div>
       </section>
-      {!hydrated ? (
-        <div className="cr-wait" aria-busy="true" />
-      ) : lead ? (
+      {hydrated && lead ? (
         <ScreenProfile
           candidate={candidate}
           seat={seat}
@@ -115,6 +113,8 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
         />
       ) : (
         <>
+          {/* The locked summary is in the server HTML (and shows with JavaScript off). The email gate needs the browser, so it
+              only mounts after hydration; a visitor who already verified in this tab then swaps to the full resume. */}
           <section className="cr-shell">
             <div className="cr-shell-inner">
               <p className="cr-eyebrow">
@@ -137,11 +137,13 @@ export function CandidateResumeClient({ candidateId }: { candidateId: string }) 
               <p className="cr-note">Confirm your work email to read this redacted resume.</p>
             </div>
           </section>
-          <WorkEmailGateModal
-            candidate={candidate}
-            onClose={() => router.push(backHref)}
-            onSuccess={handleGateSuccess}
-          />
+          {hydrated && (
+            <WorkEmailGateModal
+              candidate={candidate}
+              onClose={() => router.push(backHref)}
+              onSuccess={handleGateSuccess}
+            />
+          )}
         </>
       )}
 

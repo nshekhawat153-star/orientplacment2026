@@ -169,7 +169,7 @@ export function ProcessSteps({ kind = "employer" }: { kind?: "employer" | "candi
           title: "Interview, hire, then pay",
           body: (
             <>
-              Invoiced on the start date, <Mark>due in 15 days</Mark>.{" "}
+              Invoiced on the start date.{" "}
               Our <Mark>{terms.guaranteeDays}-day replacement guarantee</Mark> covers you if it doesn&apos;t work out.
             </>
           ),

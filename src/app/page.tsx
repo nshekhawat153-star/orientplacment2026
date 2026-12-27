@@ -16,7 +16,7 @@ import { HomeHeroSearch } from "@/components/HomeHeroSearch";
 export const metadata: Metadata = {
   title: "Legal, Finance & Executive Recruiters | Orion Placement",
   description:
-    "Recruiters for law firms and companies hiring attorneys, paralegals, finance and accounting staff and senior leaders. No upfront fees.",
+    "Recruiters for law firms and companies hiring attorneys, paralegals, finance staff, C-suite and other senior leaders. No upfront fees.",
   alternates: {
     canonical: "https://www.orionplacement.com/",
   },
@@ -48,7 +48,7 @@ export default function HomePage() {
         },
         areaServed: "US",
         description:
-          "Contingency recruiting for employers hiring in legal, finance and executive search: attorneys, paralegals, finance and accounting professionals and senior leaders.",
+          "Contingency recruiting for employers hiring in legal, finance and executive search: attorneys, paralegals, finance professionals, C-suite and other senior leaders.",
       },
       {
         "@type": "FAQPage",

@@ -11,13 +11,4 @@ export const STATS: Stat[] = [
     url: "https://www.shrm.org/about/press-room/shrm-releases-2025-benchmarking-reports--how-does-your-organizat",
     checked: "2026-12-15",
   },
-  {
-    id: "bls-accountants-pay",
-    text: "The U.S. Bureau of Labor Statistics reports a median annual wage of $83,680 for accountants and auditors in May 2025.",
-    detail: "BLS counts about 1.6 million accountant and auditor jobs in 2025 (1,595,200).",
-    publisher: "U.S. Bureau of Labor Statistics, Occupational Outlook Handbook",
-    year: "2025",
-    url: "https://www.bls.gov/ooh/business-and-financial/accountants-and-auditors.htm",
-    checked: "2026-12-15",
-  },
 ];

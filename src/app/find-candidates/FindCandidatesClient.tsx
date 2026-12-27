@@ -11,7 +11,6 @@ import {
   writeStorage,
   resumeHref,
 } from "@/app/candidate/[slug]/CandidateResumeClient";
-import { roles, cities } from "@/data";
 import {
   OrionApiError,
   cacheUnlock,
@@ -29,7 +28,7 @@ import {
 
 import { sendLeadToCrm } from "@/lib/crm-lead";
 
-import { ParsedSeat, parseSeatInput } from "./candidateData";
+import { composeFilterQuery, EMPTY_FILTER_SEAT, parseFilterSeat, type FilterSeat, type ParsedSeat } from "./candidateData";
 
 import { HeroLuxuryAskSection } from "./components/HeroLuxuryAskSection";
 import { ScreenResults } from "./components/ScreenResults";
@@ -42,9 +41,7 @@ import { ToastNotification } from "./components/ToastNotification";
 import { TeaserCard } from "./components/TeaserCard";
 import { teaserToSummary, type CandidateSummary } from "./components/candidateSummary";
 
-const EMPTY_SEAT: ParsedSeat = { role: null, city: null, years: "any", mode: "any", pay: null };
-const isEmptySeat = (s: ParsedSeat) =>
-  !s.role && (!s.city || s.city === "any") && s.years === "any" && s.mode === "any" && !s.pay;
+const EMPTY_SEAT: FilterSeat = EMPTY_FILTER_SEAT;
 const PILL_DEBOUNCE_MS = 700;
 const PAGE_SIZE = 9;
 // Custom search modal: session keys and thresholds (auto-open at most once per session, never after a sent request)
@@ -68,17 +65,8 @@ function readOpened(): string[] {
 }
 const UNLOCK_FAIL_MSG = "We couldn't open that resume just now. Please try again.";
 
-/** Plain-English query built from the filter pills (sent to the API's /search). */
-function composeQuery(seat: ParsedSeat): string {
-  const role = seat.role ? roles.find((r) => r.slug === seat.role)?.name : undefined;
-  let q = role || "attorney or paralegal";
-  const city = seat.city && seat.city !== "any" ? cities.find((c) => c.slug === seat.city) : undefined;
-  if (city) q += ` in ${city.name}, ${city.state}`;
-  if (seat.years !== "any") q += `, ${seat.years} years of experience`;
-  if (seat.mode !== "any") q += `, ${seat.mode}`;
-  if (seat.pay) q += `, up to $${seat.pay}k base salary`;
-  return q;
-}
+/** Plain-English query built from the filter bar (sent to the API's /search). */
+const composeQuery = composeFilterQuery;
 
 /**
  * Reports the ?q= in the URL each time it changes. Next keeps this page mounted while the visitor is on another
@@ -104,7 +92,7 @@ export function FindCandidatesClient() {
   // Hero text + display-only filter pills
   const [promptText, setPromptText] = useState("");
   const [isReading, setIsReading] = useState(false);
-  const [seat, setSeat] = useState<ParsedSeat>(EMPTY_SEAT);
+  const [seat, setSeat] = useState<FilterSeat>(EMPTY_SEAT);
 
   // API state
   const [search, setSearch] = useState<SearchResponse | null>(null);
@@ -133,7 +121,7 @@ export function FindCandidatesClient() {
   // Refs: request counter (stale guard), pill debounce timer, latest seat/query
   const reqId = useRef(0);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const seatRef = useRef<ParsedSeat>(EMPTY_SEAT);
+  const seatRef = useRef<FilterSeat>(EMPTY_SEAT);
   const heroTextRef = useRef("");
   const lastQueryRef = useRef("");
   // The ?q= this page last searched for (set by every search and by an arrival), so the same URL never searches twice
@@ -149,7 +137,7 @@ export function FindCandidatesClient() {
   const browsingRef = useRef(false);
   const goToPageRef = useRef<(n: number) => Promise<void>>(async () => {});
   const runSearchRef = useRef<(text: string) => Promise<void>>(async () => {});
-  // Custom search modal bookkeeping
+  // Custom search modal housekeeping
   const pagedCount = useRef(0); // user page changes since the last search
   const returnPending = useRef(false); // the visitor is coming back to the list from a resume
   const viewModeRef = useRef<"stream" | "profile">("stream");
@@ -411,7 +399,7 @@ export function FindCandidatesClient() {
     if (pagedCount.current === CS_PAGE_CHANGES_NEEDED) tryAutoOpen("paged");
   };
 
-  const applySeat = (next: ParsedSeat) => {
+  const applySeat = (next: FilterSeat) => {
     seatRef.current = next;
     setSeat(next);
   };
@@ -422,7 +410,7 @@ export function FindCandidatesClient() {
     clearDebounce();
     heroTextRef.current = t;
     setPromptText(t);
-    applySeat({ ...EMPTY_SEAT, ...parseSeatInput(t) });
+    applySeat({ ...EMPTY_SEAT, ...parseFilterSeat(t) });
     setIsReading(true);
     void runSearch(t);
     scrollToResults(true);
@@ -439,7 +427,7 @@ export function FindCandidatesClient() {
       heroTextRef.current = text;
       setPromptText(text);
       setHeroKey((k) => k + 1);
-      applySeat({ ...EMPTY_SEAT, ...parseSeatInput(text) });
+      applySeat({ ...EMPTY_SEAT, ...parseFilterSeat(text) });
       void runSearch(text);
       setJumpToResults((n) => n + 1);
     },
@@ -478,7 +466,7 @@ export function FindCandidatesClient() {
   }, [jumpToResults]);
 
   // Pill change: update the pills now, re-search after the visitor stops changing them
-  const handleUpdateSeat = (updated: Partial<ParsedSeat>) => {
+  const handleUpdateSeat = (updated: Partial<FilterSeat>) => {
     const next = { ...seatRef.current, ...updated };
     applySeat(next);
     clearDebounce();
@@ -589,6 +577,8 @@ export function FindCandidatesClient() {
     });
   };
 
+  // The sample-resume screen still reads the older slug-based seat; the live resume view only needs it to exist
+  const sampleSeat: ParsedSeat = { role: null, city: null, years: seat.years, mode: seat.mode, pay: null };
   const active = activeTeaserId ? unlocked[activeTeaserId] : undefined;
   const unlockedIds = Object.keys(unlocked);
   const others = (search?.teasers ?? []).filter((t) => t.teaser_id !== activeTeaserId);
@@ -611,7 +601,7 @@ export function FindCandidatesClient() {
         {viewMode === "profile" && active ? (
           <ScreenProfile
             candidate={teaserToSummary(active)}
-            seat={seat}
+            seat={sampleSeat}
             isUnlocked
             isSigned={false}
             lead={lead}

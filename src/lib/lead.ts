@@ -292,7 +292,7 @@ const DETAIL_LABEL: Record<string, string> = {
   currentBase: "Current base (USD)",
   industry: "Industry",
   seniority: "Seniority",
-  arrangement: "Work arrangement",
+  arrangement: "Work mode",
   roleText: "Role they are hiring",
   cityOther: "Other city",
   firmSize: "Firm size preference",

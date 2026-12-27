@@ -9,9 +9,9 @@ interface ScreenStartProps {
 }
 
 const EXAMPLES = [
-  "Estate planning attorney in Houston, 3–5 years, up to $145k",
-  "Paralegal for our estate planning team, Houston, hybrid",
-  "PI associate, Dallas, on-site",
+  "Estate planning attorney in Los Angeles, 3–5 years, up to $145k",
+  "Paralegal for our estate planning team, New York, hybrid",
+  "PI associate, Boston, on-site",
   "https://whitfieldlowe.com/careers/associate-attorney",
 ];
 
@@ -109,11 +109,11 @@ export function ScreenStart({
                   if (text.trim() && !isReading) onSubmitPrompt(text.trim());
                 }
               }}
-              placeholder="e.g. Estate planning attorney in Houston, 3–5 years, up to $145k, on-site"
+              placeholder="e.g. Estate planning attorney in Los Angeles, 3–5 years, up to $145k, on-site"
             />
             <div className="fc-askbox-row fc-hero-prompt-footer">
               <span className="fc-hint fc-hero-prompt-hint hide-sm">
-                A sentence is enough. We detect role, Texas market, years, pay cap, and office arrangement.
+                A sentence is enough. We detect role, Texas market, years, pay cap, and work mode.
               </span>
               <button
                 type="submit"

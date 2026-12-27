@@ -2,9 +2,11 @@
 
 import React from "react";
 import "./fc-redesign.css";
-import { ParsedSeat } from "../candidateData";
+import { PAY_BANDS, type FilterSeat, type PayBandId } from "../candidateData";
 import Link from "next/link";
-import { roles, cities } from "@/data";
+import { SearchSelect } from "@/components/SearchSelect";
+import { ROLE_OPTIONS } from "@/data/roleOptions";
+import { US_CITY_OPTIONS } from "@/data/usCities";
 import type { Teaser } from "@/lib/orion-api";
 import { TeaserCard } from "./TeaserCard";
 
@@ -24,7 +26,7 @@ function pagerItems(page: number, total: number): number[] {
 interface ScreenResultsProps {
   /** The list is the default selection: no search typed and no filters set */
   browsing: boolean;
-  seat: ParsedSeat;
+  seat: FilterSeat;
   teasers: Teaser[];
   totalMatches: number;
   /** Current page (1-based), page count, page size, whether a page request is in flight, and the page-change handler */
@@ -39,22 +41,22 @@ interface ScreenResultsProps {
   errorMessage: string | null;
   onRetry: () => void;
   unlockedIds: string[];
-  onUpdateSeat: (updated: Partial<ParsedSeat>) => void;
+  onUpdateSeat: (updated: Partial<FilterSeat>) => void;
   onClearFilters: () => void;
   onOpenTeaser: (teaser: Teaser) => void;
   /** Opens the custom search modal from the bottom section */
   onRequestCandidate: () => void;
 }
 
-const EXP_OPTIONS: Array<{ id: ParsedSeat["years"]; label: string }> = [
+const EXP_OPTIONS: Array<{ id: FilterSeat["years"]; label: string }> = [
   { id: "any", label: "Any experience" },
   { id: "1-3", label: "1–3 years" },
   { id: "3-6", label: "3–6 years" },
   { id: "6+", label: "6+ years" },
 ];
 
-const MODE_OPTIONS: Array<{ id: ParsedSeat["mode"]; label: string }> = [
-  { id: "any", label: "Any office" },
+const MODE_OPTIONS: Array<{ id: FilterSeat["mode"]; label: string }> = [
+  { id: "any", label: "Any work mode" },
   { id: "on-site", label: "On-site" },
   { id: "hybrid", label: "Hybrid" },
   { id: "remote", label: "Remote" },
@@ -81,7 +83,6 @@ export function ScreenResults({
   onOpenTeaser,
   onRequestCandidate,
 }: ScreenResultsProps) {
-  const cityActive = !!seat.city && seat.city !== "any";
   // A search can build fresh resumes when none on file fit, which takes longer: say so after a few seconds
   const [slow, setSlow] = React.useState(false);
   React.useEffect(() => {
@@ -152,65 +153,74 @@ export function ScreenResults({
 
         {/* "WHAT WE UNDERSTOOD" LIVE TAG PILLS RAIL */}
         <div className="fc-understood">
-          <div className="fc-tags-rail">
-            <span className={`fc-tag-pill ${!seat.role ? "empty" : ""}`}>
+          <div className="fc-tags-rail" role="group" aria-label="Filter candidates">
+            <span className={`fc-tag-pill is-search ${!seat.role ? "empty" : ""}`}>
               <span className="k">Role</span>
-              <select value={seat.role || ""} onChange={(e) => onUpdateSeat({ role: e.target.value || null })} aria-label="Select role">
-                <option value="">Any role</option>
-                {roles.map((r) => (
-                  <option key={r.slug} value={r.slug}>
-                    {r.name}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect
+                variant="compact"
+                options={ROLE_OPTIONS}
+                value={seat.role || ""}
+                onChange={(v) => onUpdateSeat({ role: v || null })}
+                placeholder="Any role"
+                searchPlaceholder="Search roles"
+                emptyText="No matching role"
+                ariaLabel="Role"
+                clearable
+              />
             </span>
 
-            <span className={`fc-tag-pill ${!cityActive ? "empty" : ""}`}>
+            <span className={`fc-tag-pill is-search ${!seat.city ? "empty" : ""}`}>
               <span className="k">City</span>
-              <select value={cityActive ? (seat.city as string) : ""} onChange={(e) => onUpdateSeat({ city: e.target.value || null })} aria-label="Select market">
-                <option value="">Any market</option>
-                {cities.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.name}, {c.state}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect
+                variant="compact"
+                options={US_CITY_OPTIONS}
+                value={seat.city || ""}
+                onChange={(v) => onUpdateSeat({ city: v || null })}
+                placeholder="Any city"
+                searchPlaceholder="Search cities"
+                emptyText="No matching city"
+                ariaLabel="City"
+                clearable
+              />
             </span>
 
             <span className={`fc-tag-pill ${seat.years === "any" ? "empty" : ""}`}>
               <span className="k">Experience</span>
-              <select value={seat.years} onChange={(e) => onUpdateSeat({ years: e.target.value as ParsedSeat["years"] })} aria-label="Select experience level">
-                {EXP_OPTIONS.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <SearchSelect
+                variant="compact"
+                searchable={false}
+                options={EXP_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
+                value={seat.years}
+                onChange={(v) => onUpdateSeat({ years: v as never })}
+                defaultValue="any"
+                ariaLabel="Experience"
+              />
+            </span>
+
+            <span className={`fc-tag-pill ${seat.pay === "any" ? "empty" : ""}`}>
+              <span className="k">Pay range</span>
+              <SearchSelect
+                variant="compact"
+                searchable={false}
+                options={PAY_BANDS.map((o) => ({ value: o.id, label: o.label }))}
+                value={seat.pay}
+                onChange={(v) => onUpdateSeat({ pay: v as never })}
+                defaultValue="any"
+                ariaLabel="Pay range"
+              />
             </span>
 
             <span className={`fc-tag-pill ${seat.mode === "any" ? "empty" : ""}`}>
-              <span className="k">Office</span>
-              <select value={seat.mode} onChange={(e) => onUpdateSeat({ mode: e.target.value as ParsedSeat["mode"] })} aria-label="Select office arrangement">
-                {MODE_OPTIONS.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </span>
-
-            <span className={`fc-tag-pill ${!seat.pay ? "empty" : ""}`}>
-              <span className="k">Max Base</span>
-              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>$</span>
-              <input
-                type="number"
-                inputMode="numeric"
-                placeholder="—"
-                value={seat.pay ?? ""}
-                onChange={(e) => onUpdateSeat({ pay: e.target.value ? Number(e.target.value) : null })}
-                aria-label="Top of pay band in thousands"
+              <span className="k">Work mode</span>
+              <SearchSelect
+                variant="compact"
+                searchable={false}
+                options={MODE_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
+                value={seat.mode}
+                onChange={(v) => onUpdateSeat({ mode: v as never })}
+                defaultValue="any"
+                ariaLabel="Work mode"
               />
-              <span style={{ color: "#1D4ED8", fontWeight: 700 }}>k</span>
             </span>
           </div>
 
@@ -319,7 +329,7 @@ export function ScreenResults({
           <aside className="fcr-request" aria-labelledby="fcr-request-title">
             <div>
               <h3 id="fcr-request-title">
-                Don&apos;t see your <em>ideal candidate</em> here?
+                Don&apos;t see your <em>ideal candidate</em>?
               </h3>
               <p>Tell us exactly what you&apos;re looking for, and we&apos;ll send you candidates who fit your role.</p>
             </div>

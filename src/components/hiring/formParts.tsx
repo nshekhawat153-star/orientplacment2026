@@ -1,5 +1,6 @@
 "use client";
 // Pieces shared by the two-step forms (where-to pages, salary guide, hiring kit). Moved out of HiringPlanForm.tsx unchanged.
+import { useMemo, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -80,4 +81,12 @@ export function cityFromParam(v: string | null, valid: Set<string>): string {
   const m = SLUG_STATE.exec(t.toLowerCase());
   const guess = m ? `${title(m[1].replace(/-/g, " "))}, ${m[2].toUpperCase()}` : "";
   return valid.has(guess) ? guess : "";
+}
+
+const noSubscribe = () => () => {};
+/** The page's query string, read in the browser after hydration ("" on the server). Used instead of useSearchParams so the form
+ *  renders on the server (no Suspense boundary, no blank card with JavaScript off); the prefill is applied once the page loads. */
+export function useLocationParams(): URLSearchParams {
+  const search = useSyncExternalStore(noSubscribe, () => window.location.search, () => "");
+  return useMemo(() => new URLSearchParams(search), [search]);
 }
