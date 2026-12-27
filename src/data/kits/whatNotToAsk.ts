@@ -24,7 +24,7 @@ export const NOT_ASK_INTRO =
 export const NOT_ASK_SAFE_LINE =
   "Ask every candidate the same questions in the same order, and keep your notes. The EEOC suggests asking people to describe or show how they would do specific job tasks.";
 export const NOT_ASK_DISCLAIMER = "This isn't legal advice. Check with your employment counsel.";
-/** Points at the same industry's where-to-post guide (slug: legal | accounting-finance | executive). */
+/** Points at the same industry's where-to-post guide (slug: legal | finance | executive). */
 export const notAskPayLink = (slug: string) => ({ text: "Rules on showing a pay range in a job post are in our where-to-post guide.", href: `/where-to-post-a-job/${slug}` });
 
 /** One quiet note under the "questions not to ask" table. */

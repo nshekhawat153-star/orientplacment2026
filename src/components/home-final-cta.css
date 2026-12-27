@@ -152,7 +152,7 @@
 .hfc .hfc-copy {
   margin: 0 0 24px;
   max-width: 440px;
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: #475569;
 }
@@ -178,7 +178,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 14.5px;
+  font-size: var(--fs-body);
   color: #334155;
 }
 
@@ -320,7 +320,7 @@
     font-size: 27px !important;
   }
   .hfc .hfc-copy {
-    font-size: 15px;
+    font-size: var(--fs-body);
     margin-bottom: 20px;
   }
   .hfc .hfc-facts {
@@ -329,7 +329,7 @@
     gap: 10px;
   }
   .hfc .hfc-facts li {
-    font-size: 14px;
+    font-size: var(--fs-body);
   }
   .hfc .hfc-actions {
     flex-direction: column;

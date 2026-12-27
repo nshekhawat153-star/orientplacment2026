@@ -84,20 +84,11 @@ export function HomeStickyBar() {
             color: #FFFFFF;
             box-shadow: 0 6px 18px rgba(29, 78, 216, 0.45);
           }
-          .home-sticky-bar .hsb-secondary {
-            flex: 1 1 0;
-            background: rgba(255, 255, 255, 0.06);
-            color: #FFFFFF;
-            border: 1px solid rgba(255, 255, 255, 0.28);
-          }
         }
       `}</style>
       <Link className="hsb-primary" href="/find-candidates" tabIndex={show ? 0 : -1}>
         <span>Find candidates</span>
         <span aria-hidden="true">→</span>
-      </Link>
-      <Link className="hsb-secondary" href="/submit-job" tabIndex={show ? 0 : -1}>
-        <span>Start a custom search</span>
       </Link>
     </div>
   );

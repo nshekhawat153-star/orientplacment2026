@@ -3,7 +3,7 @@
 // Form and result copy (used by the Phase B form and emails)
 // ---------------------------------------------------------------------------
 export const FORM_COPY = {
-  salary: { kicker: "Your pay range", heading: "What does the role pay?", sub: "Tell us the role and city and we'll show the pay.", audience: ["Hiring for this role", "Checking my own pay"], submit: "Show the pay range", firmSelfLabel: "Current employer (optional)", baseLabel: "Your current base pay (optional)" },
+  salary: { kicker: "Your pay range", heading: "What does the role pay?", sub: "Tell us the role and city and we'll show the pay.", audience: ["Hiring for this role", "Checking my own pay"], submit: "Show the pay range", firmSelfLabel: "Current employer", baseLabel: "Your current base pay" },
   kit: { kicker: "Your hiring kit", heading: "Which role are you hiring?", sub: "Tell us the role and we'll show a preview of your kit.", submit: "Show my kit" },
   back: "Back",
   next: "Continue",

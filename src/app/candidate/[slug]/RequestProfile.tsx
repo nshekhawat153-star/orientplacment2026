@@ -75,7 +75,7 @@ export function RequestProfile({ headline }: { headline: string }) {
         </label>
         <label className="pk-field">
           <span>
-            Firm <em>optional</em>
+            Firm
           </span>
           <input type="text" value={firm} onChange={(e) => setFirm(e.target.value)} placeholder="Firm name" autoComplete="organization" />
         </label>

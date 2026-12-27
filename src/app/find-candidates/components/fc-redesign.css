@@ -738,7 +738,7 @@
 }
 .fcp-lead {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--fs-sub);
   line-height: 1.6;
   color: #CBD5E1;
 }
@@ -783,7 +783,7 @@
 }
 .fcp-step p {
   margin: 0 0 22px;
-  font-size: 14.5px;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: #B6C3D6;
   flex: 1;
@@ -1134,7 +1134,7 @@
     font-size: 34px;
   }
   .fcp-lead {
-    font-size: 16px;
+    font-size: var(--fs-sub);
   }
   .fcp-steps {
     grid-template-columns: 1fr;
@@ -1299,7 +1299,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13.5px;
+  font-size: var(--fs-body);
   color: #475569;
 }
 .fcz-points li {
@@ -1341,7 +1341,7 @@
 }
 .fcz-person p {
   margin: 14px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: #475569;
 }
@@ -1609,7 +1609,7 @@
   background: #FEF2F2;
   border-radius: 14px;
   color: #7F1D1D;
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 .fc-api-error button {
   margin-top: 12px;

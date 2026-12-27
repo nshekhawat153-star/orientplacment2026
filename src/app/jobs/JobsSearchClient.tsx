@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
@@ -9,27 +9,30 @@ import "./jobs-redesign.css";
 import { trust } from "@/data";
 import { TypingPhrase } from "@/components/TypingPhrase";
 import { OrionApiError, type JobsQuery } from "@/lib/orion-api";
-import { apiJobToView, practiceAreaLabel, roleFamilyLabel, type JobView } from "@/lib/job-view";
+import { apiJobToView, type JobView } from "@/lib/job-view";
+import { SearchSelect } from "@/components/SearchSelect";
+import { US_CITY_OPTIONS } from "@/data/usCities";
 import { JobListCard } from "./components/JobListCard";
 import { JobSeatPane } from "./components/JobSeatPane";
 import { loadJobDetail, useLiveJobs } from "./components/useLiveJobs";
-import { composeJobQuery, parseJobQuery } from "./components/parseJobQuery";
+import {
+  EXPERIENCE_OPTIONS,
+  JOB_PAY_FLOORS,
+  JOB_ROLE_OPTIONS,
+  jobFiltersToQuery,
+  readJobFilters,
+  writeJobFilters,
+  type Exp,
+  type JobFilterState,
+} from "./components/jobFilters";
 
 const PAGE_SIZE = 20;
 
 type Sort = "newest" | "salary" | "title";
 const SORTS: Sort[] = ["newest", "salary", "title"];
 
-const NARROW_Q = "(max-width: 640px)";
-const subscribeNarrow = (cb: () => void) => {
-  const mq = window.matchMedia(NARROW_Q);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
-};
-
 /** Phrases the hero heading types out, one after the other (same pattern as /find-candidates) */
-const JOB_PHRASES = ["attorney role", "paralegal role", "accounting role", "finance role", "executive role", "leadership role"];
-const PAY_OPTIONS = [110, 130, 150];
+const JOB_PHRASES = ["attorney role", "paralegal role", "finance role", "executive role", "leadership role"];
 
 const STATE_NAMES: Record<string, string> = {
   alabama: "AL", alaska: "AK", arizona: "AZ", arkansas: "AR", california: "CA", colorado: "CO", connecticut: "CT",
@@ -77,48 +80,28 @@ function ParamsReader({ onParams }: { onParams: (qs: string) => void }) {
   return null;
 }
 
-type Patch = Partial<Record<"q" | "l" | "area" | "role" | "remote" | "pay" | "sort" | "job", string | null>>;
+type Patch = Partial<JobFilterState> & { job?: string | null };
 
 export function JobsSearchClient() {
   const router = useRouter();
 
   // The URL is the source of truth. null = the URL has not been read yet (no request is sent before that).
   const [qs, setQs] = useState<string | null>(null);
-  // The hero search box: one plain-language line, read into q / l / remote / pay on submit
-  const [text, setText] = useState("");
-  const [focused, setFocused] = useState(false);
-  const taRef = useRef<HTMLTextAreaElement>(null);
-  // Phones get a shorter example so the placeholder stays on one line
-  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW_Q).matches, () => false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pinned, setPinned] = useState<{ id: string; status: "ok" | "closed" | "error"; view?: JobView } | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const firstParams = useRef(true);
-  const lastQL = useRef("");
 
   const params = useMemo(() => new URLSearchParams(qs ?? ""), [qs]);
-  const q = params.get("q") || "";
-  const l = params.get("l") || "";
-  const area = params.get("area") || "";
-  const role = params.get("role") || "";
-  const remoteParam = params.get("remote");
-  const payK = Number(params.get("pay")) > 0 ? Number(params.get("pay")) : null;
-  const sortRaw = params.get("sort");
-  const sort: Sort = SORTS.includes(sortRaw as Sort) ? (sortRaw as Sort) : "newest";
+  const filters = useMemo(() => readJobFilters(params), [params]);
+  const { role, city, loc, exp, payK, office, q, sort } = filters;
   const jobRaw = params.get("job");
   const jobParam = jobRaw && /^\d+$/.test(jobRaw) ? jobRaw : null;
 
   const onParams = useCallback((next: string) => {
     setQs(next);
-    const p = new URLSearchParams(next);
-    const composed = composeJobQuery(p.get("q") || "", p.get("l") || "", p.get("remote") === "true", Number(p.get("pay")) > 0 ? Number(p.get("pay")) : null);
-    // keep what the visitor is typing unless the URL's own search changed
-    if (composed !== lastQL.current || firstParams.current) {
-      setText(composed);
-      lastQL.current = composed;
-    }
-    const j = p.get("job");
+    const j = new URLSearchParams(next).get("job");
     const jid = j && /^\d+$/.test(j) ? j : null;
     if (jid) {
       setActiveId(jid);
@@ -127,65 +110,23 @@ export function JobsSearchClient() {
     firstParams.current = false;
   }, []);
 
-  /** Writes the new state to the URL (replace unless asked to push) and uses it right away. */
+  /** Writes the new filters to the URL (replace unless asked to push) and uses them right away. */
   const update = (patch: Patch, opts: { push?: boolean } = {}) => {
-    const p = new URLSearchParams(qs ?? "");
-    for (const [k, v] of Object.entries(patch)) {
-      if (v === null || v === undefined || v === "") p.delete(k);
-      else p.set(k, v);
-    }
-    if (!("job" in patch)) p.delete("job"); // a new search drops the pinned job
-    const next = p.toString();
+    const { job, ...f } = patch;
+    const next = writeJobFilters({ ...filters, ...f }, "job" in patch ? job : null).toString();
     setQs(next);
-    const composed = composeJobQuery(p.get("q") || "", p.get("l") || "", p.get("remote") === "true", Number(p.get("pay")) > 0 ? Number(p.get("pay")) : null);
-    if (!("q" in patch) && !("l" in patch)) setText(composed);
-    lastQL.current = composed;
     const url = next ? `/jobs?${next}` : "/jobs";
     if (opts.push) router.push(url, { scroll: false });
     else router.replace(url, { scroll: false });
   };
 
-  // One line tall until the text wraps, then grow (max 168px), same as the find-candidates box
-  useEffect(() => {
-    const el = taRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 168)}px`;
-  }, [text, narrow]);
-
-  const runSearch = () => {
-    const s = parseJobQuery(text);
-    update(
-      { q: s.q || null, l: s.l || null, remote: s.remote ? "true" : null, pay: s.payK ? String(s.payK) : null },
-      { push: true },
-    );
-    window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  };
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    runSearch();
-  };
-
-  const clearAll = () => update({ q: null, l: null, area: null, role: null, remote: null, pay: null, sort: null });
+  const clearAll = () => update({ q: "", role: "", city: "", loc: "", exp: "", payK: null, office: "", sort: "newest" });
 
   // The request: one GET /jobs per distinct URL state
-  const loc = parseLocation(l);
-  const apiQuery: JobsQuery | null = useMemo(() => {
-    if (qs === null) return null;
-    const lo = parseLocation(l);
-    const remote = lo.remote ? true : remoteParam === "true" ? true : remoteParam === "false" ? false : undefined;
-    return {
-      q: q || undefined,
-      role_family: role || undefined,
-      practice_area: area || undefined,
-      state: lo.state,
-      city: lo.city,
-      remote,
-      salary_min: payK ? payK * 1000 : undefined,
-      sort: sort === "newest" ? undefined : sort,
-    };
-  }, [qs, q, l, role, area, remoteParam, payK, sort]);
+  const apiQuery: JobsQuery | null = useMemo(
+    () => (qs === null ? null : jobFiltersToQuery({ role, city, loc, exp, payK, office, q, sort }, parseLocation)),
+    [qs, role, city, loc, exp, payK, office, q, sort],
+  );
 
   const live = useLiveJobs(apiQuery, PAGE_SIZE);
 
@@ -240,22 +181,18 @@ export function JobsSearchClient() {
     if (window.innerWidth < 1024) setSheetOpen(true);
   };
 
-  const remoteValue = loc.remote ? "true" : remoteParam === "true" || remoteParam === "false" ? remoteParam : "";
   const activeFilters =
-    (remoteValue ? 1 : 0) + (payK !== null ? 1 : 0) + (area ? 1 : 0) + (role ? 1 : 0) + (sort !== "newest" ? 1 : 0);
-  const hasSearch = !!(q || l);
+    (office ? 1 : 0) + (payK !== null ? 1 : 0) + (exp ? 1 : 0) + (role ? 1 : 0) + (city ? 1 : 0) + (loc ? 1 : 0) + (sort !== "newest" ? 1 : 0);
+  const hasSearch = !!q;
 
-  const globalTotal = live.filters ? live.filters.role_family.reduce((n, f) => n + f.count, 0) : null;
+  const globalTotal = live.filters ? Math.max(0, live.filters.role_family.reduce((n, f) => n + f.count, 0) - live.removed) : null;
 
-  const withCurrent = (list: { value: string; count: number }[] | undefined, cur: string) =>
-    cur && !(list || []).some((f) => f.value === cur) ? [...(list || []), { value: cur, count: -1 }] : list || [];
-  const areaOptions = withCurrent(live.filters?.practice_area, area);
-  const roleOptions = withCurrent(live.filters?.role_family, role);
-
-  const heading = q
-    ? `${q.charAt(0).toUpperCase()}${q.slice(1)} jobs${l ? ` in ${l}` : ""}`
-    : l
-      ? `Legal jobs in ${l}`
+  const place = city || loc;
+  const subject = role || q;
+  const heading = subject
+    ? `${subject.charAt(0).toUpperCase()}${subject.slice(1)} jobs${place ? ` in ${place}` : ""}`
+    : place
+      ? `Legal jobs in ${place}`
       : "All open positions";
 
   return (
@@ -264,7 +201,7 @@ export function JobsSearchClient() {
         <ParamsReader onParams={onParams} />
       </Suspense>
 
-      {/* HERO + SEARCH: same look as the /find-candidates hero (eyebrow, typed heading, one-line search box) */}
+      {/* HERO: same look as the /find-candidates hero (eyebrow, typed heading, lead). The filters sit right under it. */}
       <section className="emp-luxury-hero-sec fc-luxury-hero-sec jb-fc-hero" aria-labelledby="jb-h1">
         <div className="wrap jb-fc-wrap">
           <div className="fc-eyebrow-wrap">
@@ -289,35 +226,6 @@ export function JobsSearchClient() {
             reaches you.
           </p>
 
-          <div className={`fc-box-wrap${focused ? " is-focused" : ""}`}>
-            <form className="fc-box" role="search" aria-label="Search jobs" onSubmit={submit}>
-              <label htmlFor="jb-hero-q" className="jb-sr">
-                Describe the job you want
-              </label>
-              <textarea
-                ref={taRef}
-                id="jb-hero-q"
-                className="fc-box-input"
-                rows={1}
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    runSearch();
-                  }
-                }}
-                placeholder={narrow ? "What job are you looking for?" : "What job are you looking for? e.g. Litigation paralegal in Houston, remote"}
-              />
-              <button type="submit" className="fc-box-submit" disabled={!text.trim() && !hasSearch} aria-label="Find jobs">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </button>
-            </form>
-          </div>
         </div>
       </section>
 
@@ -341,6 +249,11 @@ export function JobsSearchClient() {
                       <b>{live.total.toLocaleString("en-US")}</b> {live.total === 1 ? "job" : "jobs"}
                     </>
                   )}
+                  {loc && (
+                    <button type="button" className="jb-chip" onClick={() => update({ loc: "" })} aria-label={`Remove location ${loc}`}>
+                      {loc} <span aria-hidden="true">×</span>
+                    </button>
+                  )}
                   {(hasSearch || activeFilters > 0) && (
                     <button type="button" className="jb-clear" onClick={clearAll}>
                       Clear all
@@ -348,68 +261,10 @@ export function JobsSearchClient() {
                   )}
                 </p>
               </div>
-            </div>
-            <div className="jb-filters jb-api-five" role="group" aria-label="Filter jobs">
-              <label className={`jb-f${remoteValue ? " is-set" : ""}`}>
-                <span className="jb-f-k">Office</span>
-                <span className="jb-f-v">
-                  <select value={remoteValue} onChange={(e) => update({ remote: e.target.value || null })} aria-label="Office">
-                    <option value="">Any office</option>
-                    <option value="true">Remote</option>
-                    <option value="false">On-site or hybrid</option>
-                  </select>
-                  <Caret />
-                </span>
-              </label>
-              <label className={`jb-f${payK !== null ? " is-set" : ""}`}>
-                <span className="jb-f-k">Base pay (yearly)</span>
-                <span className="jb-f-v">
-                  <select value={payK === null ? "" : String(payK)} onChange={(e) => update({ pay: e.target.value || null })} aria-label="Base pay, yearly">
-                    <option value="">Any pay</option>
-                    {payK !== null && !PAY_OPTIONS.includes(payK) && <option value={String(payK)}>${payK}k+ a year</option>}
-                    {PAY_OPTIONS.map((n) => (
-                      <option key={n} value={String(n)}>
-                        ${n}k+ a year
-                      </option>
-                    ))}
-                  </select>
-                  <Caret />
-                </span>
-              </label>
-              <label className={`jb-f${area ? " is-set" : ""}`}>
-                <span className="jb-f-k">Practice area</span>
-                <span className="jb-f-v">
-                  <select value={area} onChange={(e) => update({ area: e.target.value || null })} aria-label="Practice area">
-                    <option value="">Any practice area</option>
-                    {areaOptions.map((f) => (
-                      <option key={f.value} value={f.value}>
-                        {practiceAreaLabel(f.value)}
-                        {f.count >= 0 ? ` (${f.count.toLocaleString("en-US")} open)` : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <Caret />
-                </span>
-              </label>
-              <label className={`jb-f${role ? " is-set" : ""}`}>
-                <span className="jb-f-k">Role family</span>
-                <span className="jb-f-v">
-                  <select value={role} onChange={(e) => update({ role: e.target.value || null })} aria-label="Role family">
-                    <option value="">All</option>
-                    {roleOptions.map((f) => (
-                      <option key={f.value} value={f.value}>
-                        {roleFamilyLabel(f.value)}
-                        {f.count >= 0 ? ` (${f.count.toLocaleString("en-US")} open)` : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <Caret />
-                </span>
-              </label>
-              <label className={`jb-f${sort !== "newest" ? " is-set" : ""}`}>
-                <span className="jb-f-k">Sort by</span>
-                <span className="jb-f-v">
-                  <select value={sort} onChange={(e) => update({ sort: e.target.value === "newest" ? null : e.target.value })} aria-label="Sort by">
+              <label className="jb-sort">
+                <span className="jb-sort-k">Sort by</span>
+                <span className="jb-sort-v">
+                  <select value={sort} onChange={(e) => update({ sort: e.target.value as JobFilterState["sort"] })} aria-label="Sort by">
                     <option value="newest">Newest first</option>
                     <option value="salary">Highest pay</option>
                     <option value="title">Title (A to Z)</option>
@@ -417,6 +272,90 @@ export function JobsSearchClient() {
                   <Caret />
                 </span>
               </label>
+            </div>
+            <div className="jb-filters jb-api-five" role="group" aria-label="Filter jobs">
+              <div className={`jb-f jb-f-search${role ? " is-set" : ""}`}>
+                <span className="jb-f-k">Role</span>
+                <span className="jb-f-v">
+                  <SearchSelect
+                    variant="compact"
+                    options={JOB_ROLE_OPTIONS}
+                    value={role}
+                    onChange={(v) => update({ role: v, q: "" })}
+                    placeholder="Any role"
+                    searchPlaceholder="Search roles"
+                    emptyText="No matching role"
+                    ariaLabel="Role"
+                    clearable
+                  />
+                </span>
+              </div>
+              <div className={`jb-f jb-f-search${city ? " is-set" : ""}`}>
+                <span className="jb-f-k">City</span>
+                <span className="jb-f-v">
+                  <SearchSelect
+                    variant="compact"
+                    options={US_CITY_OPTIONS}
+                    value={city}
+                    onChange={(v) => update({ city: v, loc: "" })}
+                    placeholder="Any city"
+                    searchPlaceholder="Search cities"
+                    emptyText="No matching city"
+                    ariaLabel="City"
+                    clearable
+                  />
+                </span>
+              </div>
+              <div className={`jb-f jb-f-search${exp ? " is-set" : ""}`}>
+                <span className="jb-f-k">Experience</span>
+                <span className="jb-f-v">
+                  <SearchSelect
+                    variant="compact"
+                    searchable={false}
+                    options={EXPERIENCE_OPTIONS.map((o) => ({ value: o.id, label: o.label }))}
+                    value={exp}
+                    onChange={(v) => update({ exp: v as Exp })}
+                    defaultValue=""
+                    ariaLabel="Experience"
+                  />
+                </span>
+              </div>
+              <div className={`jb-f jb-f-search${payK !== null ? " is-set" : ""}`}>
+                <span className="jb-f-k">Pay range</span>
+                <span className="jb-f-v">
+                  <SearchSelect
+                    variant="compact"
+                    searchable={false}
+                    options={[
+                      { value: "", label: "Any pay" },
+                      ...(payK !== null && !JOB_PAY_FLOORS.includes(payK) ? [{ value: String(payK), label: `$${payK}k+ a year` }] : []),
+                      ...JOB_PAY_FLOORS.map((n) => ({ value: String(n), label: `$${n}k+ a year` })),
+                    ]}
+                    value={payK === null ? "" : String(payK)}
+                    onChange={(v) => update({ payK: v ? Number(v) : null })}
+                    defaultValue=""
+                    ariaLabel="Pay range, yearly base"
+                  />
+                </span>
+              </div>
+              <div className={`jb-f jb-f-search${office ? " is-set" : ""}`}>
+                <span className="jb-f-k">Work mode</span>
+                <span className="jb-f-v">
+                  <SearchSelect
+                    variant="compact"
+                    searchable={false}
+                    options={[
+                      { value: "", label: "Any work mode" },
+                      { value: "true", label: "Remote" },
+                      { value: "false", label: "On-site or hybrid" },
+                    ]}
+                    value={office}
+                    onChange={(v) => update({ office: v as JobFilterState["office"] })}
+                    defaultValue=""
+                    ariaLabel="Work mode"
+                  />
+                </span>
+              </div>
             </div>
           </div>
 

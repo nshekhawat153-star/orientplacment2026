@@ -141,7 +141,7 @@
   max-width: 640px;
   margin: 0 0 32px;
   font-family: var(--body);
-  font-size: clamp(17px, 1.5vw, 19px);
+  font-size: max(var(--fs-lead), min(1.5vw, 20px));
   line-height: 1.65;
   color: #cbd5e1;
 }
@@ -275,12 +275,12 @@
   min-width: 0;
 }
 .ind-rchip-title {
-  font: 600 15px/1.25 var(--body);
+  font: 600 var(--fs-body)/1.25 var(--body);
   color: #0F172A;
   letter-spacing: -0.005em;
 }
 .ind-rchip-sub {
-  font: 400 13px/1.35 var(--body);
+  font: 400 var(--fs-meta)/1.35 var(--body);
   color: #64748B;
 }
 .ind-under {
@@ -296,7 +296,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14.5px;
+  font-size: var(--fs-body);
   color: #cbd5e1;
 }
 .ind-under svg {
@@ -623,7 +623,7 @@
 }
 .ind-role p {
   margin: 0;
-  font-size: 16.5px;
+  font-size: max(var(--fs-body), 16.5px);
   line-height: 1.6;
   color: #475569;
 }
@@ -654,7 +654,7 @@
   border-radius: 999px;
   background: #eff6ff;
   border: 1px solid #dbeafe;
-  font-size: 15.5px;
+  font-size: var(--fs-body);
   line-height: 1.3;
   color: #1e3a8a;
 }
@@ -713,7 +713,7 @@
 }
 .ind-ex-note {
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   line-height: 1.5;
   color: #64748b;
 }
@@ -888,7 +888,7 @@
 }
 .ind-rv-count {
   color: #64748b;
-  font-size: 14px;
+  font-size: var(--fs-meta);
 }
 .ind-rv-grid {
   display: grid;
@@ -1428,10 +1428,10 @@
     height: 15px;
   }
   .ind-rchip-title {
-    font-size: 14px;
+    font-size: var(--fs-body);
   }
   .ind-rchip-sub {
-    font-size: 12px;
+    font-size: var(--fs-meta);
   }
   .ind-float .ind-gpill {
     gap: 8px;
@@ -1469,7 +1469,7 @@
     font-size: 17px;
   }
   .ind-rv-count {
-    font-size: 12px;
+    font-size: var(--fs-meta);
   }
   .ind-closing-checks {
     grid-template-columns: 1fr;

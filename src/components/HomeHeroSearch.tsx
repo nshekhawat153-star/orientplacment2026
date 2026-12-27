@@ -24,20 +24,22 @@ import {
 
 import { TypingPhrase } from "./TypingPhrase";
 
-/** Phrases the hero heading types out, one after the other */
-const HIRE_PHRASES = ["attorney hire", "paralegal hire", "accounting hire", "finance hire", "executive hire", "leadership hire"];
+/** Phrases the hero heading types out, one after the other (owner, 26 Dec 2026: finance and C-suite, plus attorney and legal) */
+const HIRE_PHRASES = ["attorney hire", "legal hire", "paralegal hire", "finance hire", "C-suite hire", "executive hire"];
 
+// Three legal (attorney plus wider legal), three finance and three C-suite examples, mixed.
+// Cities (owner, 26 Dec 2026): lines 1 to 4 are Los Angeles, San Francisco, New York, Washington DC, then New Jersey, Boston, Chicago.
+// San Francisco, Washington DC and New Jersey are not in src/data cities, so /find-candidates shows "Any market" for them (never another city).
 const TYPE_LINES = [
-  // Legal, executive and finance in turn, three examples each
-  "Estate planning attorney in Houston, 3–5 years, up to $145k, on-site…",
-  "Chief operating officer for a 200-person firm in Miami, on-site…",
-  "Senior accountant in Austin, CPA, 5+ years, hybrid…",
-  "Litigation associate in Dallas with 6+ years of trial experience…",
-  "VP of sales in Chicago, 10+ years of leadership experience, hybrid…",
-  "Financial controller for a growing company in Atlanta, on-site…",
-  "Bilingual paralegal for our probate team, hybrid…",
-  "Chief of staff to our CEO in New York, 5+ years…",
-  "FP&A manager, 6+ years, up to $150k, remote…",
+  "Litigation associate in Los Angeles, 5+ years of trial experience…",
+  "Financial controller for a growing company in San Francisco, on-site…",
+  "Chief operating officer for a 300-person firm in New York, on-site…",
+  "Regulatory attorney in Washington DC, 6+ years, hybrid…",
+  "FP&A manager in New Jersey, 6+ years, up to $160k, hybrid…",
+  "Chief financial officer in Boston, 15+ years of leadership…",
+  "Bilingual paralegal for our probate team in Chicago, hybrid…",
+  "VP of finance in Los Angeles, 10+ years, on-site…",
+  "Chief legal officer for a growing company in New York, 12+ years, hybrid…",
 ];
 
 type Phase = "idle" | "thinking" | "done";
@@ -369,10 +371,6 @@ export function HomeHeroSearch() {
   return (
     <div className={`hhs${phase === "done" ? " has-results" : ""}`}>
       <div className="hhs-head">
-        <div className="hero-eyebrow-capsule">
-          <span className="hero-eyebrow-dot" aria-hidden="true" />
-          <span>RECRUITERS · PRE-SCREENED PROFESSIONALS</span>
-        </div>
 
         <h1 id="h1" className="hhs-h1">
           Find the right <TypingPhrase phrases={HIRE_PHRASES} />

@@ -3,6 +3,7 @@
   Spec: docs/website-api.md
 */
 import type { ResumeSection } from "@/app/find-candidates/components/resumeTypes";
+import { isAccountingJob } from "@/lib/accounting-jobs";
 
 export interface Teaser {
   teaser_id: string;
@@ -291,6 +292,8 @@ export interface JobsResponse {
   total_pages: number;
   jobs: ApiJob[];
   filters: JobFilters;
+  /** Accounting jobs dropped from this page (feature 45). `total` is still the API's count, which includes them. */
+  removed?: number;
 }
 
 export interface JobsQuery {
@@ -317,7 +320,12 @@ export function getJobs(filters: JobsQuery = {}, signal?: AbortSignal): Promise<
     query[k] = typeof v === "string" ? v.trim() : v;
   }
   if (query.page_size !== undefined) query.page_size = Math.min(50, Math.max(1, Math.floor(Number(query.page_size))));
-  return request<JobsResponse>("GET", "/jobs", { query }, { timeoutMs: T_JOBS, signal, session: false });
+  return request<JobsResponse>("GET", "/jobs", { query }, { timeoutMs: T_JOBS, signal, session: false }).then((res) => {
+    // Orion does not list accounting jobs. The API cannot exclude them, so each page is cleaned here, before anything shows it.
+    const all = Array.isArray(res.jobs) ? res.jobs : [];
+    const jobs = all.filter((j) => !isAccountingJob(j));
+    return { ...res, jobs, removed: all.length - jobs.length };
+  });
 }
 
 export function getJob(id: number | string, signal?: AbortSignal): Promise<ApiJobDetail> {
@@ -326,7 +334,11 @@ export function getJob(id: number | string, signal?: AbortSignal): Promise<ApiJo
     `/jobs/${encodeURIComponent(String(id))}`,
     {},
     { timeoutMs: T_JOB, signal, session: false },
-  );
+  ).then((job) => {
+    // An accounting job's link behaves like a job that no longer exists (the /jobs page shows its "closed" notice)
+    if (isAccountingJob(job)) throw new OrionApiError(404, "not_found");
+    return job;
+  });
 }
 
 /* ---- Forms (CRM) ---- */

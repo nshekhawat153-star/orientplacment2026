@@ -813,7 +813,7 @@ export function Questionnaire() {
 
             <div>
               <label style={{ display: "block", fontFamily: "var(--mono)", fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "#08142A", marginBottom: 6 }}>
-                Firm Website <span style={{ color: "#94A3B8", fontWeight: 400 }}>(Optional)</span>
+                Firm Website
               </label>
               <input
                 type="text"

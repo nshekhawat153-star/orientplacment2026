@@ -169,7 +169,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 16.5px;
+  font-size: max(var(--fs-body), 16.5px);
   color: #e6edf9;
 }
 .hp-ticks svg {
@@ -212,7 +212,7 @@
 }
 .hp-card-sub {
   margin: 0 0 18px;
-  font-size: 14px;
+  font-size: var(--fs-sub);
   line-height: 1.4;
   color: #64748b;
 }
@@ -488,7 +488,7 @@
 }
 .hp-note {
   margin: 12px 0 0;
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: var(--hp-muted);
   text-align: center;
 }
@@ -680,7 +680,7 @@
 
 .hp-price-line {
   margin: 14px 0 0;
-  font-size: 14px;
+  font-size: var(--fs-body);
   color: var(--hp-muted);
 }
 
@@ -696,7 +696,7 @@
 .hp-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15.5px;
+  font-size: var(--fs-body);
 }
 .hp-table th {
   text-align: left;
@@ -797,7 +797,7 @@
   background: #fff;
   border: 1px solid var(--hp-line);
   border-radius: 12px;
-  font-size: 15.5px;
+  font-size: var(--fs-body);
 }
 .hp-outreach summary {
   cursor: pointer;
@@ -808,7 +808,7 @@
 }
 .hp-outreach p {
   margin: 8px 0 0;
-  font-size: 15px;
+  font-size: var(--fs-body);
 }
 
 /* faq */
@@ -1190,7 +1190,7 @@
 .hp .hp-sub {
   display: block;
   margin-top: 4px;
-  font-size: 13.5px;
+  font-size: var(--fs-sub);
   font-weight: 400;
   line-height: 1.45;
   color: var(--hp-muted);
@@ -1322,7 +1322,7 @@
 .hp-src-note {
   margin: 10px 0 0;
   max-width: none;
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   line-height: 1.5;
   font-style: italic;
   font-weight: 400;
@@ -1342,12 +1342,12 @@
   min-height: 0;
 }
 .hp-src-inline {
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   font-style: italic;
   color: #6b7b92;
 }
 .hp-src-cell a {
-  font-size: 12.5px;
+  font-size: var(--fs-meta);
   color: #6b7b92;
 }
 .hp-gsec > .hp-src-note {
@@ -1400,7 +1400,7 @@
   color: #08142a;
 }
 .hp-moves li > span:last-child {
-  font-size: 15.5px;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: #475569;
 }

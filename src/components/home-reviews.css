@@ -239,7 +239,7 @@
 }
 
 .hrv .hrv-byline {
-  font-size: 13px;
+  font-size: var(--fs-meta);
   color: #94A3B8;
 }
 
@@ -364,7 +364,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  font-size: 15.5px;
+  font-size: var(--fs-body);
   line-height: 1.65;
   color: #CBD5E1;
   quotes: none;
@@ -501,3 +501,18 @@
     transition: none !important;
   }
 }
+
+/* ---------- Without JavaScript ----------
+   Both review lists are in the HTML. html.js is set before first paint (root layout), so with JS on only the
+   chosen tab's list shows; with JS off the tabs are hidden (they cannot switch) and both lists show with a label. */
+.hrv .hrv-panel + .hrv-panel { margin-top: 40px; }
+.hrv .hrv-panel-label {
+  margin: 0 0 16px;
+  font: 500 12px/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #CBD5E1;
+}
+.js .hrv .hrv-panel-label { display: none; }
+.js .hrv .hrv-panel:not(.is-on) { display: none; }
+html:not(.js) .hrv .hrv-tabs { display: none; }

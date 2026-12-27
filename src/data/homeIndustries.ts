@@ -31,8 +31,8 @@ export const HOME_INDUSTRY_CARDS: HomeIndustryCard[] = [
   {
     slug: "finance",
     image: "/images/industries/finance.jpg",
-    blurb: "Accounting and finance professionals",
-    summary: "Month-end and audit season don't wait for an empty seat. Tell us about the role and your team, and we'll send accounting and finance candidates worth meeting.",
-    keywords: ["Accounting professionals", "Finance professionals", "Finance teams"],
+    blurb: "Finance professionals and CFOs",
+    summary: "Month-end close doesn't wait for an empty seat. Tell us about the role and your team, and we'll send finance candidates worth meeting.",
+    keywords: ["Finance professionals", "Controllers and FP&A", "Finance teams"],
   },
 ];

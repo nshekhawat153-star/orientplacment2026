@@ -49,8 +49,8 @@ const AREAS = [
     ),
   },
   {
-    t: "Finance and accounting",
-    d: "Accountants, controllers, tax and audit professionals and finance leaders.",
+    t: "Finance",
+    d: "Controllers, analysts and finance leaders.",
     link: "Finance recruiting",
     href: "/industries/finance",
     icon: (
@@ -147,7 +147,7 @@ export default function AboutPage() {
       url: `${SITE}/`,
       foundingDate: "2022",
       description:
-        "Contingency recruiting firm placing attorneys, paralegals, finance and accounting professionals and senior leaders with employers across the US.",
+        "Contingency recruiting firm placing attorneys, paralegals, finance professionals and senior leaders with employers across the US.",
       address: {
         "@type": "PostalAddress",
         streetAddress: "510 Southeast 5th Avenue, Unit 1513",
@@ -161,7 +161,7 @@ export default function AboutPage() {
         { "@type": "Person", name: "Justin Sofman", jobTitle: "Co-Founder and Owner" },
         { "@type": "Person", name: "Jon Missirlian", jobTitle: "Co-Founder" },
       ],
-      knowsAbout: ["Legal recruiting", "Finance and accounting recruiting", "Executive search"],
+      knowsAbout: ["Legal recruiting", "Finance recruiting", "Executive search"],
       areaServed: { "@type": "Country", name: "United States" },
     },
   ];
@@ -185,7 +185,7 @@ export default function AboutPage() {
           </h1>
           <p className="ab-lead">
             Orion Placement is a recruiting firm in Fort Lauderdale. Since 2022 we&apos;ve placed{" "}
-            <mark className="ab-mark">attorneys, paralegals, finance and accounting professionals and senior leaders</mark> with employers across the US.
+            <mark className="ab-mark">attorneys, paralegals, finance professionals and senior leaders</mark> with employers across the US.
           </p>
           <Actions />
           <ul className="ab-proof">

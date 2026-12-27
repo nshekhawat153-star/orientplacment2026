@@ -11,17 +11,13 @@ export const FAMILIES: Family[] = [
   { id: "clerk", industry: "legal", label: "Law clerks and new graduates", blurb: "Law clerks, judicial clerks, new graduates" },
   { id: "legal-ops", industry: "legal", label: "Legal operations and litigation support", blurb: "Legal operations, e-discovery, litigation support" },
 
-  { id: "accounting-support", industry: "finance", label: "Accounting support", blurb: "AP, AR, payroll, billing, bookkeepers and clerks" },
-  { id: "accountant", industry: "finance", label: "Staff and senior accountants", blurb: "Staff, senior, GL, revenue, cost, fund and property accountants" },
-  { id: "controller", industry: "finance", label: "Controllers and accounting managers", blurb: "Accounting manager, assistant controller, controller, accounting director" },
-  { id: "tax", industry: "finance", label: "Tax", blurb: "Tax preparers, associates, managers and directors" },
-  { id: "audit", industry: "finance", label: "Audit and internal audit", blurb: "Public audit, internal audit and SOX" },
+  { id: "controller", industry: "finance", label: "Controllers", blurb: "Assistant controller, controller, senior controller" },
   { id: "fpa", industry: "finance", label: "FP&A, treasury and analysis", blurb: "FP&A, financial, budget, treasury and credit analysts and managers" },
   { id: "compliance-risk", industry: "finance", label: "Compliance and risk", blurb: "Compliance and risk analysts and managers" },
   { id: "finance-leader", industry: "finance", label: "Finance managers and directors", blurb: "Finance manager, finance director, FP&A director" },
 
   { id: "ceo-coo", industry: "executive", label: "CEO, president and COO", blurb: "CEO, president, COO, chief of staff, general manager" },
-  { id: "cfo", industry: "executive", label: "CFO and finance executives", blurb: "CFO, chief accounting officer, VP of finance" },
+  { id: "cfo", industry: "executive", label: "CFO and finance executives", blurb: "CFO, chief risk officer, VP of finance" },
   { id: "general-counsel", industry: "executive", label: "General counsel and compliance leaders", blurb: "General counsel, chief legal officer, chief compliance officer" },
   { id: "hr-leader", industry: "executive", label: "HR and people leaders", blurb: "CHRO, VP of HR, head of people" },
   { id: "revenue-leader", industry: "executive", label: "Sales and marketing leaders", blurb: "CMO, CRO, VP of sales and marketing" },
@@ -36,7 +32,7 @@ export const familiesFor = (industry: Industry) => FAMILIES.filter((f) => f.indu
 
 export const INDUSTRY_LABEL: Record<Industry, string> = {
   legal: "Legal",
-  finance: "Finance and accounting",
+  finance: "Finance",
   executive: "Executive",
 };
 
@@ -46,7 +42,7 @@ export const SENIORITY_LABELS: Record<Industry, Record<Seniority, string>> = {
   executive: { entry: "Director", mid: "Vice president", senior: "C-suite" },
 };
 
-export const DEFAULT_FAMILY: Record<Industry, string> = { legal: "associate", finance: "accountant", executive: "director-vp" };
+export const DEFAULT_FAMILY: Record<Industry, string> = { legal: "associate", finance: "fpa", executive: "director-vp" };
 
 // ---------------------------------------------------------------------------
 // Explicit title -> family tables (every title in src/data/roleOptions.ts).
@@ -64,19 +60,15 @@ const LEGAL_TITLES: [string, string][] = [
 ];
 
 const FINANCE_TITLES: [string, string][] = [
-  ...table("accounting-support", ["Accounts Payable Specialist", "Accounts Payable Manager", "Accounts Payable Clerk", "Accounts Receivable Specialist", "Accounts Receivable Manager", "Accounts Receivable Clerk", "Collections Specialist", "Billing Specialist", "Billing Coordinator", "Payroll Specialist", "Payroll Manager", "Payroll Administrator", "Bookkeeper", "Full-Charge Bookkeeper", "Accounting Clerk", "Accounting Assistant", "Reconciliation Specialist"]),
-  ...table("accountant", ["Staff Accountant", "Senior Accountant", "Cost Accountant", "General Ledger Accountant", "Revenue Accountant", "Fixed Asset Accountant", "Forensic Accountant", "Fund Accountant", "Project Accountant", "Consolidations Accountant", "Portfolio Accountant", "Property Accountant", "Nonprofit Accountant", "Governmental Accountant", "Accounting Analyst", "Lease Accountant", "Inventory Accountant", "CPA", "Financial Reporting Analyst", "Other finance or accounting role"]),
-  ...table("controller", ["Accounting Manager", "Assistant Controller", "Controller", "Senior Controller", "Accounting Director", "Accounting Supervisor", "Financial Reporting Manager", "Financial Controller", "Senior Accounting Manager", "Accounting Operations Manager"]),
-  ...table("tax", ["Tax Accountant", "Tax Senior", "Tax Manager", "Senior Tax Manager", "Tax Director", "Tax Preparer", "Tax Associate"]),
-  ...table("audit", ["Audit Associate", "Audit Senior", "Audit Manager", "Senior Audit Manager", "Internal Auditor", "Internal Audit Manager", "SOX Compliance Manager", "Staff Auditor", "Senior Auditor"]),
-  ...table("fpa", ["Financial Analyst", "Senior Financial Analyst", "FP&A Analyst", "FP&A Manager", "Budget Analyst", "Treasury Analyst", "Treasury Manager", "Credit Analyst", "Credit Manager", "Business Analyst (Finance)", "Investment Analyst", "Cost Analyst", "Finance Analyst", "Finance Business Partner"]),
+  ...table("controller", ["Assistant Controller", "Controller", "Senior Controller", "Financial Reporting Manager", "Financial Controller"]),
+  ...table("fpa", ["Financial Analyst", "Senior Financial Analyst", "FP&A Analyst", "FP&A Manager", "Budget Analyst", "Treasury Analyst", "Treasury Manager", "Credit Analyst", "Credit Manager", "Business Analyst (Finance)", "Investment Analyst", "Cost Analyst", "Finance Analyst", "Finance Business Partner", "Financial Reporting Analyst", "Other finance role"]),
   ...table("compliance-risk", ["Compliance Analyst", "Compliance Manager", "Risk Analyst", "Risk Manager"]),
   ...table("finance-leader", ["Finance Manager", "Finance Director", "Senior Finance Manager", "FP&A Director"]),
 ];
 
 const EXEC_TITLES: [string, string][] = [
   ...table("ceo-coo", ["CEO", "Chief Executive Officer", "President", "COO", "Chief Operating Officer", "Chief of Staff", "Chief Strategy Officer", "Chief Administrative Officer", "General Manager", "Division President", "Country Manager"]),
-  ...table("cfo", ["CFO", "Chief Financial Officer", "Chief Accounting Officer", "Chief Risk Officer", "VP of Finance", "VP of Accounting", "Head of Finance", "Director of Finance"]),
+  ...table("cfo", ["CFO", "Chief Financial Officer", "Chief Risk Officer", "VP of Finance", "Head of Finance", "Director of Finance"]),
   ...table("general-counsel", ["Chief Legal Officer", "General Counsel", "Chief Compliance Officer", "VP of Legal", "Head of Legal", "VP of Compliance", "Head of Compliance", "Director of Legal Operations", "Director of Compliance"]),
   ...table("hr-leader", ["CHRO", "Chief Human Resources Officer", "Chief People Officer", "VP of HR", "VP of Human Resources", "Head of HR", "Head of People", "Head of Talent", "Director of HR"]),
   ...table("revenue-leader", ["CRO", "CMO", "Chief Revenue Officer", "Chief Marketing Officer", "VP of Sales", "VP of Marketing", "VP of Business Development", "VP of Customer Success", "Head of Sales", "Head of Marketing", "Head of Business Development", "Director of Sales", "Director of Marketing", "Director of Business Development"]),
@@ -110,18 +102,14 @@ const KEYWORDS: Record<Industry, [RegExp, string][]> = {
     [/attorney|lawyer|associate|counsel|esq/i, "associate"],
   ],
   finance: [
-    [/controller|accounting (manager|director|supervisor)|financial reporting manager/i, "controller"],
-    [/tax/i, "tax"],
-    [/audit|sox/i, "audit"],
+    [/controller|financial reporting manager/i, "controller"],
     [/compliance|risk|aml|kyc/i, "compliance-risk"],
     [/fp&a|fpa|treasur|credit|budget|analyst|financial planning|investment|business partner/i, "fpa"],
     [/finance (manager|director)|director of finance|head of finance|vp finance/i, "finance-leader"],
-    [/payable|receivable|payroll|billing|bookkeep|collections|clerk|assistant|reconcil/i, "accounting-support"],
-    [/accountant|accounting|cpa|ledger/i, "accountant"],
   ],
   executive: [
     [/counsel|legal|compliance/i, "general-counsel"],
-    [/cfo|financ|accounting|treasur/i, "cfo"],
+    [/cfo|financ|treasur/i, "cfo"],
     [/hr\b|human resources|people|talent/i, "hr-leader"],
     [/cto|cio|technolog|engineering|product|information officer|\bit\b/i, "tech-leader"],
     [/sales|marketing|revenue|cmo|cro\b|business development|customer/i, "revenue-leader"],
@@ -150,7 +138,7 @@ export function roleToFamily(title: string, industry: Industry): string {
 
 const HINT_TO_INDUSTRY: Record<string, Industry> = {
   Legal: "legal",
-  "Finance and accounting": "finance",
+  Finance: "finance",
   Executive: "executive",
 };
 

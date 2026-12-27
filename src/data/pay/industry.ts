@@ -1,5 +1,5 @@
 // Industry source rows. Only figures re-read on the publisher's own page or file on 2026-12-16.
-//   ACC / Empsight 2025, NALP 2025, AICPA MAP 2025 (via Journal of Accountancy), Chief Executive Group 2023-24: typed below
+//   ACC / Empsight 2025, NALP 2025, Chief Executive Group 2023-24: typed below
 //   from the publisher's PDF or page (page numbers recorded) and checked by dev/data-check.ts against dev/raw/source-extracts.
 // Left out because they could not be verified on the publisher's page: IMA salary survey, AFP title-level pay, NALA dollar
 // figures, BDO ratios, Candid nonprofit medians, ALA 2018 excerpt, Equilar/AP.
@@ -53,19 +53,6 @@ const NALP_ROWS: IndustryRow[] = [
   nalp("first-year-south-midwest", "First-year associates, South and Midwest, outside the 19 major markets", "Median first-year base salary", 160000, "page 2"),
 ];
 
-// ---------------------------------------------------------------- AICPA 2025 MAP survey (Journal of Accountancy)
-const JOFA_URL = "https://www.journalofaccountancy.com/news/2025/sep/map-survey-finds-big-jumps-in-cpa-firm-starting-pay/";
-const aicpa = (id: string, title: string, value: number): IndustryRow => ({
-  id: `aicpa-${id}`, publisher: "AICPA (2025 National Management of an Accounting Practice Survey, reported in the Journal of Accountancy)", report: "National MAP Survey",
-  edition: "2025 survey, fiscal year 2024 data, 1,073 firms", title, industries: ["finance"],
-  framing: "Median starting pay for new hires at CPA firms. Public accounting only.", columns: ["Median starting pay"], values: [value], style: "full",
-  url: JOFA_URL, where: "Journal of Accountancy news article, September 2025", evidence: "VERIFIED", read: READ,
-});
-const AICPA_ROWS: IndustryRow[] = [
-  aicpa("bachelors", "New hire with a bachelor's degree, CPA firm", 60834),
-  aicpa("masters", "New hire with a master's degree, CPA firm", 67750),
-];
-
 // ---------------------------------------------------------------- Chief Executive Group 2023-24 (Vol. 1 PDF)
 const CEG_URL = "https://chiefexecutive.net/wp-content/uploads/2023/10/Vol-1-CEO-and-Senior-Executive-Compensation-Report-2023-2024.pdf";
 const CEG_BASE = { publisher: "Chief Executive Group", report: "CEO and Senior Executive Compensation in Private Companies 2023-24, Volume 1", edition: "Survey of 1,634 U.S. companies, April-July 2023; pay for fiscal year 2022", url: CEG_URL, evidence: "VERIFIED" as const, read: READ };
@@ -90,7 +77,7 @@ const CEG_ROWS: IndustryRow[] = [
 ];
 
 export const INDUSTRY_ROWS: IndustryRow[] = [
-  ...ACC_ROWS, ...NALP_ROWS, ...AICPA_ROWS, ...CEG_ROWS,
+  ...ACC_ROWS, ...NALP_ROWS, ...CEG_ROWS,
 ];
 export const INDUSTRY_ROW_BY_ID: Record<string, IndustryRow> = Object.fromEntries(INDUSTRY_ROWS.map((r) => [r.id, r]));
 export const SOURCE_NOTES_NOT_USED = [

@@ -31,7 +31,7 @@ const FT_COLUMNS: Array<{ title: string; links: Array<[string, string]> }> = [
     title: "Hiring resources",
     links: [
       ["Legal hiring guides", "/resources#legal"],
-      ["Finance and accounting guides", "/resources#finance"],
+      ["Finance guides", "/resources#finance"],
       ["Executive guides", "/resources#executive"],
       ["All resources", "/resources"],
     ],
@@ -125,31 +125,15 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: 20, textAlign: "center" }}>
               <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", textDecoration: "none" }}>
                 <Image
-                  src="/images/orion-logo.png"
+                  src="/images/orion-wordmark.png"
                   alt="Orion Placement"
                   className="ha-footer-logo-img"
-                  width={72}
+                  width={122}
                   height={72}
-                  style={{
-                    borderRadius: "50%",
-                    border: "2px solid #3B82F6",
-                    boxShadow: "0 0 0 1px rgba(96, 165, 250, 0.35), 0 0 24px rgba(37, 99, 235, 0.45)",
-                    marginBottom: 12,
-                  }}
+                  style={{ width: "auto", height: 72, marginBottom: 10 }}
                 />
-                <span
-                  style={{
-                    fontFamily: "var(--display)",
-                    fontSize: 25,
-                    fontWeight: 500,
-                    color: "#FFFFFF",
-                    letterSpacing: "-0.01em",
-                  }}
-                >
-                  Orion Placement
-                </span>
               </div>
-              <p style={{ color: "#94A3B8", fontSize: 13.5, margin: "6px auto 0", maxWidth: 480, lineHeight: 1.55, textAlign: "center" }}>
+              <p style={{ color: "#94A3B8", fontSize: "var(--fs-meta)", margin: "6px auto 0", maxWidth: 480, lineHeight: 1.55, textAlign: "center" }}>
                 Legal recruiters for law firms. Screened attorneys and paralegals, no upfront fees, and you only pay when you hire.
               </p>
             </div>
@@ -185,7 +169,7 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
             <div
               style={{
                 width: "100%",
-                fontSize: 12.5,
+                fontSize: "var(--fs-meta)",
                 color: "#94A3B8",
                 lineHeight: 1.6,
                 paddingTop: 18,
@@ -232,10 +216,9 @@ export function Footer({ minimal = false }: { minimal?: boolean }) {
         <div className="ft-top">
           <div className="ft-brand">
             <Link href="/" className="ft-logo" aria-label="Orion Placement home">
-              <Image src="/images/orion-logo.png" alt="" width={56} height={56} />
+              <Image src="/images/orion-wordmark.png" alt="" width={95} height={56} />
             </Link>
             <div>
-              <p className="ft-name">Orion Placement</p>
               <p className="ft-tag">{orionLine}</p>
             </div>
           </div>

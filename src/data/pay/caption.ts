@@ -7,7 +7,6 @@ export function sourceName(r: IndustryRow): string {
   const p = r.publisher;
   if (p === "NALP") return "NALP, U.S. Associate Salary Survey, 2025";
   if (p.startsWith("Association of Corporate Counsel")) return "ACC, Law Department Compensation Survey, 2025";
-  if (p.startsWith("AICPA")) return "AICPA, National MAP Survey, 2025";
   if (p === "Chief Executive Group") return "Chief Executive Group, private-company compensation report, 2023-24";
   return `${p}, ${r.report}`;
 }
@@ -16,7 +15,6 @@ export function sourceName(r: IndustryRow): string {
 export function sourceFraming(r: IndustryRow): string {
   const p = r.publisher;
   if (p === "NALP") return "Median first-year base salary.";
-  if (p.startsWith("AICPA")) return "At CPA firms.";
   if (p === "Chief Executive Group") return "Private companies, fiscal year 2022.";
   return "";
 }

@@ -87,6 +87,6 @@ export const LIBRARY: LibraryItem[] = [
 /** The hub's employer cards for one industry: its four guides. Shared by the hub and the page's ItemList so they never drift apart. */
 export const hubBlock = (i: Industry) => LIBRARY.filter((r) => r.hub === "employer" && r.industries.includes(i));
 
-export const INDUSTRY_LABEL: Record<Industry, string> = { legal: "Legal", finance: "Finance and accounting", executive: "Executive" };
+export const INDUSTRY_LABEL: Record<Industry, string> = { legal: "Legal", finance: "Finance", executive: "Executive" };
 export const TYPE_LABEL: Record<ResourceType, string> = { guide: "Guides", template: "Templates", tool: "Tools" };
 export const TYPE_SINGULAR: Record<ResourceType, string> = { guide: "Guide", template: "Template", tool: "Tool" };

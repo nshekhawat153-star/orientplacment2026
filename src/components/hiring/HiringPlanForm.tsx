@@ -2,12 +2,11 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
 import { SearchSelect } from "@/components/SearchSelect";
 import { ROLE_OPTIONS } from "@/data/roleOptions";
 import { US_CITY_OPTIONS } from "@/data/usCities";
 import { sendLeadToCrm } from "@/lib/crm-lead";
-import { EMAIL_RE, Field, Select, cityFromParam, parseCity, phoneOk, roleFromParam } from "./formParts";
+import { EMAIL_RE, Field, Select, cityFromParam, parseCity, useLocationParams, phoneOk, roleFromParam } from "./formParts";
 import { entryName } from "./entryName";
 import { submitLead } from "@/components/leadtool/submitLead";
 import {
@@ -34,14 +33,14 @@ const TIMELINES: { value: Timeline; label: string }[] = [
   { value: "month", label: "Within a month" },
   { value: "planning", label: "Just planning" },
 ];
-const HINT: Record<Industry, string> = { legal: "Legal", finance: "Finance and accounting", executive: "Executive" };
+const HINT: Record<Industry, string> = { legal: "Legal", finance: "Finance", executive: "Executive" };
 type Errors = Partial<Record<"role" | "seniority" | "city" | "arrangement" | "timeline" | "name" | "email" | "firm" | "phone", string>>;
 
 type Result = { picks: Pick[]; role: string; email: string; emailed: boolean | null; side: Side };
 
 /** The industry is fixed by the page (every guide is one industry), so the form has no industry field. */
 export function HiringPlanForm({ side, industry }: { side: Side; industry: Industry }) {
-  const sp = useSearchParams();
+  const sp = useLocationParams();
   const cityValues = useMemo(() => new Set(US_CITY_OPTIONS.map((o) => o.value)), []);
   // The role list is the searchable dropdown the site already uses, limited to this page's industry.
   const roles = useMemo(() => ROLE_OPTIONS.filter((o) => o.hint === HINT[industry]).map(({ value, label }) => ({ value, label })), [industry]);
@@ -53,9 +52,11 @@ export function HiringPlanForm({ side, industry }: { side: Side; industry: Indus
   }, [sp, cityValues, roles]);
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [role, setRole] = useState(initial.role);
+  const [roleSel, setRole] = useState<string | null>(null);
+  const role = roleSel ?? initial.role;
   const [seniority, setSeniority] = useState<Seniority | "">("");
-  const [city, setCity] = useState(initial.city);
+  const [citySel, setCity] = useState<string | null>(null);
+  const city = citySel ?? initial.city;
   const [arrangement, setArrangement] = useState<Arrangement | "">("");
   const [timeline, setTimeline] = useState<Timeline | "">("");
   const [name, setName] = useState("");
@@ -97,7 +98,7 @@ export function HiringPlanForm({ side, industry }: { side: Side; industry: Indus
     if (!role.trim()) found.role = "Choose the role.";
     if (!seniority) found.seniority = "Choose a level.";
     if (!remote && !city) found.city = "Choose a location, or pick Remote.";
-    if (!arrangement) found.arrangement = "Choose a work arrangement.";
+    if (!arrangement) found.arrangement = "Choose a work mode.";
     if (!timeline) found.timeline = "Choose how soon you need someone.";
     setErrors(found);
     if (Object.keys(found).length) {
@@ -261,7 +262,7 @@ export function HiringPlanForm({ side, industry }: { side: Side; industry: Indus
                 options={SENIORITIES.map((s) => ({ value: s, label: SENIORITY_LABELS[industry][s] }))}
               />
             </Field>
-            <Field label="Work arrangement" error={errors.arrangement} id={`${uid}-arr`}>
+            <Field label="Work mode" error={errors.arrangement} id={`${uid}-arr`}>
               <Select
                 id={`${uid}-arr`}
                 value={arrangement}
@@ -275,7 +276,7 @@ export function HiringPlanForm({ side, industry }: { side: Side; industry: Indus
                 options={ARRANGEMENTS}
               />
             </Field>
-            <Field label={remote ? "Location (optional)" : "Location"} error={errors.city} id={`${uid}-city`} wide>
+            <Field label="Location" error={errors.city} id={`${uid}-city`} wide>
               <div className="hp-ss">
                 <SearchSelect
                   id={`${uid}-city`}
@@ -317,8 +318,8 @@ export function HiringPlanForm({ side, industry }: { side: Side; industry: Indus
             <Field label="Firm or company" error={errors.firm} id={`${uid}-firm`}>
               <input id={`${uid}-firm`} className="hp-input" placeholder="Your firm or company" autoComplete="organization" maxLength={120} value={firm} aria-invalid={!!errors.firm} aria-describedby={errors.firm ? `${uid}-firm-err` : undefined} onChange={(e) => setFirm(e.target.value)} />
             </Field>
-            <Field label="Phone (optional)" error={errors.phone} id={`${uid}-phone`}>
-              <input id={`${uid}-phone`} className="hp-input" placeholder="Optional" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} value={phone} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} onChange={(e) => setPhone(e.target.value)} />
+            <Field label="Phone" error={errors.phone} id={`${uid}-phone`}>
+              <input id={`${uid}-phone`} className="hp-input" placeholder="e.g. (305) 555-0123" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} value={phone} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} onChange={(e) => setPhone(e.target.value)} />
             </Field>
             <div className="hp-hp" aria-hidden="true">
               <label>

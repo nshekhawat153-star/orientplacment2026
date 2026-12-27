@@ -1,13 +1,17 @@
 "use client";
 
-// Form pieces shared by /submit-job (steps 2 and 3) and the find-candidates "Custom search" modal.
+// Form pieces shared by /submit-job (job details, about the role, contact) and the find-candidates "Custom search" modal.
 // Markup and classes are the /submit-job form's, so both places look and behave the same.
 import React from "react";
 import "./page-kit.css";
 import "@/app/submit-job/submit-job.css";
 import { SearchSelect } from "@/components/SearchSelect";
 import { US_CITY_OPTIONS } from "@/data/usCities";
-import { ROLE_SELECT_OPTIONS, WORKPLACE, type ContactValues, type JobDetailsValues } from "@/lib/job-prefill";
+import { ROLE_SELECT_OPTIONS, WORKPLACE, EXPERIENCE_OPTIONS, START_OPTIONS, formatDollars, type AboutRoleValues, type ContactValues, type JobDetailsValues } from "@/lib/job-prefill";
+
+const WORKPLACE_OPTIONS = WORKPLACE.map((w) => ({ value: w, label: w }));
+const EXPERIENCE_SELECT = EXPERIENCE_OPTIONS.map((o) => ({ value: o, label: o }));
+const START_SELECT = START_OPTIONS.map((o) => ({ value: o, label: o }));
 
 /** Heading plus "Step N of M: label" row and progress bar. */
 export function StepHead({
@@ -44,7 +48,7 @@ export function StepHead({
   );
 }
 
-/** Job title, location, workplace type and pay range. */
+/** Job title, location, work mode and yearly base salary (full dollars). */
 export function JobDetailsFields({
   idPrefix,
   values,
@@ -78,47 +82,101 @@ export function JobDetailsFields({
           onChange={(v) => onChange({ city: v })}
           placeholder="Choose a city"
           searchPlaceholder="Search US cities"
+          className="sj-nohint"
           required
         />
       </div>
       <div className="pk-field">
-        <label htmlFor={`${idPrefix}-workplace`}>Workplace type</label>
-        <select
+        <label htmlFor={`${idPrefix}-workplace`}>Work mode</label>
+        <SearchSelect
           id={`${idPrefix}-workplace`}
-          className={workplace ? "" : "is-placeholder"}
+          options={WORKPLACE_OPTIONS}
           value={workplace}
-          onChange={(e) => onChange({ workplace: e.target.value })}
+          onChange={(v) => onChange({ workplace: v })}
+          placeholder="Choose work mode"
+          searchable={false}
           required
-        >
-          <option value="">Choose workplace type</option>
-          {WORKPLACE.map((w) => (
-            <option key={w} value={w}>
-              {w}
-            </option>
-          ))}
-        </select>
+        />
       </div>
       <div className="pk-field">
-        <label htmlFor={`${idPrefix}-lo`}>Pay range ($k a year)</label>
+        <label htmlFor={`${idPrefix}-lo`}>Yearly base salary</label>
         <div className="sj-payrow">
-          <input
-            id={`${idPrefix}-lo`}
-            inputMode="numeric"
-            placeholder="From"
-            aria-label="Pay from, in thousands of dollars a year"
-            value={payLo}
-            onChange={(e) => onChange({ payLo: e.target.value.replace(/\D/g, "") })}
-          />
-          <span aria-hidden="true">–</span>
-          <input
-            id={`${idPrefix}-hi`}
-            inputMode="numeric"
-            placeholder="To"
-            aria-label="Pay to, in thousands of dollars a year"
-            value={payHi}
-            onChange={(e) => onChange({ payHi: e.target.value.replace(/\D/g, "") })}
-          />
+          <div className="sj-money">
+            <i aria-hidden="true">$</i>
+            <input
+              id={`${idPrefix}-lo`}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="90,000"
+              aria-label="Yearly base salary, from, in dollars"
+              value={formatDollars(payLo)}
+              onChange={(e) => onChange({ payLo: e.target.value.replace(/\D/g, "").slice(0, 7) })}
+            />
+          </div>
+          <span aria-hidden="true">to</span>
+          <div className="sj-money">
+            <i aria-hidden="true">$</i>
+            <input
+              id={`${idPrefix}-hi`}
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="120,000"
+              aria-label="Yearly base salary, to, in dollars"
+              value={formatDollars(payHi)}
+              onChange={(e) => onChange({ payHi: e.target.value.replace(/\D/g, "").slice(0, 7) })}
+            />
+          </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Years of experience, must-haves and start timeline: one field per row, no required stars. */
+export function AboutRoleFields({
+  idPrefix,
+  values,
+  onChange,
+}: {
+  idPrefix: string;
+  values: AboutRoleValues;
+  onChange: (patch: Partial<AboutRoleValues>) => void;
+}) {
+  const { experience, mustHaves, start } = values;
+  return (
+    <div className="sj-fields-opt" key="step2">
+      <div className="pk-field">
+        <label htmlFor={`${idPrefix}-exp`}>Years of experience</label>
+        <SearchSelect
+          id={`${idPrefix}-exp`}
+          options={EXPERIENCE_SELECT}
+          value={experience}
+          onChange={(v) => onChange({ experience: v })}
+          placeholder="Choose a range"
+          searchable={false}
+        />
+      </div>
+      <div className="pk-field">
+        <label htmlFor={`${idPrefix}-start`}>When should they start?</label>
+        <SearchSelect
+          id={`${idPrefix}-start`}
+          options={START_SELECT}
+          value={start}
+          onChange={(v) => onChange({ start: v })}
+          placeholder="Choose a timeline"
+          searchable={false}
+        />
+      </div>
+      <div className="pk-field sj-grow">
+        <label htmlFor={`${idPrefix}-must`}>Must-haves</label>
+        <textarea
+          id={`${idPrefix}-must`}
+          rows={6}
+          maxLength={600}
+          value={mustHaves}
+          onChange={(e) => onChange({ mustHaves: e.target.value })}
+          placeholder="Licenses, bar admission, certifications, software, practice area"
+        />
       </div>
     </div>
   );

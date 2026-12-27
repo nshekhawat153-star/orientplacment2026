@@ -193,7 +193,7 @@ export function JobSeatPane({ job, onClose }: JobSeatPaneProps) {
               </div>
             )}
             <div>
-              <dt>Work arrangement</dt>
+              <dt>Work mode</dt>
               <dd>{job.mode}</dd>
             </div>
             <div>

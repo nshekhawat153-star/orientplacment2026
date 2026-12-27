@@ -24,7 +24,7 @@ export const HOME_FAQS: Array<{ q: string; a: string }> = [
   },
   {
     q: "Which industries do you recruit for?",
-    a: "Three: legal, finance and executive search. In legal we place associate attorneys, of counsel, partners, in-house counsel, paralegals and legal assistants. In finance we place finance and accounting professionals, and in executive search we help with senior leadership hires. We're based in Fort Lauderdale, Florida, and place across the US. Most of our clients are small and mid-size firms and companies, and we also work with boutiques and national firms.",
+    a: "Three: legal, finance and executive search. In legal we place associate attorneys, of counsel, partners, in-house counsel, paralegals and legal assistants. In finance we place finance professionals from analysts to CFOs, and in executive search we help with C-suite and other senior leadership hires. We're based in Fort Lauderdale, Florida, and place across the US. Most of our clients are small and mid-size firms and companies, and we also work with boutiques and national firms.",
   },
   {
     q: "Do you do direct hire or temp placements?",
@@ -50,7 +50,7 @@ const TOOLS = [
   {
     href: "/resources#finance",
     icon: "doc",
-    title: "Finance and accounting guides",
+    title: "Finance guides",
     line: "Pay, job boards, sources and a hiring kit",
   },
   {

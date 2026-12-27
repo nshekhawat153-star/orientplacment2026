@@ -14,7 +14,7 @@ const CANDIDATE_SIDE = ["/upload-resume", "/salary-check", "/jobs"];
 function ctaFor(pathname: string): { label: string; href: string } | null {
   if (pathname === "/" || OWN_BAR.some((p) => pathname.startsWith(p))) return null;
   if (CANDIDATE_SIDE.some((p) => pathname.startsWith(p))) return { label: "Submit resume", href: "/upload-resume" };
-  if (pathname === "/find-candidates") return { label: "Start a custom search", href: "/submit-job" };
+  if (pathname === "/find-candidates") return null; // owner, 27 Dec 2026: no sticky CTA on /find-candidates on phones
   return { label: "Find candidates", href: "/find-candidates" };
 }
 

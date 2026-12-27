@@ -3,7 +3,6 @@
 // Results are computed on the server (server actions), so no pay or kit data ships to the browser.
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { useSearchParams } from "next/navigation";
 import { SearchSelect } from "@/components/SearchSelect";
 import { ROLE_OPTIONS } from "@/data/roleOptions";
 import { US_CITY_OPTIONS } from "@/data/usCities";
@@ -16,7 +15,7 @@ import type { SalaryResult } from "@/data/pay/result";
 import { BLS_CAPTION } from "@/data/pay/caption";
 import { getSalaryResult } from "@/app/salaries/actions";
 import { getKitPreview, type KitPreview } from "@/app/hiring-kit/actions";
-import { EMAIL_RE, Field, Select, cityFromParam, parseCity, phoneOk, roleFromParam } from "./formParts";
+import { EMAIL_RE, Field, Select, cityFromParam, parseCity, useLocationParams, phoneOk, roleFromParam } from "./formParts";
 
 export type Tool = "salary" | "kit";
 const SENIORITIES: Seniority[] = ["entry", "mid", "senior"];
@@ -25,7 +24,7 @@ const ARRANGEMENTS: { value: Arrangement; label: string }[] = [
   { value: "hybrid", label: "Hybrid" },
   { value: "remote", label: "Remote" },
 ];
-const HINT: Record<Industry, string> = { legal: "Legal", finance: "Finance and accounting", executive: "Executive" };
+const HINT: Record<Industry, string> = { legal: "Legal", finance: "Finance", executive: "Executive" };
 
 type Errors = Partial<Record<"audience" | "role" | "seniority" | "city" | "arrangement" | "name" | "email" | "firm" | "phone" | "base", string>>;
 type Outcome = { email: string; emailed: boolean | null };
@@ -41,8 +40,8 @@ function sentLine(tool: Tool, o: Outcome): string {
 }
 
 /** The industry is fixed by the page (every guide is one industry), so the form has no industry field. */
-export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry }) {
-  const sp = useSearchParams();
+export function ToolForm({ tool, industry, formId = "hp-form" }: { tool: Tool; industry: Industry; formId?: string }) {
+  const sp = useLocationParams();
   const cityValues = useMemo(() => new Set(US_CITY_OPTIONS.map((o) => o.value)), []);
   // The role list is the searchable dropdown the site already uses, limited to this page's industry.
   const roles = useMemo(() => ROLE_OPTIONS.filter((o) => o.hint === HINT[industry]).map(({ value, label }) => ({ value, label })), [industry]);
@@ -54,10 +53,13 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
   }, [sp, cityValues, roles]);
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [audience, setAudience] = useState<"hiring" | "self" | "">(tool === "salary" && initial.self ? "self" : "");
-  const [role, setRole] = useState(initial.role);
+  const [audienceSel, setAudience] = useState<"hiring" | "self" | "" | null>(null);
+  const audience = audienceSel ?? (tool === "salary" && initial.self ? "self" : "");
+  const [roleSel, setRole] = useState<string | null>(null);
+  const role = roleSel ?? initial.role;
   const [seniority, setSeniority] = useState<Seniority | "">("");
-  const [city, setCity] = useState(initial.city);
+  const [citySel, setCity] = useState<string | null>(null);
+  const city = citySel ?? initial.city;
   const [arrangement, setArrangement] = useState<Arrangement | "">("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -97,7 +99,7 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
     if (!role.trim()) found.role = "Choose the role.";
     if (!seniority) found.seniority = "Choose a level.";
     if (tool === "salary" && !city) found.city = "Choose a location, or pick Remote (US).";
-    if (tool === "kit" && !arrangement) found.arrangement = "Choose a work arrangement.";
+    if (tool === "kit" && !arrangement) found.arrangement = "Choose a work mode.";
     setErrors(found);
     if (Object.keys(found).length) {
       setProblem(`Please fix ${Object.keys(found).length === 1 ? "the field" : "the fields"} marked below.`);
@@ -195,7 +197,7 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
 
   if (view) {
     return (
-      <div className="hp-card" id="hp-form">
+      <div className="hp-card" id={formId}>
         <div className="hp-result" role="region" aria-label={tool === "salary" ? "Your pay range" : "Your hiring kit"}>
           {view.tool === "salary" ? <SalaryBoxes result={view.result} role={role.trim()} headingRef={resultHeading} /> : <KitBox preview={view.preview} role={role.trim()} headingRef={resultHeading} />}
           <p className="hp-sent" role="status">
@@ -212,7 +214,7 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
   }
 
   return (
-    <div className="hp-card" id="hp-form">
+    <div className="hp-card" id={formId}>
       <h2 className="hp-card-h">{copy.heading}</h2>
       <p className="hp-card-sub">{copy.sub}</p>
       <div className="hp-stephead">
@@ -274,7 +276,7 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
               />
             </Field>
             {tool === "kit" && (
-              <Field label="Work arrangement" error={errors.arrangement} id={`${uid}-arr`} wide>
+              <Field label="Work mode" error={errors.arrangement} id={`${uid}-arr`} wide>
                 <Select
                   id={`${uid}-arr`}
                   value={arrangement}
@@ -289,7 +291,7 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
                 />
               </Field>
             )}
-            <Field label={tool === "kit" ? "Location (optional)" : "Location"} error={errors.city} id={`${uid}-city`} wide>
+            <Field label="Location" error={errors.city} id={`${uid}-city`} wide>
               <div className="hp-ss">
                 <SearchSelect
                   id={`${uid}-city`}
@@ -315,15 +317,15 @@ export function ToolForm({ tool, industry }: { tool: Tool; industry: Industry })
               <input id={`${uid}-email`} className="hp-input" placeholder="name@yourfirm.com" type="email" inputMode="email" autoComplete="email" maxLength={254} value={email} aria-invalid={!!errors.email} aria-describedby={errors.email ? `${uid}-email-err` : undefined} onChange={(e) => setEmail(e.target.value)} />
             </Field>
             <Field label={self ? FORM_COPY.salary.firmSelfLabel : "Firm or company"} error={errors.firm} id={`${uid}-firm`}>
-              <input id={`${uid}-firm`} className="hp-input" placeholder={self ? "Optional" : "Your firm or company"} autoComplete="organization" maxLength={120} value={firm} aria-invalid={!!errors.firm} aria-describedby={errors.firm ? `${uid}-firm-err` : undefined} onChange={(e) => setFirm(e.target.value)} />
+              <input id={`${uid}-firm`} className="hp-input" placeholder="Your firm or company" autoComplete="organization" maxLength={120} value={firm} aria-invalid={!!errors.firm} aria-describedby={errors.firm ? `${uid}-firm-err` : undefined} onChange={(e) => setFirm(e.target.value)} />
             </Field>
             {self && (
               <Field label={FORM_COPY.salary.baseLabel} error={errors.base} id={`${uid}-base`}>
                 <input id={`${uid}-base`} className="hp-input" inputMode="numeric" autoComplete="off" placeholder="For example 85000" maxLength={12} value={base} aria-invalid={!!errors.base} aria-describedby={errors.base ? `${uid}-base-err` : undefined} onChange={(e) => setBase(e.target.value)} />
               </Field>
             )}
-            <Field label="Phone (optional)" error={errors.phone} id={`${uid}-phone`}>
-              <input id={`${uid}-phone`} className="hp-input" placeholder="Optional" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} value={phone} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} onChange={(e) => setPhone(e.target.value)} />
+            <Field label="Phone" error={errors.phone} id={`${uid}-phone`}>
+              <input id={`${uid}-phone`} className="hp-input" placeholder="e.g. (305) 555-0123" type="tel" inputMode="tel" autoComplete="tel" maxLength={40} value={phone} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? `${uid}-phone-err` : undefined} onChange={(e) => setPhone(e.target.value)} />
             </Field>
             <div className="hp-hp" aria-hidden="true">
               <label>

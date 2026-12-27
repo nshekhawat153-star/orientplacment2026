@@ -6,7 +6,7 @@
   Colors come from docs/orion-placement-design-system.md (logo navy #001749, boardroom navy #0B1728,
   blue #1D4ED8, paper #FAF9F5). Georgia stands in for DM Serif Display, which email clients do not load.
 
-  The logo must be reachable on the public internet. It is served from public/images/orion-logo.png on the
+  The logo must be reachable on the public internet. It is served from public/images/orion-wordmark-email.png (400px wide, shown at 200px) on the
   live site. Set SITE_URL (no trailing slash) if the site is on another host, for example a preview domain.
 */
 
@@ -60,10 +60,9 @@ export function wrapEmail(contentHtml: string, opts: { preheader?: string; eyebr
           <tr>
             <td align="center" style="padding:30px 30px 26px;background-color:${NAVY};">
               <a href="${base}" target="_blank" style="text-decoration:none;display:inline-block;">
-                <img src="${base}/images/orion-logo.png" alt="Orion Placement" width="64" height="61" style="display:block;margin:0 auto 12px;width:64px;height:auto;border:0;border-radius:50%;" />
+                <img src="${base}/images/orion-wordmark-email.png" alt="Orion Placement" width="200" style="display:block;margin:0 auto;width:200px;max-width:100%;height:auto;border:0;" />
               </a>
-              <p style="margin:0;font-family:${SERIF};font-size:22px;line-height:1.2;color:#FFFFFF;letter-spacing:-0.01em;">Orion Placement</p>
-              <p style="margin:8px 0 0;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#93B4F8;">${opts.eyebrow || "Legal, finance &amp; executive recruiting"}</p>
+              <p style="margin:14px 0 0;font-family:${MONO};font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:#93B4F8;">${opts.eyebrow || "Legal, finance &amp; executive recruiting"}</p>
             </td>
           </tr>
           <tr>

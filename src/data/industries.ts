@@ -91,7 +91,7 @@ export interface Industry {
   exampleCard: {
     location: string;
     title: string;
-    /** Small line under the title, e.g. the bar admission or CPA */
+    /** Small line under the title, e.g. the bar admission */
     credential?: { label: string; value: string };
     years: number;
     pay: string;
@@ -309,15 +309,15 @@ export const industries: Industry[] = [
   },
   {
     slug: "finance",
-    name: "Finance and accounting",
-    title: "Accounting & Finance Recruiters | Direct Hire | Orion",
+    name: "Finance",
+    title: "Finance Recruiters | Direct Hire | Orion",
     description:
-      "Accounting and finance recruiters for accountants, controllers, tax, FP&A and CFO roles. Direct hire, no upfront fees: you only pay if you hire.",
-    serviceType: "Finance and accounting recruiting",
-    eyebrow: "Finance and accounting recruiting",
-    h1: "Accounting and finance recruiters, from staff accountant",
+      "Finance recruiters for controllers, FP&A, CFO and other C-suite finance roles. Direct hire, no upfront fees: you only pay if you hire.",
+    serviceType: "Finance recruiting",
+    eyebrow: "Finance recruiting",
+    h1: "Finance recruiters, from finance analyst",
     h1Accent: "to CFO.",
-    lead: "When the person who knows your books leaves, everyone feels it at close. We find accountants, controllers and finance leaders for companies and CPA firms across the US, with no upfront fees.",
+    lead: "When the person who knows your books leaves, everyone feels it at close. We find analysts, controllers and finance leaders for companies across the US, with no upfront fees.",
     leadMarks: ["no upfront fees"],
     underButton: ["No upfront fees", "Direct hire", "Non-exclusive"],
     proof: "rating",
@@ -336,7 +336,7 @@ export const industries: Industry[] = [
         },
         {
           title: "The people you want aren’t looking.",
-          text: "Strong senior accountants and controllers usually have jobs they like and aren’t applying.",
+          text: "Strong senior finance professionals and controllers usually have jobs they like and aren’t applying.",
         },
       ],
     },
@@ -344,28 +344,18 @@ export const industries: Industry[] = [
       kicker: "Who we place",
       title: "Roles we fill for",
       accent: "finance teams.",
-      lead: "Permanent hires for in-house finance teams and for CPA firms.",
+      lead: "Permanent hires for in-house finance teams.",
       cards: [
-        { title: "Accountants", text: "Staff accountants, senior accountants and accounting managers who keep the books current.", icon: "calculator" },
+        { title: "Finance associates", text: "Finance associates, senior finance associates and finance managers who keep the books current.", icon: "calculator" },
         { title: "Controllers", text: "Assistant controllers and controllers who own the close and reporting.", icon: "checklist" },
-        {
-          title: "Tax and audit (CPA firms)",
-          text: "Tax seniors, tax managers, audit seniors and audit managers, CPA or CPA-eligible.",
-          icon: "receipt",
-        },
         {
           title: "Analysts and FP&A",
           text: "Financial analysts and FP&A managers who build budgets and forecasts.",
           icon: "chart",
         },
         {
-          title: "Operations and billing",
-          text: "AP and AR, bookkeepers, payroll specialists and managers, billing coordinators and legal billing staff.",
-          icon: "card",
-        },
-        {
           title: "Finance leadership",
-          text: "Finance directors, VPs of finance and CFOs, on the same terms.",
+          text: "Finance directors, VPs of finance, CFOs and other C-suite finance leaders, on the same terms.",
           icon: "trending",
         },
       ],
@@ -377,7 +367,7 @@ export const industries: Industry[] = [
       steps: [
         {
           t: "Tell us about the position.",
-          d: "The role, the systems you use (QuickBooks, NetSuite, Sage Intacct or others), whether a CPA is required, and the pay range.",
+          d: "The role, the systems you use (QuickBooks, NetSuite, Sage Intacct or others), any certifications you need, and the pay range.",
         },
         {
           t: "We find and talk with candidates.",
@@ -396,7 +386,7 @@ export const industries: Industry[] = [
     directHire: {
       title: "Permanent hires,",
       accent: "not temp cover.",
-      text: "We only place direct-hire, permanent positions. If you need short-term help to get through an audit or busy season, a temp agency is the better fit, and we’ll happily tell you so. If you need someone who’ll stay and own the work, that’s what we do.",
+      text: "We only place direct-hire, permanent positions. If you need short-term help to get through a busy season, a temp agency is the better fit, and we’ll happily tell you so. If you need someone who’ll stay and own the work, that’s what we do.",
     },
     terms: { kicker: TERMS_KICKER, title: TERMS_TITLE, accent: TERMS_ACCENT, lead: TERMS_LEAD, tiles: terms() },
     whoPhoto: {
@@ -406,14 +396,13 @@ export const industries: Industry[] = [
     exampleCard: {
       location: "Austin, TX",
       title: "Controller",
-      credential: { label: "", value: "CPA" },
       years: 9,
       pay: "$150k",
-      skills: ["Month-end close and reporting", "NetSuite", "Audit preparation"],
+      skills: ["Month-end close and reporting", "NetSuite", "Budgeting and forecasting"],
     },
     faq: [
       {
-        q: "How much does an accounting recruiter cost?",
+        q: "How much does a finance recruiter cost?",
         a: "Nothing upfront. You only pay a placement fee if you hire our candidate and they start, and the fee is in our fee agreement before you meet anyone.",
       },
       {
@@ -421,11 +410,7 @@ export const industries: Industry[] = [
         a: "Yes. We fill finance leadership positions from assistant controller to CFO, on the same contingency terms as every other hire.",
       },
       {
-        q: "Do you work with CPA firms?",
-        a: "Yes. We place tax and audit seniors and managers, along with the accounting staff who support them.",
-      },
-      {
-        q: "Do you offer temp or contract accounting staff?",
+        q: "Do you offer temp or contract finance staff?",
         a: "No, we’re direct hire only. The people we place join your team permanently.",
       },
       {
@@ -442,7 +427,7 @@ export const industries: Industry[] = [
       },
       {
         q: "Where do you recruit?",
-        a: "We’re based in Fort Lauderdale and place finance and accounting professionals with companies and firms across the US.",
+        a: "We’re based in Fort Lauderdale and place finance professionals with companies and firms across the US.",
       },
     ],
     closing: {

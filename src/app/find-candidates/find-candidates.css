@@ -303,6 +303,33 @@
   font-weight: 500 !important;
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 3.8h5a.5.5 0 0 1 .4.8L5.4 7.4a.5.5 0 0 1-.8 0L2.1 4.6a.5.5 0 0 1 .4-.8z' fill='%2364748B'/%3E%3C/svg%3E") no-repeat right 3px center !important;
 }
+/* Role and City use the searchable list from the forms (SearchSelect, compact variant) */
+.fc-tag-pill .ss-root.ss-compact {
+  min-width: 0;
+  max-width: 100%;
+}
+.fc-tag-pill .ss-compact .ss-trigger {
+  max-width: 190px;
+  padding: 1px 16px 1px 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1D4ED8;
+}
+.fc-tag-pill.empty .ss-compact .ss-trigger {
+  color: #64748B;
+  font-weight: 500;
+}
+.fc-tag-pill .ss-compact .ss-chev {
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+}
+.fc-tag-pill .ss-compact .ss-panel {
+  left: -14px;
+  top: calc(100% + 10px);
+  width: 320px;
+}
 .fc-tag-pill .src {
   font-size: 10.5px;
   color: #1D4ED8;
@@ -877,6 +904,28 @@
   .fc-tag-pill input[type="number"] {
     font-size: 12.5px !important;
     width: 38px !important;
+  }
+  /* five filters on a phone: Role and City get a full row, the other three share the rest */
+  .fc-tags-rail {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+  }
+  .fc-tags-rail .fc-tag-pill {
+    min-width: 0;
+    border-radius: 16px !important;
+    min-height: 40px !important;
+  }
+  .fc-tags-rail .fc-tag-pill.is-search {
+    grid-column: 1 / -1;
+  }
+  .fc-tags-rail .fc-tag-pill:not(.is-search):nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .fc-tag-pill select {
+    max-width: 100%;
+  }
+  .fc-tag-pill .ss-compact .ss-trigger {
+    max-width: 100%;
   }
 }
 
@@ -1759,3 +1808,15 @@ html.fc-q #results { display: none !important; }
 .rd-stat.is-years strong { color: #1D4ED8; }
 .rd-stat strong small { font-family: var(--body); font-size: 14px; font-weight: 500; letter-spacing: 0; color: #64748B; margin-left: 4px; }
 
+
+/* Compact filter pills: about 38px tall, 14px text (matches the /jobs filter bar) */
+.fc-tags-rail { gap: 8px; }
+.fc-tags-rail .fc-tag-pill { min-height: 38px !important; padding: 1px 14px 1px 14px !important; }
+.fc-tags-rail .fc-tag-pill .k { font-size: 10px !important; }
+.fc-tags-rail .fc-tag-pill select,
+.fc-tags-rail .fc-tag-pill .ss-compact .ss-trigger { font-size: 14px !important; }
+@media (max-width: 640px) {
+  .fc-tags-rail .fc-tag-pill { min-height: 40px !important; }
+  .fc-tags-rail .fc-tag-pill select,
+  .fc-tags-rail .fc-tag-pill .ss-compact .ss-trigger { font-size: 14.5px !important; }
+}

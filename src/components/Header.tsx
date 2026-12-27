@@ -134,11 +134,11 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
         <div className="wrap">
           <Link className="logo" href="/" aria-label="Orion Placement">
             <Image
-              src="/images/orion-logo.png"
+              src="/images/orion-wordmark.png"
               alt="Orion Placement"
               className="logo-img"
-              width={48}
-              height={48}
+              width={75}
+              height={44}
               priority
             />
           </Link>
@@ -174,28 +174,22 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
           {isHireAttorneys ? (
             <div className="logo" style={{ display: "inline-flex", alignItems: "center", gap: 10, textDecoration: "none", cursor: "default" }}>
               <Image
-                src="/images/orion-logo.png"
+                src="/images/orion-wordmark.png"
                 alt="Orion Placement"
                 className="logo-img"
-                width={48}
-                height={48}
+                width={75}
+                height={44}
                 priority
               />
-              <span
-                className="ha-nav-brand-name hidden-mobile"
-                style={{ color: "#FFFFFF", fontFamily: "var(--display)", fontSize: 18, fontWeight: 500, letterSpacing: "-0.01em" }}
-              >
-                Orion Placement
-              </span>
             </div>
           ) : (
             <Link className="logo" href="/" aria-label="Orion Placement">
               <Image
-                src="/images/orion-logo.png"
+                src="/images/orion-wordmark.png"
                 alt="Orion Placement"
                 className="logo-img"
-                width={48}
-                height={48}
+                width={75}
+                height={44}
                 priority
               />
             </Link>
@@ -414,11 +408,11 @@ export function Header({ minimal = false }: { minimal?: boolean }) {
             onClick={() => setMobileOpen(false)}
           >
             <Image
-              src="/images/orion-logo.png"
+              src="/images/orion-wordmark.png"
               alt="Orion Placement"
               className="logo-img"
-              width={40}
-              height={40}
+              width={61}
+              height={36}
             />
           </Link>
           <button

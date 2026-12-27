@@ -679,7 +679,7 @@ export function HeroLeadForm({
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 6,
-                fontSize: 11.5,
+                fontSize: "var(--fs-meta)",
                 color: "#64748B",
                 textAlign: "center",
                 marginTop: 10,

@@ -9,7 +9,6 @@ function Shell({ id, label, error, hint, wide, optional, children }: Base & { id
     <div className={`lt-field${wide ? " is-wide" : ""}${error ? " has-error" : ""}`}>
       <label className="lt-label" htmlFor={id}>
         {label}
-        {optional && <span className="lt-opt"> (optional)</span>}
       </label>
       {children}
       {hint && !error && (

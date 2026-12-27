@@ -63,7 +63,6 @@ function Attribution({ r }: { r: HomeReview }) {
 
 export function HomeReviews({ initialTab = "employers" }: { initialTab?: "employers" | "candidates" } = {}) {
   const [tab, setTab] = useState<"employers" | "candidates">(initialTab);
-  const list = tab === "employers" ? EMPLOYER_REVIEWS : CANDIDATE_REVIEWS;
 
   return (
     <section className="hrv" id="reviews" aria-labelledby="hrv-h">
@@ -111,7 +110,7 @@ export function HomeReviews({ initialTab = "employers" }: { initialTab?: "employ
             role="tab"
             id="hrv-tab-employers"
             aria-selected={tab === "employers"}
-            aria-controls="hrv-panel"
+            aria-controls="hrv-panel-employers"
             className="hrv-tab"
             onClick={() => setTab("employers")}
           >
@@ -122,7 +121,7 @@ export function HomeReviews({ initialTab = "employers" }: { initialTab?: "employ
             role="tab"
             id="hrv-tab-candidates"
             aria-selected={tab === "candidates"}
-            aria-controls="hrv-panel"
+            aria-controls="hrv-panel-candidates"
             className="hrv-tab"
             onClick={() => setTab("candidates")}
           >
@@ -130,23 +129,33 @@ export function HomeReviews({ initialTab = "employers" }: { initialTab?: "employ
           </button>
         </div>
 
-        <div
-          id="hrv-panel"
-          role="tabpanel"
-          aria-labelledby={tab === "employers" ? "hrv-tab-employers" : "hrv-tab-candidates"}
-          className={`hrv-grid count-${list.length}`}
-          key={tab}
-        >
-          {list.map((r) => (
-            <figure key={r.id} className="hrv-card">
-              <StarRow />
-              <blockquote className="hrv-card-q">
-                <Marked text={r.quote} marks={r.marks} />
-              </blockquote>
-              <Attribution r={r} />
-            </figure>
-          ))}
-        </div>
+        {/* Both lists are always in the HTML. With JavaScript on, only the chosen tab's list shows (html.js, see home-reviews.css);
+            with it off, both lists show one under the other. */}
+        {(["employers", "candidates"] as const).map((t) => {
+          const items = t === "employers" ? EMPLOYER_REVIEWS : CANDIDATE_REVIEWS;
+          return (
+            <div
+              key={t}
+              id={`hrv-panel-${t}`}
+              role="tabpanel"
+              aria-labelledby={`hrv-tab-${t}`}
+              className={`hrv-panel${tab === t ? " is-on" : ""}`}
+            >
+              <h3 className="hrv-panel-label">{t === "employers" ? REVIEWS_COPY.tabEmployers : REVIEWS_COPY.tabCandidates}</h3>
+              <div className={`hrv-grid count-${items.length}`}>
+                {items.map((r) => (
+                  <figure key={r.id} className="hrv-card">
+                    <StarRow />
+                    <blockquote className="hrv-card-q">
+                      <Marked text={r.quote} marks={r.marks} />
+                    </blockquote>
+                    <Attribution r={r} />
+                  </figure>
+                ))}
+              </div>
+            </div>
+          );
+        })}
 
         <div className="hrv-foot">
           <a className="hrv-all" href={trust.google} target="_blank" rel="noopener noreferrer">

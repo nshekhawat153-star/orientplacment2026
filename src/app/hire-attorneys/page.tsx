@@ -257,7 +257,7 @@ export default function HireAttorneysLandingPage() {
             margin-bottom: 28px !important;
           }
           .ha-founder-copy {
-            font-size: 16.5px !important;
+            font-size: 17px !important;
             line-height: 1.7 !important;
             gap: 16px !important;
             margin-bottom: 32px !important;
@@ -1235,7 +1235,7 @@ export default function HireAttorneysLandingPage() {
                   </div>
                 </div>
 
-                <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
+                <p style={{ fontSize: "max(var(--fs-body), 16.5px)", color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
                   Nothing to pay to get started. Tell us about your open position and we start looking. We&apos;re non-exclusive, so you can keep recruiting your own way.
                 </p>
               </div>
@@ -1274,7 +1274,7 @@ export default function HireAttorneysLandingPage() {
                   </div>
                 </div>
 
-                <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
+                <p style={{ fontSize: "max(var(--fs-body), 16.5px)", color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
                   Our team talks with lateral attorneys about your practice mix, state bar status, courtroom or deal experience, billable hour expectations and pay band. Then we send you the ones who fit, as redacted resumes you can review with no commitment.
                 </p>
               </div>
@@ -1313,7 +1313,7 @@ export default function HireAttorneysLandingPage() {
                   </div>
                 </div>
 
-                <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
+                <p style={{ fontSize: "max(var(--fs-body), 16.5px)", color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
                   An open position stretches your whole team. On average, we fill one in about 30 days, so the extra load doesn&apos;t last long.
                 </p>
               </div>
@@ -1352,7 +1352,7 @@ export default function HireAttorneysLandingPage() {
                   </div>
                 </div>
 
-                <p style={{ fontSize: 16.5, color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
+                <p style={{ fontSize: "max(var(--fs-body), 16.5px)", color: "#CBD5E1", lineHeight: 1.65, margin: 0 }}>
                   If they leave or it doesn&apos;t work out within 90 days, we search again for a replacement at no extra charge.
                 </p>
               </div>
@@ -1384,7 +1384,7 @@ export default function HireAttorneysLandingPage() {
               <h3 style={{ fontFamily: "var(--display)", fontSize: 24, fontWeight: 500, margin: "0 0 6px", color: "#FFFFFF" }}>
                 Get candidates for your open position.
               </h3>
-              <p style={{ color: "#DBEAFE", fontSize: 16, margin: 0 }}>
+              <p style={{ color: "#DBEAFE", fontSize: "var(--fs-body)", margin: 0 }}>
                 Contingency basis · No upfront fees · 90-day replacement guarantee
               </p>
             </div>
@@ -1462,7 +1462,7 @@ export default function HireAttorneysLandingPage() {
               </div>
 
               {/* Desktop-only quote, sits under the photo (mobile keeps it in the right column) */}
-              <div className="ha-founder-quote ha-founder-quote-left" style={{fontSize:"16px !important"}}>
+              <div className="ha-founder-quote ha-founder-quote-left" style={{ fontSize: "var(--fs-body)" }}>
                 &ldquo;Finding the right attorney matters to your firm, so it matters to us. Every candidate we send is someone our team has spoken with and believes is worth your time.&rdquo;
               </div>
             </div>
@@ -1508,19 +1508,19 @@ export default function HireAttorneysLandingPage() {
               >
                 <div>
                   <div style={{ fontFamily: "var(--display)", fontSize: 24, fontWeight: 700, color: "#08142A" }}>$0</div>
-                  <div style={{ fontSize: 12, color: "#64748B" }}>Upfront fees</div>
+                  <div style={{ fontSize: "var(--fs-meta)", color: "#64748B" }}>Upfront fees</div>
                 </div>
                 <div>
                   <div style={{ fontFamily: "var(--display)", fontSize: 24, fontWeight: 700, color: "#1D4ED8" }}>90 Days</div>
-                  <div style={{ fontSize: 12, color: "#64748B" }}>Replacement guarantee</div>
+                  <div style={{ fontSize: "var(--fs-meta)", color: "#64748B" }}>Replacement guarantee</div>
                 </div>
                 <div>
                   <div style={{ fontFamily: "var(--display)", fontSize: 24, fontWeight: 700, color: "#08142A" }}>30+</div>
-                  <div style={{ fontSize: 12, color: "#64748B" }}>Hires a month</div>
+                  <div style={{ fontSize: "var(--fs-meta)", color: "#64748B" }}>Hires a month</div>
                 </div>
               </div>
 
-              <div className="ha-founder-quote ha-founder-quote-right" style={{ background: "#FFFFFF", borderLeft: "3px solid #1D4ED8", padding: "14px 18px", borderRadius: "0 8px 8px 0", fontSize: 16.5, fontStyle: "italic", color: "#08142A", marginBottom: 24 }}>
+              <div className="ha-founder-quote ha-founder-quote-right" style={{ background: "#FFFFFF", borderLeft: "3px solid #1D4ED8", padding: "14px 18px", borderRadius: "0 8px 8px 0", fontSize: "max(var(--fs-body), 16.5px)", fontStyle: "italic", color: "#08142A", marginBottom: 24 }}>
                 &ldquo;Finding the right attorney matters to your firm, so it matters to us. Every candidate we send is someone our team has spoken with and believes is worth your time.&rdquo;
               </div>
 
@@ -1591,7 +1591,7 @@ export default function HireAttorneysLandingPage() {
               alignItems: "center",
               gap: "clamp(12px, 2.5vw, 24px)",
               flexWrap: "wrap",
-              fontSize: 15.5,
+              fontSize: "var(--fs-body)",
               color: "#334155",
               marginBottom: 32,
             }}

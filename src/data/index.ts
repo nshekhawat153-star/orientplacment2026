@@ -4,7 +4,7 @@ export * from "./types";
 
 export const asOf = "October 2026";
 export const source = "Orion placement and verified market records";
-export const orionLine = "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance and accounting professionals and senior leaders with employers across the US since 2022.";
+export const orionLine = "Orion Placement is a recruiting firm in Fort Lauderdale that has placed attorneys, paralegals, finance professionals, C-suite and other senior leaders with employers across the US since 2022.";
 export const sendingDomains: string[] = ["orionplacement.com"];
 
 export const terms = {
@@ -2238,7 +2238,7 @@ export const hiringKit: Record<string, HiringKitData> = {
       },
       {
         "q": "A client's estate may be above the federal exemption. What do you raise?",
-        "good": "Portability, lifetime gifts, Form 709 for gifts, Form 706 at death, and when to bring in a CPA.",
+        "good": "Portability, lifetime gifts, Form 709 for gifts, Form 706 at death, and when to bring in a tax advisor.",
         "flag": "Has never worked on a taxable estate and does not say so."
       },
       {
@@ -2297,7 +2297,7 @@ export const hiringKit: Record<string, HiringKitData> = {
         "Health insurance, bar dues, CLE, malpractice cover, paid time off."
       ],
       [
-        "Work arrangement",
+        "Work mode",
         "On-site or hybrid days, office hours, where they work."
       ],
       [
@@ -2463,7 +2463,7 @@ export const bestFirmsCriteria: Array<[string, string]> = [
     "A base range on every role it opens."
   ],
   [
-    "Work arrangement",
+    "Work mode",
     "On-site or hybrid stated up front."
   ],
   [

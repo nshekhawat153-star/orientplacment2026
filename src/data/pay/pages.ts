@@ -1,6 +1,6 @@
 // All visible page copy for the six salary-guide and hiring-kit industry pages (feature .loop/28-salary-kit-pages; the two hub pages were removed in feature 29):
-//   /salaries/legal, /salaries/accounting-finance, /salaries/executive,
-//   /hiring-kit/legal, /hiring-kit/accounting-finance, /hiring-kit/executive.
+//   /salaries/legal, /salaries/finance, /salaries/executive,
+//   /hiring-kit/legal, /hiring-kit/finance, /hiring-kit/executive.
 // Pages import copy from here only; tables, kit outlines and figures come from src/data/pay/* and src/data/kits/*.
 // Figures in copy are tokens, never typed numbers: {{ind:ROW_ID:Column}} (industry row) and {{bls:SOC:stat}} (BLS national),
 // resolved by fillTokens() so every number in a sentence traces to a verified row.
@@ -18,8 +18,8 @@ export const DATA_READ_DATE = "December 16, 2026";
 export type Faq = { q: string; a: string };
 export type Meta = { title: string; description: string; path: string };
 export type Card = { title: string; line: string; href: string; photoBrief: string };
-export type Slug = "legal" | "accounting-finance" | "executive";
-export const GUIDE_SLUG: Record<Industry, Slug> = { legal: "legal", finance: "accounting-finance", executive: "executive" };
+export type Slug = "legal" | "finance" | "executive";
+export const GUIDE_SLUG: Record<Industry, Slug> = { legal: "legal", finance: "finance", executive: "executive" };
 
 // ---------------------------------------------------------------------------
 // Token filler
@@ -56,11 +56,7 @@ export const FAMILY_COPY: Record<string, { label: string; term: string; kitIntro
   "legal-staff": { label: "Legal secretaries and firm staff", term: "legal secretary job description", kitIntro: "Office roles vary a lot from firm to firm. List the tasks the role really covers." },
   clerk: { label: "Law clerks and new graduates", term: "law clerk job description", kitIntro: "A clerk role is a place to learn. Say who will teach and what they will work on." },
   "legal-ops": { label: "Legal operations and litigation support", term: "legal operations job description", kitIntro: "Legal operations roles are new at many firms. Describe the systems and the vendors involved." },
-  "accounting-support": { label: "Accounting support", term: "bookkeeper job description", kitIntro: "AP, AR, payroll and bookkeeping roles share a base of accuracy. Name the systems you use." },
-  accountant: { label: "Staff and senior accountants", term: "accountant job description", kitIntro: "A staff or senior accountant outline starts with the close. Say how big the team is." },
-  controller: { label: "Controllers and accounting managers", term: "controller job description", kitIntro: "A controller job description should say who the role reports to and what the team owns." },
-  tax: { label: "Tax", term: "tax manager job description", kitIntro: "Say whether the work is in a firm or inside a company, and which returns are involved." },
-  audit: { label: "Audit and internal audit", term: "internal auditor job description", kitIntro: "Say whether the role is public audit, internal audit or SOX, since the work differs." },
+  controller: { label: "Controllers", term: "controller job description", kitIntro: "A controller job description should say who the role reports to and what the team owns." },
   fpa: { label: "FP&A, treasury and analysis", term: "financial analyst job description", kitIntro: "An analyst outline works best when it names the models, tools and leaders the role supports." },
   "compliance-risk": { label: "Compliance and risk", term: "compliance manager job description", kitIntro: "Name the regulations that matter to you so candidates can see the fit." },
   "finance-leader": { label: "Finance managers and directors", term: "finance director job description", kitIntro: "A finance leader outline should say who the role advises and how big the team is." },
@@ -140,49 +136,45 @@ export const SALARY_LEGAL: SalaryGuide = {
   ],
 };
 
-export const SALARY_ACCT: SalaryGuide = {
+export const SALARY_FIN: SalaryGuide = {
   industry: "finance",
   meta: {
-    title: "Accounting Salary Guide: Controller to CFO Pay | Orion",
-    description: "Accountant, controller, tax, audit, FP&A and CFO pay by metro, with each figure traced to BLS or the AICPA. Full report by email.",
-    path: "/salaries/accounting-finance",
+    title: "Finance Salary Guide: Controller to CFO Pay | Orion",
+    description: "Controller, FP&A, compliance and CFO pay by metro, with each figure traced to BLS or the Chief Executive Group. Full report by email.",
+    path: "/salaries/finance",
   },
   hero: {
-    h1: "Accounting salary guide: pay from bookkeeper to CFO",
+    h1: "Finance salary guide: pay from analyst to CFO",
     lead: "Finance roles cover a wide range, and so does their pay. Tell us the role and city and see what each source publishes.",
-    ticks: ["BLS and AICPA", "Every figure shows its source", "Full report by email"],
+    ticks: ["BLS and CEG", "Every figure shows its source", "Full report by email"],
     photoBrief: "Ledger, calculator and a laptop on a tidy desk, no faces",
   },
   shortAnswer: {
     heading: "The *short answer*",
-    intro: "Pay varies by role, level and city. These three figures are a good place to start.",
+    intro: "Pay varies by role, level and city. These figures are a good place to start.",
     picks: [
-      { label: "Accountants and auditors, median pay (BLS)", rowId: "bls:13-2011:median", column: "median" },
       { label: "Financial managers, including controllers, median pay (BLS)", rowId: "bls:11-3031:median", column: "median" },
       { label: "Financial and investment analysts, median pay (BLS)", rowId: "bls:13-2051:median", column: "median" },
     ],
   },
-  families: ["accounting-support", "accountant", "controller", "tax", "audit", "fpa", "compliance-risk", "finance-leader"],
+  families: ["controller", "fpa", "compliance-risk", "finance-leader"],
   metro: {
-    heading: "Accounting and finance pay *by city*",
+    heading: "Finance pay *by city*",
     intro: "Median pay in the largest metro areas, with the national figure at the bottom.",
-    tables: [{ soc: "13-2011", label: "Accountants and auditors" }, { soc: "11-3031", label: "Financial managers" }],
+    tables: [{ soc: "11-3031", label: "Financial managers" }],
   },
   moves: {
-    heading: "What moves *accounting pay*",
+    heading: "What moves *finance pay*",
     items: [
-      { title: "Credentials", text: "A CPA license, and the systems someone knows." },
+      { title: "Credentials", text: "Relevant credentials, and the systems someone knows." },
       { title: "Company", text: "Size, industry and how complex the books are." },
       { title: "Level", text: "From staff to manager to director." },
       { title: "Location", text: "The city, and whether the role can be remote." },
     ],
   },
   faq: [
-    { q: "How much does an accountant make?", a: "BLS reports a median annual wage of {{bls:13-2011:median}} for accountants and auditors. A CPA license and a larger metro area usually mean higher pay." },
-    { q: "Is a controller paid more than an accountant?", a: "Usually, because the role leads the team. BLS groups controllers with financial managers, at a median annual wage of {{bls:11-3031:median}}, compared with {{bls:13-2011:median}} for accountants and auditors." },
-    { q: "Do you need a CPA to be a controller?", a: "Many employers prefer one, but it's their choice. CPAs are licensed by state boards of accountancy, and the rules differ by state." },
+    { q: "Is a controller paid more than a financial analyst?", a: "Usually, because the role leads the team. BLS groups controllers with financial managers, at a median annual wage of {{bls:11-3031:median}}, compared with {{bls:13-2051:median}} for financial and investment analysts." },
     { q: "How much does a CFO make?", a: "The Chief Executive Group reports a median CFO base salary of {{ind:ceg-senior-cfo:Median base salary}} at private companies for 2022. See the executive guide for more on CFO pay." },
-    { q: "What do new accounting graduates earn at CPA firms?", a: "The AICPA's 2025 MAP survey, reported in the Journal of Accountancy, found median starting pay of {{ind:aicpa-bachelors:Median starting pay}} with a bachelor's degree and {{ind:aicpa-masters:Median starting pay}} with a master's, at CPA firms." },
     { q: "Does pay differ by city?", a: "Yes. The city tables above show median pay for large metro areas." },
   ],
 };
@@ -278,17 +270,17 @@ export const KIT_LEGAL: KitGuide = {
   ],
 };
 
-export const KIT_ACCT: KitGuide = {
+export const KIT_FIN: KitGuide = {
   industry: "finance",
   meta: {
-    title: "Accounting Hiring Kit: Controller Job Description | Orion",
-    description: "Controller, accountant, bookkeeper and CFO job description outlines, interview questions and a scorecard. Plus an offer outline and what not to ask.",
-    path: "/hiring-kit/accounting-finance",
+    title: "Finance Hiring Kit: Controller Job Description | Orion",
+    description: "Controller, financial analyst, compliance and CFO job description outlines, interview questions and a scorecard. Plus an offer outline and what not to ask.",
+    path: "/hiring-kit/finance",
   },
   hero: {
-    h1: "Accounting hiring kit: controller and accountant job descriptions",
-    lead: "Finding the right accountant takes care. Tell us the role and get a controller job description, interview questions and an interview scorecard.",
-    ticks: ["Eight finance role families", "Preview now, full kit by email", "Includes what not to ask"],
+    h1: "Finance hiring kit: controller and analyst job descriptions",
+    lead: "Finding the right finance hire takes care. Tell us the role and get a controller job description, interview questions and an interview scorecard.",
+    ticks: ["Four finance role families", "Preview now, full kit by email", "Includes what not to ask"],
     photoBrief: "Folders and a calculator on a tidy desk, no faces",
   },
   shortAnswer: {
@@ -296,15 +288,14 @@ export const KIT_ACCT: KitGuide = {
     intro: "Finance roles share a base of accuracy and controls. What changes is the level and the systems.",
     lines: ["Name the systems and the close schedule in the job description.", "Mix technical questions with judgment questions.", "Score every candidate on the same weighted list."],
   },
-  families: ["accounting-support", "accountant", "controller", "tax", "audit", "fpa", "compliance-risk", "finance-leader"],
+  families: ["controller", "fpa", "compliance-risk", "finance-leader"],
   notAsk: { heading: "Questions *not to ask*", intro: "Topics to steer clear of, with a job-focused question to ask instead." },
   attribution: { heading: "*Credits*" },
   faq: [
-    { q: "What are the duties of a controller?", a: "A controller runs the accounting function: the close, financial statements, controls, audits and the team. Our outline lists the duties and what to add for your company." },
-    { q: "What's the difference between a CFO and a controller?", a: "A controller focuses on accounting, reporting and controls. A CFO also leads financial strategy, capital and investor relationships. See both outlines in this kit." },
-    { q: "Do you need a CPA to be a controller?", a: "Many employers prefer one, but it's their choice. CPAs are licensed by state boards of accountancy, and the rules differ by state." },
-    { q: "What should I ask in an accounting interview?", a: "Ask how they run the close, how they found a reconciling difference, how they explain a variance and how they handle audits. Each kit has eight or nine questions." },
-    { q: "What degree does a CFO need?", a: "There's no single rule. Employers often look for finance or accounting degrees and senior experience. Say what you need in the job description." },
+    { q: "What are the duties of a controller?", a: "A controller runs the finance function: the close, financial statements, controls, audits and the team. Our outline lists the duties and what to add for your company." },
+    { q: "What's the difference between a CFO and a controller?", a: "A controller focuses on reporting and controls. A CFO also leads financial strategy, capital and investor relationships. See both outlines in this kit." },
+    { q: "What should I ask in a finance interview?", a: "Ask how they run the close, how they found a reconciling difference, how they explain a variance and how they handle audits. Each kit has eight or nine questions." },
+    { q: "What degree does a CFO need?", a: "There's no single rule. Employers often look for finance degrees and senior experience. Say what you need in the job description." },
   ],
 };
 
@@ -333,14 +324,14 @@ export const KIT_EXEC: KitGuide = {
     { q: "What does a COO do?", a: "A COO runs day-to-day operations so the CEO can focus on direction. The outline lists typical duties and what to add for your company." },
     { q: "What's the difference between a CEO and a COO?", a: "A CEO sets direction and answers to the board or owners. A COO runs operations and reports to the CEO. Smaller companies sometimes combine the roles." },
     { q: "How should I interview a VP candidate?", a: "Ask the same stories-with-numbers questions of every candidate and score each answer on the scorecard. Our director and VP kit has eight questions to start." },
-    { q: "What should be in an executive offer?", a: "The position and reporting line, base pay, any bonus or equity, benefits, work arrangement, conditions and a reply date. Have counsel review incentive and severance terms." },
+    { q: "What should be in an executive offer?", a: "The position and reporting line, base pay, any bonus or equity, benefits, work mode, conditions and a reply date. Have counsel review incentive and severance terms." },
     { q: "Do executive hires need background checks?", a: "Many employers run them. Run them the same way for every finalist, and check your state's rules before you do." },
   ],
 };
 
-export const SALARY_GUIDES: Record<Industry, SalaryGuide> = { legal: SALARY_LEGAL, finance: SALARY_ACCT, executive: SALARY_EXEC };
-export const KIT_GUIDES: Record<Industry, KitGuide> = { legal: KIT_LEGAL, finance: KIT_ACCT, executive: KIT_EXEC };
-export const GUIDE_LABEL: Record<Slug, string> = { legal: "Legal", "accounting-finance": "Finance and accounting", executive: "Executive" };
+export const SALARY_GUIDES: Record<Industry, SalaryGuide> = { legal: SALARY_LEGAL, finance: SALARY_FIN, executive: SALARY_EXEC };
+export const KIT_GUIDES: Record<Industry, KitGuide> = { legal: KIT_LEGAL, finance: KIT_FIN, executive: KIT_EXEC };
+export const GUIDE_LABEL: Record<Slug, string> = { legal: "Legal", finance: "Finance", executive: "Executive" };
 
 /** Resolve a FigureRef to display text, e.g. "$62,890". Throws on anything unpublished, so a bad ref fails the checker. */
 export function figureText(ref: FigureRef): { label: string; text: string } {
@@ -355,8 +346,8 @@ export function figureText(ref: FigureRef): { label: string; text: string } {
 export const FAMILY_H2: Record<string, string> = {
   associate: "Associate and staff *attorneys*", "senior-attorney": "Senior attorneys and *partners*", "in-house": "In-house and *corporate counsel*",
   paralegal: "Paralegals and *legal assistants*", "legal-staff": "Legal secretaries and *firm staff*", clerk: "Law clerks and *new graduates*",
-  "legal-ops": "Legal operations and *litigation support*", "accounting-support": "Accounting *support*", accountant: "Staff and senior *accountants*",
-  controller: "Controllers and *accounting managers*", tax: "Tax *professionals*", audit: "Audit and *internal audit*", fpa: "FP&A, treasury and *analysis*",
+  "legal-ops": "Legal operations and *litigation support*",
+  controller: "*Controllers*", fpa: "FP&A, treasury and *analysis*",
   "compliance-risk": "Compliance and *risk*", "finance-leader": "Finance managers and *directors*", "ceo-coo": "CEO, president and *COO*",
   cfo: "CFO and *finance executives*", "general-counsel": "General counsel and *compliance leaders*", "hr-leader": "HR and *people leaders*",
   "revenue-leader": "Sales and *marketing leaders*", "tech-leader": "*Technology* leaders", "law-firm-leader": "Law firm *leadership*",
@@ -365,8 +356,7 @@ export const FAMILY_H2: Record<string, string> = {
 export const KIT_H2: Record<string, string> = {
   associate: "Associate *attorney*", "senior-attorney": "Senior attorney or *partner*", "in-house": "In-house *counsel*", paralegal: "*Paralegal*",
   "legal-staff": "Legal secretary or *office staff*", clerk: "*Law clerk*", "legal-ops": "Legal operations or *litigation support*",
-  "accounting-support": "Accounts payable, payroll or *bookkeeping*", accountant: "Staff or senior *accountant*", controller: "*Controller* or accounting manager",
-  tax: "Tax accountant or *tax manager*", audit: "Auditor or *internal audit manager*", fpa: "FP&A, treasury or *financial analyst*",
+  controller: "*Controller*", fpa: "FP&A, treasury or *financial analyst*",
   "compliance-risk": "Compliance or *risk analyst*", "finance-leader": "Finance manager or *finance director*", "ceo-coo": "CEO, president or *COO*",
   cfo: "CFO or *VP of finance*", "general-counsel": "General counsel or *chief legal officer*", "hr-leader": "CHRO or *head of people*",
   "revenue-leader": "CMO, CRO or *VP of sales and marketing*", "tech-leader": "CTO, CIO or *VP of engineering*", "law-firm-leader": "Managing partner or *firm administrator*",

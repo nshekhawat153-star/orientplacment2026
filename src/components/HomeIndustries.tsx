@@ -19,13 +19,13 @@ import { HOME_INDUSTRY_CARDS } from "@/data/homeIndustries";
 const ROTATE_MS = 6000;
 const TICK_MS = 100;
 
-type RotateState = { active: number; progress: number };
+type RotateState = { active: number; progress: number; moved: boolean };
 type RotateAction = { type: "tick"; count: number } | { type: "select"; index: number };
 
 function rotateReducer(state: RotateState, action: RotateAction): RotateState {
-  if (action.type === "select") return { active: action.index, progress: 0 };
+  if (action.type === "select") return { active: action.index, progress: 0, moved: true };
   const progress = state.progress + TICK_MS / ROTATE_MS;
-  if (progress >= 1) return { active: (state.active + 1) % action.count, progress: 0 };
+  if (progress >= 1) return { active: (state.active + 1) % action.count, progress: 0, moved: true };
   return { ...state, progress };
 }
 
@@ -46,14 +46,13 @@ export function HomeIndustries() {
   const items = HOME_INDUSTRY_CARDS.map((c) => ({ ...c, link: INDUSTRY_LINKS.find((l) => l.href === `/industries/${c.slug}`) })).filter(
     (c): c is typeof c & { link: NonNullable<typeof c.link> } => !!c.link
   );
-  const [{ active, progress }, dispatch] = useReducer(rotateReducer, { active: 0, progress: 0 });
+  const [{ active, progress, moved }, dispatch] = useReducer(rotateReducer, { active: 0, progress: 0, moved: false });
   const [paused, setPaused] = useState(false);
   const reduceMotion = useSyncExternalStore(
     subscribeReduce,
     () => window.matchMedia(REDUCE_QUERY).matches,
     () => true
   );
-  const current = items[active] ?? items[0];
 
   /** Auto-advance: the bar fills over ROTATE_MS, then the next industry opens. Stops while the pointer is inside, and for reduced motion. */
   useEffect(() => {
@@ -98,7 +97,7 @@ export function HomeIndustries() {
                 role="tab"
                 id={`hind-tab-${it.slug}`}
                 aria-selected={i === active}
-                aria-controls="hind-panel"
+                aria-controls={`hind-panel-${it.slug}`}
                 tabIndex={i === active ? 0 : -1}
                 className={`hind-tab${i === active ? " is-on" : ""}`}
                 onClick={() => select(i)}
@@ -121,32 +120,43 @@ export function HomeIndustries() {
             ))}
           </div>
 
-          <div className="hind-panel" id="hind-panel" role="tabpanel" aria-labelledby={`hind-tab-${current.slug}`}>
-            <div className="hind-photo">
-              {items.map((it, i) => (
-                <Image
-                  key={it.slug}
-                  src={it.image}
-                  alt=""
-                  fill
-                  sizes="(max-width: 900px) 100vw, 640px"
-                  className={`hind-img${i === active ? " is-on" : ""}`}
-                />
-              ))}
-            </div>
-            <div className="hind-info">
-              <p className="hind-sum">{current.summary}</p>
-              <div className="hind-tags">
-                {current.keywords.map((k) => (
-                  <span key={k} className="hind-tag">
-                    {k}
-                  </span>
-                ))}
+          {/* Every industry's card is always in the HTML. With JavaScript on, only the chosen one shows (html.js, see
+              home-industries.css); with it off, the selector is hidden and the three cards show one under the other. */}
+          <div className="hind-panels">
+            {items.map((it, i) => (
+              <div
+                key={it.slug}
+                className={`hind-panel${i === active ? " is-on" : ""}${i === active && moved ? " is-swap" : ""}`}
+                id={`hind-panel-${it.slug}`}
+                role="tabpanel"
+                aria-labelledby={`hind-tab-${it.slug}`}
+              >
+                <div className="hind-photo">
+                  <Image
+                    src={it.image}
+                    alt=""
+                    fill
+                    sizes="(max-width: 900px) 100vw, 640px"
+                    className="hind-img"
+                  />
+                </div>
+                <div className="hind-info">
+                  <h3 className="hind-panel-name">{it.link.label}</h3>
+                  <p className="hind-panel-blurb">{it.blurb}</p>
+                  <p className="hind-sum">{it.summary}</p>
+                  <div className="hind-tags">
+                    {it.keywords.map((k) => (
+                      <span key={k} className="hind-tag">
+                        {k}
+                      </span>
+                    ))}
+                  </div>
+                  <Link href={it.link.href} className="hind-btn">
+                    Explore {it.link.label.toLowerCase()} <ArrowIcon />
+                  </Link>
+                </div>
               </div>
-              <Link href={current.link.href} className="hind-btn">
-                Explore {current.link.label.toLowerCase()} <ArrowIcon />
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </div>

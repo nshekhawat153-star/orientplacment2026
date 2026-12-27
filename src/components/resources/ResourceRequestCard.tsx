@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isLeadEmail, leadFailureMessage, sendLeadToCrmDetailed } from "@/lib/crm-lead";
 
-const INDUSTRY_OPTIONS = ["Legal", "Finance and accounting", "Executive", "Other"];
+const INDUSTRY_OPTIONS = ["Legal", "Finance", "Executive", "Other"];
 
 /** The last card in the library grid: "Request a resource". The button opens a small popup that posts the request to the CRM. */
 export function ResourceRequestCard({ candidate }: { candidate: boolean }) {

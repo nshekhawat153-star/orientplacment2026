@@ -6,7 +6,7 @@ const SITE = "https://www.orionplacement.com";
 
 export const metadata: Metadata = {
   title: "Am I Underpaid? Free Salary Check | Orion Placement",
-  description: "Am I being underpaid? Compare your base pay with BLS pay data for legal, accounting, finance and executive roles in your state, then see open jobs.",
+  description: "Am I being underpaid? Compare your base pay with BLS pay data for legal, finance and executive roles in your state, then see open jobs.",
   alternates: { canonical: `${SITE}/salary-check` },
 };
 

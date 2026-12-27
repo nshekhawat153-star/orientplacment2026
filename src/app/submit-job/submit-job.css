@@ -352,7 +352,7 @@
 .sj-back:hover:not(:disabled) { background: #F1F5F9; border-color: #94A3B8; }
 
 /* Reassurance line: same as the hire form's micro-copy */
-.pk-form-fine.sj-reassure { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: 11.5px; line-height: 1.4; color: #64748B; text-align: center; }
+.pk-form-fine.sj-reassure { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 0; font-size: var(--fs-meta); line-height: 1.4; color: #64748B; text-align: center; }
 .sj-reassure svg { flex-shrink: 0; }
 
 /* Confirmation: same as the hire form's */
@@ -392,21 +392,31 @@
 
 /* Hero: highlighted phrases (same look as the hire-attorneys .ha-hl) and a vertical checklist */
 .sj .pk-lead .sj-hl {
-  color: #FFFFFF; font-weight: 600; background: linear-gradient(transparent 58%, rgba(96, 165, 250, 0.38) 58%); padding: 0 2px; white-space: nowrap;
+  color: #FFFFFF; font-weight: 600; background: linear-gradient(transparent 58%, rgba(96, 165, 250, 0.38) 58%); padding: 0 2px; white-space: normal;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .sj .pk-hero.has-side .pk-trust { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 12px; margin-top: 28px; }
-.sj .pk-hero.has-side .pk-trust li { font-size: 16.5px; }
+.sj .pk-hero.has-side .pk-trust li { font-size: max(var(--fs-body), 16.5px); }
 @media (max-width: 640px) {
   .sj .pk-lead .sj-hl { white-space: normal; }
   .sj .pk-hero.has-side .pk-trust { display: flex; grid-template-columns: none; gap: 10px; margin-top: 22px; }
-  .sj .pk-hero.has-side .pk-trust li { font-size: 15.5px; }
+  .sj .pk-hero.has-side .pk-trust li { font-size: var(--fs-body); }
 }
 
 /* Round 5: pay range is a From - To pair on one line */
 .sj-payrow { display: flex; align-items: center; gap: 10px; }
 .sj-payrow input { flex: 1 1 0; min-width: 0; }
-.sj-payrow span { color: #94A3B8; font-size: 16px; }
+.sj-payrow > span { color: #64748B; font-size: 14px; font-weight: 600; }
+/* Dollar prefix inside the pay inputs */
+.sj-money { position: relative; flex: 1 1 0; min-width: 0; }
+.sj-money i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 15.5px; font-weight: 500; color: #64748B; pointer-events: none; }
+.sj-form .pk-field .sj-money input { padding-left: 26px; }
+
+/* Step 2 (About the role): fields are not required, so no stars */
+.sj-fields-opt { display: flex; flex-direction: column; gap: 10px; }
+.sj-fields-opt .pk-field > label::after { content: ""; }
+.sj-fields-opt .sj-grow { flex: 1 1 auto; }
+.sj-form .sj-fields-opt .pk-field textarea { min-height: 150px; resize: vertical; }
 
 /* ---------------- Round 7: sections below the hero (editorial redesign, sj- classes) ---------------- */
 .sj-wrap { position: relative; z-index: 1; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
@@ -502,7 +512,7 @@
 .sj-closing { padding: 108px 0; }
 .sj-closing-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: center; }
 .sj-checks { list-style: none; margin: 26px 0 30px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 12px 28px; justify-content: start; }
-.sj-checks li { display: inline-flex; align-items: center; gap: 8px; font-size: 16.5px; color: #E2E8F0; }
+.sj-checks li { display: inline-flex; align-items: center; gap: 8px; font-size: max(var(--fs-body), 16.5px); color: #E2E8F0; }
 .sj-checks svg { color: #34D399; }
 .sj-cta {
   display: inline-flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 28px; border: 0; border-radius: 12px; background: #2563EB; color: #FFFFFF; cursor: pointer;
@@ -604,3 +614,6 @@
   .sj-rv-card:nth-child(1) .sj-rv-quote { font-size: 21px; }
   .sj-rv-quote { font-size: 17px; }
 }
+
+/* Location list: show only the label ("Washington, DC"). The state stays searchable. */
+.sj-nohint .ss-hint { display: none; }

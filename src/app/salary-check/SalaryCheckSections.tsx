@@ -34,13 +34,13 @@ const HOW = [
 
 const SIGNS = [
   { h: "Legal", items: ["You've taken on more matters or responsibility without a raise.", "Newer hires at your firm are offered more than you earn.", "Your pay hasn't moved since you changed practice area or passed the bar."] },
-  { h: "Finance and accounting", items: ["You earned your CPA, but your pay didn't change.", "You now own the close or reporting, with the same title and pay.", "Job posts for your role in your city list higher ranges."] },
+  { h: "Finance", items: ["You earned a new credential, but your pay didn't change.", "You now own the close or reporting, with the same title and pay.", "Job posts for your role in your city list higher ranges."] },
   { h: "Executive", items: ["Your scope grew, with a new team, region or P&L, but your package didn't.", "Your bonus or equity is well below peers at companies your size.", "Your base hasn't been reviewed in over a year."] },
 ];
 
 const AFFECTS = [
   { h: "Legal", p: "Practice area and how specialized the work is, firm size and whether the role bills, years in practice and bar admission in the state, and the city or whether the role is remote.", href: "/salaries/legal", link: "Legal pay guide →" },
-  { h: "Finance and accounting", p: "A CPA license and the systems you know, company size, industry and how complex the books are, public accounting or industry, your level from staff to director, and location.", href: "/salaries/accounting-finance", link: "Accounting and finance pay guide →" },
+  { h: "Finance", p: "The credentials and systems you know, company size, industry and how complex the books are, your level from analyst to director, and location.", href: "/salaries/finance", link: "Finance pay guide →" },
   { h: "Executive", p: "Company revenue and headcount, the mix of base, bonus and equity, private, public or nonprofit ownership, the scope you lead, and location.", href: "/salaries/executive", link: "Executive pay guide →" },
 ];
 
@@ -52,7 +52,7 @@ const STEPS = [
 ];
 
 export async function SalaryCheckSections() {
-  const [paralegal, accountant] = await Promise.all([loadSoc("23-2011"), loadSoc("13-2011")]);
+  const [paralegal, analyst] = await Promise.all([loadSoc("23-2011"), loadSoc("13-2051")]);
   const faq = [
     { q: "How do I know if I'm being underpaid?", a: "Compare your base pay with what employers pay people in the same role and area. If you're below the 25th percentile, or well below the median for your experience, you may be underpaid. The check above does this in about a minute." },
     { q: "How does the salary check work?", a: "You choose your industry, role, state and years of experience, then add your base pay. We place it against BLS pay figures for your role in your area, from the 10th to the 90th percentile." },
@@ -60,7 +60,7 @@ export async function SalaryCheckSections() {
     { q: "What percentile is a good salary?", a: "The median is the middle: half of people earn more and half earn less. The 25th to 75th percentile is the typical range. Where you should sit depends on your experience and the size of your role." },
     { q: "Does it include bonus or benefits?", a: "No. BLS wage figures are base pay, so enter your base salary only." },
     { q: "Am I underpaid as a paralegal?", a: `BLS reports a median annual wage of ${money(paralegal.national[2] as number)} for paralegals and legal assistants. Use the check above to compare your pay with your state and city.` },
-    { q: "Am I underpaid as an accountant?", a: `BLS reports a median annual wage of ${money(accountant.national[2] as number)} for accountants and auditors. Run the check above for your state and city.` },
+    { q: "Am I underpaid as a financial analyst?", a: `BLS reports a median annual wage of ${money(analyst.national[2] as number)} for financial and investment analysts. Run the check above for your state and city.` },
     { q: "How do I ask for a raise?", a: "Pick a good moment, bring your results and market figures, and name a number. If the answer is no, ask what would need to change and when." },
   ];
 
@@ -81,7 +81,7 @@ export async function SalaryCheckSections() {
       <Sec tone="white" kicker="Our data" title="Where the" accent="numbers come from." labelId="slc-data-h">
         <p className="slc-p">The pay figures come from the U.S. Bureau of Labor Statistics (BLS) Occupational Employment and Wage Statistics program, May 2025. BLS collects wage data from employers across the country and publishes it by occupation, state and metro area.</p>
         <p className="slc-p">BLS groups job titles into occupations. A controller, for example, is counted with financial managers, and an associate attorney with lawyers. Your result shows which occupation your role falls under.</p>
-        <p className="slc-p">Where a professional body publishes figures for a specific role, we show them too, each with its own source: NALP for first-year associates, ACC for in-house counsel, the AICPA for new accountants at CPA firms and the Chief Executive Group for private-company executives. We never mix sources into one number.</p>
+        <p className="slc-p">Where a professional body publishes figures for a specific role, we show them too, each with its own source: NALP for first-year associates, ACC for in-house counsel and the Chief Executive Group for private-company executives. We never mix sources into one number.</p>
         <div className="slc-good">
           <h3>Good to know</h3>
           <ul>

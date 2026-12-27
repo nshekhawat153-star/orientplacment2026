@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   // The four hub pages were removed (owner, 16 Dec 2026): /resources is the only hub. Every old hub URL, and every legacy URL that used to
-  // land on a hub, goes to /resources in ONE hop (no chains). The 12 industry guides (legal, accounting-finance, executive under each prefix) stay as pages.
+  // land on a hub, goes to /resources in ONE hop (no chains). The 12 industry guides (legal, finance, executive under each prefix) stay as pages.
+  // The finance guides used to live at `/accounting-finance` (renamed to `/finance`, 26 Dec 2026, feature 38). They go to `/finance` with a permanent redirect; Next keeps the query string.
   // `:path+` needs at least one segment, so the bare hub paths have their own rules; the lookahead leaves the three guides alone.
   async redirects() {
     return [
@@ -17,10 +18,14 @@ const nextConfig: NextConfig = {
       { source: "/where-to-hire-from", destination: "/resources", permanent: true },
       { source: "/salaries", destination: "/resources", permanent: true },
       { source: "/hiring-kit", destination: "/resources", permanent: true },
-      { source: "/where-to-post-a-job/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
-      { source: "/where-to-hire-from/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
-      { source: "/salaries/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
-      { source: "/hiring-kit/:path((?!(?:legal|accounting-finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/where-to-post-a-job/accounting-finance", destination: "/where-to-post-a-job/finance", permanent: true },
+      { source: "/where-to-hire-from/accounting-finance", destination: "/where-to-hire-from/finance", permanent: true },
+      { source: "/salaries/accounting-finance", destination: "/salaries/finance", permanent: true },
+      { source: "/hiring-kit/accounting-finance", destination: "/hiring-kit/finance", permanent: true },
+      { source: "/where-to-post-a-job/:path((?!(?:legal|finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/where-to-hire-from/:path((?!(?:legal|finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/salaries/:path((?!(?:legal|finance|executive)$).+)", destination: "/resources", permanent: true },
+      { source: "/hiring-kit/:path((?!(?:legal|finance|executive)$).+)", destination: "/resources", permanent: true },
       // Older per-city URLs (before the national guides) also end at /resources. `:path*` matches the bare path too.
       { source: "/where-to-post/:path*", destination: "/resources", permanent: true },
       { source: "/where-to-hire/:path*", destination: "/resources", permanent: true },

@@ -226,8 +226,7 @@ export function GateForm({
                   {isCand
                     ? "Add a phone number for a faster reply"
                     : "Add your firm and a phone number for a faster reply"}
-                </b>{" "}
-                <span className="muted">(optional)</span>
+                </b>
               </p>
               <div className="row">
                 {!isCand && (

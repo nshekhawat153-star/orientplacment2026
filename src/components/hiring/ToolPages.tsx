@@ -3,6 +3,7 @@
 // Tables render on the server, so none of this data reaches the browser.
 import { FAMILY_BY_ID, SITE_URL, type Industry } from "@/data/hiring";
 import { ToolForm } from "./ToolForm";
+import { ToolFormModalLink } from "./ToolFormModalLink";
 import { Accent, Closing, Faq, Heading, Hero, Jsonld, MoreGuides, crumbs, faqLd, secClass, toneCycle, type Tone } from "./HiringPages";
 import { TOOL_GUIDE_PHOTO, type ToolId } from "./toolPhotos";
 import {
@@ -15,13 +16,13 @@ import {
 } from "@/data/pay/pages";
 import { KIT_BY_FAMILY, CREDENTIAL_BY_ID, OFFER_OUTLINE, OFFER_NOTE, WHAT_NOT_TO_ASK, ONET_LINE, NOT_ASK_NOTE, sourceShort } from "@/data/kits";
 
-const SLUG_TO_IND: Record<Slug, Industry> = { legal: "legal", "accounting-finance": "finance", executive: "executive" };
+const SLUG_TO_IND: Record<Slug, Industry> = { legal: "legal", finance: "finance", executive: "executive" };
 const ACCENT: Record<string, string> = {
   "/salaries/legal": "paralegal, attorney and general counsel",
-  "/salaries/accounting-finance": "bookkeeper to CFO",
+  "/salaries/finance": "analyst to CFO",
   "/salaries/executive": "CEO, COO, CFO and VP",
   "/hiring-kit/legal": "paralegal and attorney job descriptions",
-  "/hiring-kit/accounting-finance": "controller and accountant job descriptions",
+  "/hiring-kit/finance": "controller and analyst job descriptions",
   "/hiring-kit/executive": "CEO, COO and CFO job descriptions",
 };
 
@@ -275,7 +276,7 @@ export function SalaryGuideView({ industry }: { industry: Industry }) {
 
 /* ---------------- hiring kit ---------------- */
 
-function FamilyKit({ fam }: { fam: string }) {
+function FamilyKit({ fam, industry }: { fam: string; industry: Industry }) {
   const k = KIT_BY_FAMILY[fam];
   const c = FAMILY_COPY[fam];
   const mr = marketReference(fam);
@@ -317,7 +318,7 @@ function FamilyKit({ fam }: { fam: string }) {
             <li key={q}>{q}</li>
           ))}
         </ol>
-        <p className="hp-sub">The full kit has {k.questions.length} questions and the offer outline. <a href="#hp-form">Get the full kit by email</a>.</p>
+        <p className="hp-sub">The full kit has {k.questions.length} questions and the offer outline. <ToolFormModalLink tool="kit" industry={industry}>Get the full kit by email</ToolFormModalLink>.</p>
       </div>
       <div className="hp-table-wrap">
         <table className="hp-table">
@@ -377,7 +378,7 @@ export function KitGuideView({ industry }: { industry: Industry }) {
       <section className={secClass(tone())} id="tables">
         <div className="hp-wrap">
           {g.families.map((f) => (
-            <FamilyKit key={f} fam={f} />
+            <FamilyKit key={f} fam={f} industry={industry} />
           ))}
           <p className="hp-src-note">{link(ONET_LINE.url, ONET_LINE.text)}</p>
         </div>
